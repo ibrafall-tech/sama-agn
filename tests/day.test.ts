@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportCsv, platsOf, summarize, tidyName, weekdayOf } from "@/lib/day";
+import { hourLabel, pastDeadline, platsOf, summarize, tidyName, weekdayOf } from "@/lib/day";
 import type { DayOrder } from "@/lib/types";
 
 const order = (name: string, plat: DayOrder["plat"], platName: string): DayOrder => ({ personId: name, name, plat, platName, updatedAt: "" });
@@ -37,13 +37,17 @@ describe("today's orders", () => {
     expect(s.people.map((p) => p.name)).toEqual(["Awa Diop", "Binta Sarr", "Moussa Ndiaye"]);
   });
 
-  it("exports a spreadsheet Excel opens in French", () => {
-    const csv = exportCsv("2026-12-01", [...orders, order('Fatou "la chef"', "senegalais", "Thiéboudienne")]);
-    expect(csv.charCodeAt(0)).toBe(0xfeff);
-    expect(csv).toContain('"Fatou ""la chef"""');
-    expect(csv).toContain("Awa Diop;Poulet frites (plat européen)");
-    expect(csv).toContain("3;Thiéboudienne (plat sénégalais)");
-    expect(csv).toContain("Total;4 personnes");
-    expect(csv.includes(String.fromCharCode(13, 10))).toBe(true);
+});
+
+describe("choose before noon", () => {
+  it("closes at the deadline, Dakar time", () => {
+    expect(pastDeadline("12:00", new Date("2026-12-01T11:59:00Z"))).toBe(false);
+    expect(pastDeadline("12:00", new Date("2026-12-01T12:00:00Z"))).toBe(true);
+    expect(pastDeadline("12:00", new Date("2026-12-01T07:30:00Z"))).toBe(false);
+  });
+
+  it("says the hour simply", () => {
+    expect(hourLabel("12:00")).toBe("12h");
+    expect(hourLabel("11:30")).toBe("11h30");
   });
 });

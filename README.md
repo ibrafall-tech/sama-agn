@@ -13,7 +13,7 @@ Chaque jour de la semaine, il y a **un plat sénégalais** et **un plat europée
 ### Pour un collègue
 
 - **La première fois**, il ouvre l'application et écrit son **prénom et son nom**. C'est tout : son téléphone s'en souvient.
-- **Les autres jours**, il ouvre l'application, **touche son plat** (sénégalais ou européen), puis **Valider**.
+- **Les autres jours**, il ouvre l'application, **touche son plat** (sénégalais ou européen), puis **Valider**, **avant 12h**. À midi, les commandes se ferment toutes seules.
 
 Il peut changer d'avis tant que les commandes sont ouvertes, ou toucher « Je ne mange pas aujourd'hui ».
 
@@ -23,9 +23,9 @@ C'est la seule personne qui a un code. Il l'entre une fois sur son téléphone.
 
 1. **Menu de la semaine** : pour chaque jour du lundi au vendredi, il écrit le plat sénégalais et le plat européen. Le menu revient tout seul chaque semaine ; il le modifie quand il veut.
 2. **Aujourd'hui** : il voit les commandes arriver en direct, avec les quantités **pour le restaurant** et la liste **par personne** (avec une case « servi » au moment de distribuer).
-3. Il **ferme les commandes**, puis **imprime la feuille** (ou l'exporte vers Excel).
+3. À 12h les commandes se ferment toutes seules (il peut aussi les fermer plus tôt). Il **imprime la feuille** : une page propre avec les quantités pour le restaurant et la liste par personne.
 
-Il peut aussi ajouter la commande de quelqu'un qui lui a répondu de vive voix, ou corriger une commande même après la fermeture.
+Il peut aussi ajouter la commande de quelqu'un qui lui a répondu de vive voix, ou corriger une commande même après midi.
 
 ## Pensé pour le téléphone
 
@@ -50,7 +50,7 @@ Il peut aussi ajouter la commande de quelqu'un qui lui a répondu de vive voix, 
 | **Base de données** | PostgreSQL via `postgres.js`. Les tables sont créées automatiquement au premier appel. |
 | **Validation** | Zod sur chaque requête |
 | **PWA** | Manifeste, icônes générées en code, service worker (pages disponibles hors ligne, données toujours en direct) |
-| **Tests** | Vitest : jours de la semaine, comptes pour le restaurant, export Excel, sessions, dates, validations |
+| **Tests** | Vitest : jours de la semaine, heure limite, comptes pour le restaurant, sessions, dates, validations |
 
 ## Lancer le projet en local
 
@@ -72,6 +72,7 @@ Ouvrez ensuite `/organisateur`, entrez le code, et remplissez le menu de la sema
 | `DATABASE_URL` | Adresse de la base PostgreSQL |
 | `ADMIN_CODE` | Code de l'organisateur |
 | `SESSION_SECRET` | Au moins 32 caractères aléatoires, pour signer les sessions |
+| `HEURE_LIMITE` | Facultatif : heure limite pour choisir, `12:00` par défaut (heure de Dakar) |
 
 Pour générer un `SESSION_SECRET` :
 
@@ -95,10 +96,10 @@ Changer `SESSION_SECRET` oublie tous les téléphones : chacun devra réécrire 
 ```
 app/page.tsx           l'app des collègues : le nom la première fois, puis le plat du jour
 app/organisateur/      entrée de l'organisateur
-app/gestion/           organisateur : commandes du jour, menu de la semaine
+app/gestion/           organisateur : commandes du jour, menu de la semaine, feuille à imprimer
 app/api/               me, today (menu du jour, ma commande), gestion (organisateur)
 components/            écrans et composants de l'interface
-lib/                   logique métier : jours, comptes, export, sessions, accès à la base
+lib/                   logique métier : jours, heure limite, comptes, sessions, accès à la base
 db/schema.ts           schéma SQL
 public/sw.js           service worker (mode hors ligne)
 tests/                 tests Vitest

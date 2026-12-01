@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/auth";
+import { deadline, hourLabel, pastDeadline } from "@/lib/day";
 import { countOrders, getDayMenu, getOrder, isClosed } from "@/lib/repo";
 import { dateKey } from "@/lib/time";
 import type { TodayPayload } from "@/lib/types";
@@ -15,10 +16,13 @@ export async function GET() {
     s ? getOrder(today, s.pid) : Promise.resolve(null),
     countOrders(today),
   ]);
+  const late = pastDeadline();
   const body: TodayPayload = {
     today,
     menu,
-    closed,
+    deadline: hourLabel(deadline()),
+    late,
+    closed: closed || late,
     me: s && s.name ? { pid: s.pid, name: s.name, admin: s.admin } : null,
     myOrder,
     count,

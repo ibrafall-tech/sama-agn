@@ -24,6 +24,7 @@ export function Home() {
       <div className="hello">
         <h1 className="h1">{first ? <>Bonjour <em>{first}</em></> : "Bienvenue"}</h1>
         {data && <p className="muted cap" style={{ margin: "6px 0 0" }}>{longDate(data.today)}</p>}
+        {data?.me && data.menu && !data.closed && <p className="deadline-note">Choisissez votre plat avant {data.deadline}</p>}
       </div>
 
       {!data ? (
@@ -131,7 +132,9 @@ function OrderForm({ data, reload }: { data: TodayPayload; reload: () => void })
         </div>
       </div>
     ) : (
-      <ErrorCard message="Les commandes sont fermées pour aujourd'hui. Si vous vouliez manger, voyez directement avec l'organisateur." />
+      <ErrorCard message={data.late
+        ? `Il est plus de ${data.deadline} : les commandes sont fermées pour aujourd'hui. Si vous vouliez manger, voyez directement avec l'organisateur.`
+        : "Les commandes sont fermées pour aujourd'hui. Si vous vouliez manger, voyez directement avec l'organisateur."} />
     );
   }
 

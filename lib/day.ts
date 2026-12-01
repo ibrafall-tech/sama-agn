@@ -1,7 +1,25 @@
-import { longDate } from "./time";
+import { minutesNow } from "./time";
 import { PLAT_LABEL, PLATS, type DayMenu, type DayOrder, type Plat } from "./types";
 
 export const WEEKDAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"] as const;
+
+/** Colleagues choose before this time (Dakar time). HEURE_LIMITE can change it, "12:00" by default. */
+export function deadline(): string {
+  const v = process.env.HEURE_LIMITE;
+  return v && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "12:00";
+}
+
+/** "12:00" -> "12h", "11:30" -> "11h30" */
+export function hourLabel(hhmm: string): string {
+  const [h, m] = hhmm.split(":");
+  return `${Number(h)}h${m === "00" ? "" : m}`;
+}
+
+/** True once the deadline has passed today. */
+export function pastDeadline(limit = deadline(), now: Date = new Date()): boolean {
+  const [h, m] = limit.split(":").map(Number);
+  return minutesNow(now) >= h * 60 + m;
+}
 
 /** 1 = Monday … 5 = Friday, 0 for the weekend. */
 export function weekdayOf(dateKey: string): number {
@@ -28,25 +46,3 @@ export function summarize(orders: DayOrder[]) {
   return { plats, people };
 }
 
-const csvCell = (v: string | number) => {
-  const s = String(v);
-  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-
-/** Spreadsheet export: semicolons and a BOM so Excel (French settings) opens it cleanly. */
-export function exportCsv(date: string, orders: DayOrder[]): string {
-  const { plats, people } = summarize(orders);
-  const rows: (string | number)[][] = [
-    [`Commandes du ${longDate(date)}`],
-    [],
-    ["Nom", "Plat"],
-    ...people.map((p) => [p.name, `${p.platName} (${PLAT_LABEL[p.plat].toLowerCase()})`]),
-    [],
-    ["Pour le restaurant"],
-    ...plats.map((p) => [p.qty, `${p.name} (${p.label.toLowerCase()})`]),
-    [],
-    ["Total", `${people.length} personne${people.length > 1 ? "s" : ""}`],
-  ];
-  const CRLF = "\r\n";
-  return "﻿" + rows.map((r) => r.map(csvCell).join(";")).join(CRLF) + CRLF;
-}

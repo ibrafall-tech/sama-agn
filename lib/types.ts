@@ -19,6 +19,11 @@ export type Me = { pid: string; name: string; admin: boolean };
 export type TodayPayload = {
   today: string;
   menu: DayMenu | null;
+  /** "12h": choose before that. */
+  deadline: string;
+  /** The deadline has passed. */
+  late: boolean;
+  /** Closed by the organizer, or late. */
   closed: boolean;
   me: Me | null;
   myOrder: DayOrder | null;
@@ -29,6 +34,9 @@ export type TodayPayload = {
 export type AdminDayPayload = {
   today: string;
   menu: DayMenu | null;
+  deadline: string;
+  late: boolean;
+  /** Closed by hand by the organizer. */
   closed: boolean;
   orders: DayOrder[];
 };

@@ -1,4 +1,5 @@
 import { fail, getSession } from "@/lib/auth";
+import { deadline, hourLabel, pastDeadline } from "@/lib/day";
 import { deleteOrder, getDayMenu, isClosed, saveOrder } from "@/lib/repo";
 import { dateKey } from "@/lib/time";
 import { firstError, orderSchema } from "@/lib/validation";
@@ -10,6 +11,7 @@ async function context() {
   if (!s?.name) return { error: fail(401, "Indiquez d'abord votre prénom et votre nom.") } as const;
   const today = dateKey();
   if (!(await getDayMenu(today))) return { error: fail(404, "Pas de repas aujourd'hui.") } as const;
+  if (pastDeadline()) return { error: fail(409, `Il est plus de ${hourLabel(deadline())} : les commandes sont fermées. Voyez directement avec l'organisateur.`) } as const;
   if (await isClosed(today)) return { error: fail(409, "Les commandes sont fermées pour aujourd'hui. Voyez directement avec l'organisateur.") } as const;
   return { s, today } as const;
 }

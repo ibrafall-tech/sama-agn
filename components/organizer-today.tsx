@@ -5,7 +5,7 @@ import { platsOf, summarize } from "@/lib/day";
 import { longDate } from "@/lib/time";
 import { PLAT_LABEL, type AdminDayPayload, type DayOrder, type Plat } from "@/lib/types";
 import { api, usePoll, vibrate } from "./api";
-import { IconCheck, IconDownload, IconEdit, IconLock, IconPlus, IconPrint, IconX } from "./icons";
+import { IconCheck, IconEdit, IconLock, IconPlus, IconPrint, IconX } from "./icons";
 import { Brand, ErrorCard, LoadingList, PlatChoice } from "./parts";
 import { closeOnBackdrop } from "./shell";
 import { toast } from "./toast";
@@ -53,7 +53,8 @@ export function OrganizerToday() {
     );
   }
 
-  const { menu, orders, closed, today } = data;
+  const { menu, orders, today, late } = data;
+  const closed = data.closed || late;
   const { plats, people } = summarize(orders);
   const servedCount = people.filter((p) => served.has(p.personId)).length;
 
@@ -61,7 +62,7 @@ export function OrganizerToday() {
     try {
       await api("/api/gestion", { method: "PATCH", json: { closed: value } });
       vibrate(20);
-      toast(value ? "Commandes fermées pour aujourd'hui" : "Commandes rouvertes");
+      toast(value ? "Commandes fermées pour aujourd'hui" : `Commandes rouvertes jusqu'à ${data!.deadline}`);
       reload();
     } catch (e) { toast((e as Error).message); }
   }
@@ -83,8 +84,8 @@ export function OrganizerToday() {
 
       <section className="card status section" aria-label="Aujourd'hui" style={{ marginTop: 12 }}>
         <div>
-          <span className={"pill " + (!menu ? "pill-closed" : closed ? "pill-closed" : "pill-open")}>
-            {!menu ? "Pas de repas" : closed ? "Commandes fermées" : "Commandes ouvertes"}
+          <span className={"pill " + (!menu || closed ? "pill-closed" : "pill-open")}>
+            {!menu ? "Pas de repas" : closed ? "Commandes fermées" : `Ouvertes jusqu'à ${data.deadline}`}
           </span>
           <h1 className="resto cap">{longDate(today)}</h1>
         </div>
@@ -157,21 +158,18 @@ export function OrganizerToday() {
       {menu && (
         <div className="actions-grid section">
           <button className="btn btn-tool" type="button" onClick={() => setEditing("new")}><IconPlus /> Ajouter</button>
-          <button className="btn btn-tool" type="button" onClick={() => window.print()} disabled={!orders.length}><IconPrint /> Imprimer</button>
-          <a className={"btn btn-tool" + (orders.length ? "" : " is-disabled")} href={orders.length ? "/api/gestion/export" : undefined} aria-disabled={!orders.length}><IconDownload /> Excel</a>
-          <button className="btn btn-tool" type="button" onClick={() => setClosed(!closed)}><IconLock /> {closed ? "Rouvrir" : "Fermer"}</button>
+          <Link className={"btn btn-tool" + (orders.length ? "" : " is-disabled")} href="/gestion/feuille" aria-disabled={!orders.length}><IconPrint /> Imprimer</Link>
+          {!late && <button className="btn btn-tool" type="button" onClick={() => setClosed(!data.closed)}><IconLock /> {data.closed ? "Rouvrir" : "Fermer"}</button>}
         </div>
       )}
 
       <p className="footer-link"><button className="link-btn" style={{ color: "var(--muted)" }} type="button" onClick={leave}>Quitter le mode organisateur</button></p>
 
-      <PrintSheet data={data} />
-
       {menu && orders.length > 0 && (
         <div className="dock">
           <div className="dock-inner">
             {closed ? (
-              <button className="btn btn-primary btn-lg btn-block" type="button" onClick={() => window.print()}><IconPrint /> Imprimer la feuille</button>
+              <Link className="btn btn-primary btn-lg btn-block" href="/gestion/feuille"><IconPrint /> Imprimer la feuille</Link>
             ) : (
               <button className="btn btn-primary btn-lg btn-block" type="button" onClick={() => setClosed(true)}><IconLock /> Fermer les commandes</button>
             )}
@@ -181,24 +179,6 @@ export function OrganizerToday() {
 
       {editing && menu && <OrderDialog data={data} order={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={reload} />}
     </main>
-  );
-}
-
-function PrintSheet({ data }: { data: AdminDayPayload }) {
-  const { plats, people } = summarize(data.orders);
-  return (
-    <div className="print-only">
-      <h2 style={{ textTransform: "capitalize" }}>{longDate(data.today)}</h2>
-      <h3>Pour le restaurant</h3>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}><tbody>
-        {plats.map((p) => <tr key={p.plat}><td style={{ padding: 4, width: 40 }}><b>{p.qty}×</b></td><td>{p.name} ({p.label.toLowerCase()})</td></tr>)}
-      </tbody></table>
-      <h3>Par personne</h3>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}><tbody>
-        {people.map((o) => <tr key={o.personId} style={{ borderBottom: "1px dotted #999" }}><td style={{ padding: 4 }}>☐ <b>{o.name}</b></td><td>{o.platName} ({PLAT_LABEL[o.plat].toLowerCase()})</td></tr>)}
-      </tbody></table>
-      <h3 style={{ textAlign: "right" }}>{people.length} personne{people.length > 1 ? "s" : ""}</h3>
-    </div>
   );
 }
 
