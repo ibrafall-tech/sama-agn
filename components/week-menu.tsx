@@ -1,54 +1,35 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { tidyName, WEEKDAYS } from "@/lib/day";
+import { useEffect, useState } from "react";
+import { WEEKDAYS } from "@/lib/day";
 import type { DayMenu, WeekPayload } from "@/lib/types";
 import { api } from "./api";
-import { IconBack, IconPlus, IconX } from "./icons";
+import { IconBack } from "./icons";
 import { ErrorCard, LoadingList } from "./parts";
 import { toast } from "./toast";
 
-type ExtraRow = { key: string; id?: string; name: string };
-const newKey = () => Math.random().toString(36).slice(2);
-
-/** Monday to Friday, two dishes each, the same every week. Extras are offered every day. */
+/** Monday to Friday, two dishes each, the same every week. */
 export function WeekMenu() {
   const router = useRouter();
   const [days, setDays] = useState<DayMenu[] | null>(null);
-  const [extras, setExtras] = useState<ExtraRow[]>([]);
-  const [newExtra, setNewExtra] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
-  const extraRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     api<WeekPayload>("/api/gestion/menu")
-      .then((d) => {
-        setDays(d.days);
-        setExtras(d.extras.map((e) => ({ key: e.id, id: e.id, name: e.name })));
-      })
+      .then((d) => setDays(d.days))
       .catch((e) => setErr((e as Error).message));
   }, []);
 
   const setDay = (weekday: number, patch: Partial<DayMenu>) =>
     setDays((all) => all && all.map((d) => (d.weekday === weekday ? { ...d, ...patch } : d)));
 
-  function addExtra(e: React.FormEvent) {
-    e.preventDefault();
-    const name = tidyName(newExtra);
-    if (!name) return;
-    if (extras.some((x) => x.name.toLowerCase() === name.toLowerCase())) toast("Déjà dans la liste");
-    else setExtras((x) => [...x, { key: newKey(), name }]);
-    setNewExtra("");
-    extraRef.current?.focus();
-  }
-
   async function save() {
     if (!days) return;
     setSaving(true);
     try {
-      await api("/api/gestion/menu", { method: "PUT", json: { days, extras: extras.map(({ id, name }) => ({ id, name })) } });
+      await api("/api/gestion/menu", { method: "PUT", json: { days } });
       toast("Menu enregistré");
       router.push("/gestion");
     } catch (e) {
@@ -85,27 +66,6 @@ export function WeekMenu() {
             </section>
           ))}
 
-          <section className="card stack section" aria-label="En plus">
-            <div>
-              <h2 className="h2">En plus <span className="muted" style={{ fontWeight: 600 }}>(facultatif)</span></h2>
-              <p className="muted small" style={{ margin: "4px 0 0" }}>Boissons, dessert… proposés tous les jours en plus du plat.</p>
-            </div>
-            <form className="add-dish" onSubmit={addExtra}>
-              <input ref={extraRef} className="input" value={newExtra} maxLength={60} placeholder="Ex. Bissap" autoCapitalize="sentences"
-                enterKeyHint="done" aria-label="Ajouter un extra" onChange={(e) => setNewExtra(e.target.value)} />
-              <button className="btn btn-primary" type="submit" disabled={!newExtra.trim()}><IconPlus /> Ajouter</button>
-            </form>
-            {extras.length > 0 && (
-              <div className="extras">
-                {extras.map((x) => (
-                  <span key={x.key} className="extra on removable">
-                    {x.name}
-                    <button type="button" aria-label={`Retirer ${x.name}`} onClick={() => setExtras((all) => all.filter((y) => y.key !== x.key))}><IconX size={14} /></button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </section>
         </div>
       )}
 

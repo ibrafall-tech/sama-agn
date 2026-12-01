@@ -1,12 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { orderLabel } from "@/lib/day";
 import { longDate } from "@/lib/time";
-import type { DayOrder, Plat, TodayPayload } from "@/lib/types";
+import type { Plat, TodayPayload } from "@/lib/types";
 import { api, usePoll, vibrate } from "./api";
 import { IconCheck, IconX } from "./icons";
-import { Brand, ErrorCard, ExtrasChoice, LoadingList, PlatChoice } from "./parts";
+import { Brand, ErrorCard, LoadingList, PlatChoice } from "./parts";
 import { closeOnBackdrop, InstallBanner } from "./shell";
 import { toast } from "./toast";
 
@@ -89,39 +88,27 @@ function NameStep({ onDone }: { onDone: () => void }) {
   );
 }
 
-/* ---------- today's choice ---------- */
-
-const idsOf = (o: DayOrder | null, data: TodayPayload) => data.extras.filter((e) => o?.extras.includes(e.name)).map((e) => e.id);
+/* ---------- today's choice: one of the two dishes, then Valider ---------- */
 
 function OrderForm({ data, reload }: { data: TodayPayload; reload: () => void }) {
   const mine = data.myOrder;
   const [plat, setPlat] = useState<Plat | null>(null);
-  const [extras, setExtras] = useState<string[]>([]);
-  const [note, setNote] = useState("");
-  const [showNote, setShowNote] = useState(false);
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Follow what is saved until the person starts changing it.
+  // Follow what is saved until the person picks something else.
   useEffect(() => {
-    if (touched) return;
-    setPlat(mine?.plat ?? null);
-    setExtras(idsOf(mine, data));
-    setNote(mine?.note ?? "");
-    if (mine?.note) setShowNote(true);
-  }, [mine, data, touched]);
+    if (!touched) setPlat(mine?.plat ?? null);
+  }, [mine, touched]);
 
-  const savedExtras = idsOf(mine, data);
-  const dirty = touched && (plat !== (mine?.plat ?? null) || note.trim() !== (mine?.note ?? "") ||
-    extras.length !== savedExtras.length || extras.some((x) => !savedExtras.includes(x)));
+  const dirty = touched && plat !== (mine?.plat ?? null);
   const first = data.me?.name.split(" ")[0] ?? "";
-  const touch = () => setTouched(true);
 
   async function send(remove = false) {
     setSaving(true);
     try {
       if (remove) await api("/api/today/order", { method: "DELETE" });
-      else await api("/api/today/order", { method: "PUT", json: { plat, extras, note: note.trim() } });
+      else await api("/api/today/order", { method: "PUT", json: { plat } });
       vibrate(30);
       toast(remove ? "Commande retirée" : "C'est envoyé !");
       setTouched(false);
@@ -140,8 +127,7 @@ function OrderForm({ data, reload }: { data: TodayPayload; reload: () => void })
         <span className="done-icon big"><IconCheck size={26} /></span>
         <div>
           <h2 className="h2">Votre commande est passée</h2>
-          <p className="done-what">{orderLabel(mine)}</p>
-          {mine.note && <p className="muted" style={{ margin: "2px 0 0" }}>« {mine.note} »</p>}
+          <p className="done-what">{mine.platName}</p>
         </div>
       </div>
     ) : (
@@ -156,37 +142,17 @@ function OrderForm({ data, reload }: { data: TodayPayload; reload: () => void })
           <span className="done-icon big"><IconCheck size={26} /></span>
           <div style={{ minWidth: 0 }}>
             <h2 className="h2">C&apos;est noté, {first}&nbsp;!</h2>
-            <p className="done-what">{orderLabel(mine)}</p>
-            {mine.note && <p className="muted" style={{ margin: "2px 0 0" }}>« {mine.note} »</p>}
+            <p className="done-what">{mine.platName}</p>
             <p className="muted small" style={{ margin: "6px 0 0" }}>Vous pouvez changer d&apos;avis tant que les commandes sont ouvertes.</p>
           </div>
         </div>
       )}
 
       <h2 className="section-title">{mine ? "Changer mon plat" : "Votre plat du jour"}</h2>
-      <PlatChoice menu={data.menu!} value={plat} onChange={(p) => { touch(); setPlat(p); }} />
-
-      {data.extras.length > 0 && (
-        <div className="section">
-          <h2 className="section-title">En plus, si vous voulez</h2>
-          <ExtrasChoice extras={data.extras} value={extras} onChange={(v) => { touch(); setExtras(v); }} />
-        </div>
-      )}
-
-      <div className="section">
-        {showNote ? (
-          <label className="field">
-            Une précision&nbsp;?
-            <textarea className="input" rows={2} maxLength={200} placeholder="Sans piment, sauce à part…" value={note}
-              onChange={(e) => { touch(); setNote(e.target.value); }} />
-          </label>
-        ) : (
-          <button className="link-btn" type="button" onClick={() => setShowNote(true)}>+ Une précision (sans piment…)</button>
-        )}
-      </div>
+      <PlatChoice menu={data.menu!} value={plat} onChange={(p) => { setTouched(true); setPlat(p); }} />
 
       {mine && !dirty && (
-        <p style={{ margin: "8px 0 0" }}>
+        <p style={{ margin: "14px 0 0" }}>
           <button className="link-btn" style={{ color: "var(--muted)" }} type="button" disabled={saving} onClick={() => send(true)}>Je ne mange pas aujourd&apos;hui</button>
         </p>
       )}

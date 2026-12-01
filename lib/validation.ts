@@ -19,13 +19,10 @@ export const weekSchema = z.object({
     .array(z.object({ weekday: z.number().int().min(1).max(5), senegalais: dish, europeen: dish }))
     .length(5)
     .refine((d) => new Set(d.map((x) => x.weekday)).size === 5, "Les cinq jours de la semaine sont attendus"),
-  extras: z.array(z.object({ id: z.string().uuid().optional(), name: z.string().trim().min(1).max(60) })).max(30),
 });
 
 export const orderSchema = z.object({
   plat: z.enum(PLATS, { message: "Choisissez votre plat" }),
-  extras: z.array(z.string().uuid()).max(30).default([]),
-  note: z.string().trim().max(200).default(""),
 });
 
 /** Organizer entering an order for someone who asked out loud. */

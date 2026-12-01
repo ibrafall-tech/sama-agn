@@ -20,19 +20,12 @@ export function platsOf(menu: DayMenu | null): Plat[] {
   return menu ? PLATS.filter((p) => menu[p].trim()) : [];
 }
 
-export function orderLabel(o: Pick<DayOrder, "platName" | "extras">): string {
-  return [o.platName, ...o.extras].join(" + ");
-}
-
-/** Counts for the restaurant: each dish, then each extra. */
+/** How many of each dish for the restaurant, and everyone in alphabetical order. */
 export function summarize(orders: DayOrder[]) {
   const plats = PLATS.map((p) => ({ plat: p, label: PLAT_LABEL[p], name: orders.find((o) => o.plat === p)?.platName ?? "", qty: orders.filter((o) => o.plat === p).length }))
     .filter((x) => x.qty > 0);
-  const extras = new Map<string, number>();
-  for (const o of orders) for (const e of o.extras) extras.set(e, (extras.get(e) ?? 0) + 1);
-  const extraList = [...extras].map(([name, qty]) => ({ name, qty })).sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "fr"));
   const people = [...orders].sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  return { plats, extras: extraList, people };
+  return { plats, people };
 }
 
 const csvCell = (v: string | number) => {
@@ -42,16 +35,15 @@ const csvCell = (v: string | number) => {
 
 /** Spreadsheet export: semicolons and a BOM so Excel (French settings) opens it cleanly. */
 export function exportCsv(date: string, orders: DayOrder[]): string {
-  const { plats, extras, people } = summarize(orders);
+  const { plats, people } = summarize(orders);
   const rows: (string | number)[][] = [
     [`Commandes du ${longDate(date)}`],
     [],
-    ["Nom", "Plat", "En plus", "Précision"],
-    ...people.map((p) => [p.name, p.platName, p.extras.join(", "), p.note]),
+    ["Nom", "Plat"],
+    ...people.map((p) => [p.name, `${p.platName} (${PLAT_LABEL[p.plat].toLowerCase()})`]),
     [],
     ["Pour le restaurant"],
     ...plats.map((p) => [p.qty, `${p.name} (${p.label.toLowerCase()})`]),
-    ...extras.map((e) => [e.qty, e.name]),
     [],
     ["Total", `${people.length} personne${people.length > 1 ? "s" : ""}`],
   ];

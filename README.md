@@ -4,7 +4,7 @@
 
 Sama Agn, c'est le déjeuner du bureau, sans papier ni liste à faire tourner.
 
-Chaque jour de la semaine, il y a **un plat sénégalais** et **un plat européen**, plus quelques extras facultatifs (boissons, dessert…). Chacun choisit son plat, l'organisateur récupère **une seule commande** pour le restaurant.
+Chaque jour de la semaine, il y a **un plat sénégalais** et **un plat européen**. Chacun choisit l'un des deux, l'organisateur récupère **une seule commande** pour le restaurant.
 
 **Aucun code, aucun mot de passe, aucun lien** pour les collègues : c'est pensé pour des personnes qui ne sont pas à l'aise avec l'informatique.
 
@@ -13,7 +13,7 @@ Chaque jour de la semaine, il y a **un plat sénégalais** et **un plat europée
 ### Pour un collègue
 
 - **La première fois**, il ouvre l'application et écrit son **prénom et son nom**. C'est tout : son téléphone s'en souvient.
-- **Les autres jours**, il ouvre l'application, **touche son plat** (sénégalais ou européen), ajoute s'il veut une boisson, puis **Valider**.
+- **Les autres jours**, il ouvre l'application, **touche son plat** (sénégalais ou européen), puis **Valider**.
 
 Il peut changer d'avis tant que les commandes sont ouvertes, ou toucher « Je ne mange pas aujourd'hui ».
 
@@ -21,7 +21,7 @@ Il peut changer d'avis tant que les commandes sont ouvertes, ou toucher « Je ne
 
 C'est la seule personne qui a un code. Il l'entre une fois sur son téléphone.
 
-1. **Menu de la semaine** : pour chaque jour du lundi au vendredi, il écrit le plat sénégalais et le plat européen. Il ajoute aussi les extras proposés tous les jours (Bissap, Bouye, eau…). Le menu revient tout seul chaque semaine ; il le modifie quand il veut.
+1. **Menu de la semaine** : pour chaque jour du lundi au vendredi, il écrit le plat sénégalais et le plat européen. Le menu revient tout seul chaque semaine ; il le modifie quand il veut.
 2. **Aujourd'hui** : il voit les commandes arriver en direct, avec les quantités **pour le restaurant** et la liste **par personne** (avec une case « servi » au moment de distribuer).
 3. Il **ferme les commandes**, puis **imprime la feuille** (ou l'exporte vers Excel).
 

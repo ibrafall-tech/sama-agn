@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { orderLabel, platsOf, summarize } from "@/lib/day";
+import { platsOf, summarize } from "@/lib/day";
 import { longDate } from "@/lib/time";
 import { PLAT_LABEL, type AdminDayPayload, type DayOrder, type Plat } from "@/lib/types";
 import { api, usePoll, vibrate } from "./api";
 import { IconCheck, IconDownload, IconEdit, IconLock, IconPlus, IconPrint, IconX } from "./icons";
-import { Brand, ErrorCard, ExtrasChoice, LoadingList, PlatChoice } from "./parts";
+import { Brand, ErrorCard, LoadingList, PlatChoice } from "./parts";
 import { closeOnBackdrop } from "./shell";
 import { toast } from "./toast";
 
@@ -54,7 +54,7 @@ export function OrganizerToday() {
   }
 
   const { menu, orders, closed, today } = data;
-  const { plats, extras, people } = summarize(orders);
+  const { plats, people } = summarize(orders);
   const servedCount = people.filter((p) => served.has(p.personId)).length;
 
   async function setClosed(value: boolean) {
@@ -121,12 +121,6 @@ export function OrganizerToday() {
                   <div className="li-main"><b>{p.name}</b><small>{p.label}</small></div>
                 </div>
               ))}
-              {extras.map((e) => (
-                <div className="li" key={e.name}>
-                  <span className="li-qty num soft">{e.qty}</span>
-                  <div className="li-main"><b>{e.name}</b></div>
-                </div>
-              ))}
             </section>
           ) : (
             <section aria-label="Par personne">
@@ -138,8 +132,7 @@ export function OrganizerToday() {
                     </button>
                     <div className="li-main">
                       <b>{o.name}</b>
-                      <small>{orderLabel(o)}</small>
-                      {o.note && <small className="note">« {o.note} »</small>}
+                      <small>{o.platName} · {PLAT_LABEL[o.plat].toLowerCase()}</small>
                       <span className="li-actions">
                         <button className="link-btn small" type="button" onClick={() => { setConfirmDel(null); setEditing(o); }}>Modifier</button>
                         {confirmDel === o.personId ? (
@@ -192,18 +185,17 @@ export function OrganizerToday() {
 }
 
 function PrintSheet({ data }: { data: AdminDayPayload }) {
-  const { plats, extras, people } = summarize(data.orders);
+  const { plats, people } = summarize(data.orders);
   return (
     <div className="print-only">
       <h2 style={{ textTransform: "capitalize" }}>{longDate(data.today)}</h2>
       <h3>Pour le restaurant</h3>
       <table style={{ width: "100%", borderCollapse: "collapse" }}><tbody>
         {plats.map((p) => <tr key={p.plat}><td style={{ padding: 4, width: 40 }}><b>{p.qty}×</b></td><td>{p.name} ({p.label.toLowerCase()})</td></tr>)}
-        {extras.map((e) => <tr key={e.name}><td style={{ padding: 4, width: 40 }}><b>{e.qty}×</b></td><td>{e.name}</td></tr>)}
       </tbody></table>
       <h3>Par personne</h3>
       <table style={{ width: "100%", borderCollapse: "collapse" }}><tbody>
-        {people.map((o) => <tr key={o.personId} style={{ borderBottom: "1px dotted #999" }}><td style={{ padding: 4 }}>☐ <b>{o.name}</b></td><td>{orderLabel(o)}{o.note ? ` (${o.note})` : ""}</td></tr>)}
+        {people.map((o) => <tr key={o.personId} style={{ borderBottom: "1px dotted #999" }}><td style={{ padding: 4 }}>☐ <b>{o.name}</b></td><td>{o.platName} ({PLAT_LABEL[o.plat].toLowerCase()})</td></tr>)}
       </tbody></table>
       <h3 style={{ textAlign: "right" }}>{people.length} personne{people.length > 1 ? "s" : ""}</h3>
     </div>
@@ -215,8 +207,6 @@ function OrderDialog({ data, order, onClose, onSaved }: { data: AdminDayPayload;
   const nameRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(order?.name ?? "");
   const [plat, setPlat] = useState<Plat | null>(order?.plat ?? null);
-  const [extras, setExtras] = useState<string[]>(() => data.extras.filter((e) => order?.extras.includes(e.name)).map((e) => e.id));
-  const [note, setNote] = useState(order?.note ?? "");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => { ref.current?.showModal(); }, []);
@@ -230,7 +220,7 @@ function OrderDialog({ data, order, onClose, onSaved }: { data: AdminDayPayload;
     if (!plat) return toast("Choisissez le plat");
     setSaving(true);
     try {
-      await api("/api/gestion/orders", { method: "PUT", json: { personId: order?.personId, name: name.trim(), plat, extras, note: note.trim() } });
+      await api("/api/gestion/orders", { method: "PUT", json: { personId: order?.personId, name: name.trim(), plat } });
       toast(`Commande de ${name.trim()} enregistrée`);
       onSaved();
       ref.current?.close();
@@ -255,11 +245,6 @@ function OrderDialog({ data, order, onClose, onSaved }: { data: AdminDayPayload;
           <input ref={nameRef} className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Ex. Moussa Ndiaye" autoCapitalize="words" />
         </label>
         <PlatChoice menu={data.menu!} value={plat} onChange={setPlat} />
-        <ExtrasChoice extras={data.extras} value={extras} onChange={setExtras} />
-        <label className="field">
-          Précision
-          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="Facultatif" />
-        </label>
         <div className="sheet-foot">
           <button className="btn btn-primary btn-lg btn-block" type="button" disabled={saving || !plat} onClick={save}>
             {saving ? "Enregistrement…" : "Enregistrer"}

@@ -28,10 +28,10 @@ describe("dates (Dakar time)", () => {
 describe("validation", () => {
   const days = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, senegalais: "Thiéboudienne", europeen: "" }));
 
-  it("takes the five weekdays and optional extras", () => {
-    expect(weekSchema.safeParse({ days, extras: [{ name: "Bissap" }] }).success).toBe(true);
-    expect(weekSchema.safeParse({ days: days.slice(0, 4), extras: [] }).success).toBe(false);
-    expect(weekSchema.safeParse({ days: days.map((d) => ({ ...d, weekday: 1 })), extras: [] }).success).toBe(false);
+  it("takes the five weekdays", () => {
+    expect(weekSchema.safeParse({ days }).success).toBe(true);
+    expect(weekSchema.safeParse({ days: days.slice(0, 4) }).success).toBe(false);
+    expect(weekSchema.safeParse({ days: days.map((d) => ({ ...d, weekday: 1 })) }).success).toBe(false);
   });
 
   it("needs a real name and tidies spaces", () => {
@@ -39,8 +39,8 @@ describe("validation", () => {
     expect(identitySchema.safeParse({ name: "A" }).success).toBe(false);
   });
 
-  it("needs one of the two dishes, extras are optional", () => {
-    expect(orderSchema.parse({ plat: "senegalais" })).toEqual({ plat: "senegalais", extras: [], note: "" });
+  it("needs one of the two dishes", () => {
+    expect(orderSchema.parse({ plat: "senegalais" })).toEqual({ plat: "senegalais" });
     expect(orderSchema.safeParse({ plat: "pizza" }).success).toBe(false);
     expect(orderSchema.safeParse({}).success).toBe(false);
   });

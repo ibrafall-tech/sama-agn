@@ -5,16 +5,11 @@ export const PLAT_LABEL: Record<Plat, string> = { senegalais: "Plat sénégalais
 /** 1 = Monday … 5 = Friday. An empty name means that dish is not served that day. */
 export type DayMenu = { weekday: number; senegalais: string; europeen: string };
 
-/** Optional things offered every day (drinks, dessert…). */
-export type Extra = { id: string; name: string };
-
 export type DayOrder = {
   personId: string;
   name: string;
   plat: Plat;
   platName: string;
-  extras: string[];
-  note: string;
   updatedAt: string;
 };
 
@@ -24,7 +19,6 @@ export type Me = { pid: string; name: string; admin: boolean };
 export type TodayPayload = {
   today: string;
   menu: DayMenu | null;
-  extras: Extra[];
   closed: boolean;
   me: Me | null;
   myOrder: DayOrder | null;
@@ -35,9 +29,8 @@ export type TodayPayload = {
 export type AdminDayPayload = {
   today: string;
   menu: DayMenu | null;
-  extras: Extra[];
   closed: boolean;
   orders: DayOrder[];
 };
 
-export type WeekPayload = { days: DayMenu[]; extras: Extra[] };
+export type WeekPayload = { days: DayMenu[] };

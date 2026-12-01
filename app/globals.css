@@ -52,13 +52,13 @@ body {
 /* Rien ne défile derrière une fenêtre ouverte (iOS compris). */
 body:has(dialog[open]) { overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
-button, a, .dish, .chip, .check, .extra { touch-action: manipulation; }  /* pas de zoom au double tap */
+button, a, .dish, .chip, .check { touch-action: manipulation; }  /* pas de zoom au double tap */
 button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid rgb(22 141 151 / 45%); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.no-select, .btn, .dish, .chip, .seg, .extra { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.no-select, .btn, .dish, .chip, .seg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
 /* ---------- page frame ---------- */
 .page {
@@ -382,24 +382,10 @@ button.dish { font: inherit; color: inherit; }
 .dish.on .radio { border-color: var(--pop); }
 .dish.on .radio i { transform: scale(1); }
 
-.extras { display: flex; flex-wrap: wrap; gap: 8px; }
-.extra {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 12px; max-width: 100%;
-  border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; font-size: 16px; overflow-wrap: anywhere;
-  transition: border-color .15s ease, background-color .15s ease;
-}
-button.extra { cursor: pointer; }
-button.extra:active { transform: scale(0.97); }
-.extra.on { border-color: var(--pop); background: var(--pop-soft); }
-.tick { width: 22px; height: 22px; border-radius: 7px; border: 2px solid #b9d7da; background: var(--card); display: grid; place-items: center; color: #fff; flex: none; }
-.extra.on .tick { background: var(--pop); border-color: var(--pop); }
-.extra.removable { padding: 0 4px 0 16px; background: var(--brand-soft); border-color: transparent; }
-.extra.removable button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); display: grid; place-items: center; padding: 0; }
 
 /* ---------- organizer ---------- */
 .today-menu { display: grid; gap: 8px; padding-top: 12px; border-top: 1px dashed rgb(255 255 255 / 35%); }
 .today-menu p { margin: 0; display: flex; flex-direction: column; }
 .today-menu span { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / 80%); }
 .today-menu b { font-size: 18px; overflow-wrap: anywhere; }
-.li-qty.soft { background: var(--sunken); color: var(--ink); }
 .day-card { gap: 12px; }

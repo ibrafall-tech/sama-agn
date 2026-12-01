@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
 import { platsOf } from "@/lib/day";
-import { PLAT_LABEL, type DayMenu, type Extra, type Plat } from "@/lib/types";
+import { PLAT_LABEL, type DayMenu, type Plat } from "@/lib/types";
 import { vibrate } from "./api";
-import { IconCheck } from "./icons";
 
 export function Brand({ href = "/" }: { href?: string }) {
   return (
@@ -28,25 +27,6 @@ export function PlatChoice({ menu, value, onChange }: { menu: DayMenu; value: Pl
           </span>
         </button>
       ))}
-    </div>
-  );
-}
-
-/** Optional extras: tap to add, tap again to remove. */
-export function ExtrasChoice({ extras, value, onChange }: { extras: Extra[]; value: string[]; onChange: (ids: string[]) => void }) {
-  if (!extras.length) return null;
-  return (
-    <div className="extras" role="group" aria-label="En plus, si vous voulez">
-      {extras.map((e) => {
-        const on = value.includes(e.id);
-        return (
-          <button key={e.id} type="button" role="checkbox" aria-checked={on} className={"extra" + (on ? " on" : "")}
-            onClick={() => { vibrate(8); onChange(on ? value.filter((x) => x !== e.id) : [...value, e.id]); }}>
-            <span className="tick" aria-hidden>{on && <IconCheck size={14} />}</span>
-            {e.name}
-          </button>
-        );
-      })}
     </div>
   );
 }

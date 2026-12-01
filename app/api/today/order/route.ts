@@ -25,8 +25,6 @@ export async function PUT(req: Request) {
     personId: ctx.s.pid,
     name: ctx.s.name,
     plat: parsed.data.plat,
-    extraIds: parsed.data.extras,
-    note: parsed.data.note,
     createdBy: ctx.s.pid,
   });
   if ("error" in order) return fail(400, order.error);

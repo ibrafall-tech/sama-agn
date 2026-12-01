@@ -1,5 +1,5 @@
 import { fail, requireAdmin } from "@/lib/auth";
-import { getDayMenu, getExtras, getOrders, isClosed, setClosed } from "@/lib/repo";
+import { getDayMenu, getOrders, isClosed, setClosed } from "@/lib/repo";
 import { dateKey } from "@/lib/time";
 import type { AdminDayPayload } from "@/lib/types";
 import { closeSchema, firstError } from "@/lib/validation";
@@ -11,8 +11,8 @@ export async function GET() {
   const s = await requireAdmin();
   if (s instanceof Response) return s;
   const today = dateKey();
-  const [menu, extras, closed, orders] = await Promise.all([getDayMenu(today), getExtras(), isClosed(today), getOrders(today)]);
-  const body: AdminDayPayload = { today, menu, extras, closed, orders };
+  const [menu, closed, orders] = await Promise.all([getDayMenu(today), isClosed(today), getOrders(today)]);
+  const body: AdminDayPayload = { today, menu, closed, orders };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
 
