@@ -72,16 +72,3 @@ export function vibrate(ms = 12) {
   } catch {}
 }
 
-/** Share through the phone's share sheet, falling back to WhatsApp. */
-export async function shareText(text: string, title = "Sama Agn") {
-  if (navigator.share) {
-    try {
-      await navigator.share({ title, text });
-      return;
-    } catch (e) {
-      if ((e as Error).name === "AbortError") return;
-    }
-  }
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-}
-

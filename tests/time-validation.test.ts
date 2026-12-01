@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dateKey, formatLeft, isDateKey, minutesLeft } from "@/lib/time";
-import { identitySchema, mealSchema, orderSchema } from "@/lib/validation";
+import { identitySchema, orderSchema, weekSchema } from "@/lib/validation";
 
 describe("dates (Dakar time)", () => {
   it("formats and shifts day keys", () => {
@@ -26,19 +26,12 @@ describe("dates (Dakar time)", () => {
 });
 
 describe("validation", () => {
-  const meal = { title: "Repas de vendredi", date: "2026-12-04", dishes: [{ name: "Yassa", price: "2000" }] };
+  const days = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, senegalais: "Thiéboudienne", europeen: "" }));
 
-  it("accepts a normal meal and coerces prices", () => {
-    const r = mealSchema.parse({ ...meal, restaurant: " Chez Fatou ", deadline: "11:30" });
-    expect(r.restaurant).toBe("Chez Fatou");
-    expect(r.dishes[0]).toEqual({ name: "Yassa", price: 2000, category: "Plat" });
-  });
-
-  it("refuses an empty menu, a missing title, a negative price or a bad time", () => {
-    expect(mealSchema.safeParse({ ...meal, dishes: [] }).success).toBe(false);
-    expect(mealSchema.safeParse({ ...meal, title: " " }).success).toBe(false);
-    expect(mealSchema.safeParse({ ...meal, dishes: [{ name: "X", price: -5 }] }).success).toBe(false);
-    expect(mealSchema.safeParse({ ...meal, deadline: "25:00" }).success).toBe(false);
+  it("takes the five weekdays and optional extras", () => {
+    expect(weekSchema.safeParse({ days, extras: [{ name: "Bissap" }] }).success).toBe(true);
+    expect(weekSchema.safeParse({ days: days.slice(0, 4), extras: [] }).success).toBe(false);
+    expect(weekSchema.safeParse({ days: days.map((d) => ({ ...d, weekday: 1 })), extras: [] }).success).toBe(false);
   });
 
   it("needs a real name and tidies spaces", () => {
@@ -46,9 +39,9 @@ describe("validation", () => {
     expect(identitySchema.safeParse({ name: "A" }).success).toBe(false);
   });
 
-  it("limits quantities", () => {
-    const dishId = "7f1c2a9e-3b4d-4e5f-8a6b-1c2d3e4f5a6b";
-    expect(orderSchema.safeParse({ items: [{ dishId, qty: 2 }] }).success).toBe(true);
-    expect(orderSchema.safeParse({ items: [{ dishId, qty: 500 }] }).success).toBe(false);
+  it("needs one of the two dishes, extras are optional", () => {
+    expect(orderSchema.parse({ plat: "senegalais" })).toEqual({ plat: "senegalais", extras: [], note: "" });
+    expect(orderSchema.safeParse({ plat: "pizza" }).success).toBe(false);
+    expect(orderSchema.safeParse({}).success).toBe(false);
   });
 });

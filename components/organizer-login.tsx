@@ -28,7 +28,7 @@ export function OrganizerLogin() {
         <Brand />
         <h1 className="h1" style={{ marginTop: 28 }}>Espace organisateur</h1>
         <p className="muted" style={{ fontSize: 17, margin: "8px 0 0" }}>
-          Pour créer les repas, partager le lien et récupérer la commande groupée. Les collègues, eux, n&apos;ont besoin que du lien.
+          Pour remplir le menu de la semaine, voir les commandes du jour et imprimer la feuille. Les collègues, eux, donnent juste leur nom.
         </p>
       </div>
       <form className="stack" onSubmit={submit} style={{ gap: 16 }}>

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Sama Agn",
     short_name: "Sama Agn",
-    description: "Les repas commandés ensemble : chacun choisit son plat, une seule commande au restaurant.",
+    description: "Le déjeuner du bureau : chacun choisit son plat du jour, une seule commande au restaurant.",
     lang: "fr",
     start_url: "/",
     scope: "/",

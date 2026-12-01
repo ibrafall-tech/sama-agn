@@ -1,63 +1,43 @@
-export const CATEGORIES = ["Plat", "Accompagnement", "Boisson", "Dessert"] as const;
-export type Category = (typeof CATEGORIES)[number];
+export const PLATS = ["senegalais", "europeen"] as const;
+export type Plat = (typeof PLATS)[number];
+export const PLAT_LABEL: Record<Plat, string> = { senegalais: "Plat sénégalais", europeen: "Plat européen" };
 
-export type Dish = {
-  id: string;
-  name: string;
-  price: number;
-  category: Category;
-  position: number;
-};
+/** 1 = Monday … 5 = Friday. An empty name means that dish is not served that day. */
+export type DayMenu = { weekday: number; senegalais: string; europeen: string };
 
-/** A line keeps the name and price at order time, so a later menu edit never changes it. */
-export type OrderLine = { dishId: string; name: string; price: number; qty: number };
+/** Optional things offered every day (drinks, dessert…). */
+export type Extra = { id: string; name: string };
 
-export type Order = {
-  id: string;
+export type DayOrder = {
   personId: string;
   name: string;
+  plat: Plat;
+  platName: string;
+  extras: string[];
   note: string;
-  lines: OrderLine[];
-  total: number;
-  createdBy: string;
   updatedAt: string;
 };
 
-/** An occasional group meal. */
-export type Meal = {
-  id: string;
-  slug: string;
-  title: string;
-  restaurant: string;
-  date: string;
-  deadline: string;
-  closed: boolean;
-  createdAt: string;
-};
-
-export type PublicMeal = Omit<Meal, "id">;
-
 export type Me = { pid: string; name: string; admin: boolean };
 
-/** What a colleague sees on a meal. */
-export type GuestPayload = {
-  meal: PublicMeal;
+/** What a colleague sees: today's menu and their own choice. */
+export type TodayPayload = {
   today: string;
+  menu: DayMenu | null;
+  extras: Extra[];
+  closed: boolean;
   me: Me | null;
-  dishes: Dish[];
-  myOrder: Order | null;
+  myOrder: DayOrder | null;
   count: number;
 };
 
-export type MealListItem = Meal & { orders: number; total: number };
-
-export type AdminMealPayload = { meal: Meal; dishes: Dish[]; orders: Order[]; today: string };
-
-export type MyMeal = PublicMeal & { hasOrder: boolean };
-
-export type Suggestion = { name: string; price: number; category: Category; count: number };
-
-export type HistoryPayload = {
-  suggestions: Suggestion[];
-  previous: { title: string; restaurant: string; deadline: string; dishes: Omit<Dish, "id" | "position">[] } | null;
+/** What the organizer sees for today. */
+export type AdminDayPayload = {
+  today: string;
+  menu: DayMenu | null;
+  extras: Extra[];
+  closed: boolean;
+  orders: DayOrder[];
 };
+
+export type WeekPayload = { days: DayMenu[]; extras: Extra[] };

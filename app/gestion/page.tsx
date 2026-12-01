@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { OrganizerList } from "@/components/organizer-list";
+import { OrganizerToday } from "@/components/organizer-today";
 
-export const metadata: Metadata = { title: "Vos repas · Sama Agn" };
+export const metadata: Metadata = { title: "Aujourd'hui · Sama Agn" };
 
 export default function Page() {
-  return <OrganizerList />;
+  return <OrganizerToday />;
 }

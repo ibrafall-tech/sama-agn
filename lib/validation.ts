@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES } from "./types";
+import { PLATS } from "./types";
 
 export const personName = z
   .string()
@@ -10,47 +10,31 @@ export const personName = z
 
 export const identitySchema = z.object({ name: personName });
 
-
 export const adminLoginSchema = z.object({ code: z.string().trim().min(1, "Entrez le code organisateur").max(64) });
 
-export const time = z.union([z.literal(""), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Heure invalide")]);
+const dish = z.string().trim().max(80).transform((s) => s.replace(/\s+/g, " "));
 
-export const mealSchema = z.object({
-  title: z.string().trim().min(1, "Donnez un nom au repas").max(60),
-  restaurant: z.string().trim().max(80).default(""),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date invalide"),
-  deadline: time.default(""),
-  dishes: z
-    .array(
-      z.object({
-        id: z.string().uuid().optional(),
-        name: z.string().trim().min(1, "Chaque plat doit avoir un nom").max(80),
-        price: z.coerce.number().int().min(0).max(1_000_000).default(0), // no prices in the app any more
-        category: z.enum(CATEGORIES).default("Plat"),
-      }),
-    )
-    .min(1, "Ajoutez au moins un plat")
-    .max(80),
+export const weekSchema = z.object({
+  days: z
+    .array(z.object({ weekday: z.number().int().min(1).max(5), senegalais: dish, europeen: dish }))
+    .length(5)
+    .refine((d) => new Set(d.map((x) => x.weekday)).size === 5, "Les cinq jours de la semaine sont attendus"),
+  extras: z.array(z.object({ id: z.string().uuid().optional(), name: z.string().trim().min(1).max(60) })).max(30),
 });
 
-export const mealPatchSchema = z.object({ closed: z.boolean() });
-
-const items = z.array(z.object({ dishId: z.string().uuid(), qty: z.number().int().min(1).max(20) })).max(40);
-
 export const orderSchema = z.object({
+  plat: z.enum(PLATS, { message: "Choisissez votre plat" }),
+  extras: z.array(z.string().uuid()).max(30).default([]),
   note: z.string().trim().max(200).default(""),
-  items,
 });
 
 /** Organizer entering an order for someone who asked out loud. */
-export const adminOrderSchema = z.object({
+export const adminOrderSchema = orderSchema.extend({
   personId: z.string().min(6).max(80).optional(),
   name: personName,
-  note: z.string().trim().max(200).default(""),
-  items,
 });
 
-export type MealInput = z.infer<typeof mealSchema>;
+export const closeSchema = z.object({ closed: z.boolean() });
 
 export function firstError(e: z.ZodError): string {
   return e.issues[0]?.message ?? "Données invalides";

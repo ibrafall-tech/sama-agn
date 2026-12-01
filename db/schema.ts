@@ -1,41 +1,34 @@
 /** Idempotent schema, applied automatically on first use (and by `npm run db:migrate`).
- *  A "meal" (repas) is an occasional group order: one menu, everyone picks, one order. */
+ *  One menu per weekday (Monday to Friday), the same every week: a Senegalese dish
+ *  and a European dish, plus optional extras (drinks…) offered every day.
+ *  Colleagues order for today only. */
 export const SCHEMA: string[] = [
-  `create table if not exists meals (
-    id uuid primary key default gen_random_uuid(),
-    slug text not null unique,
-    title text not null,
-    restaurant text not null default '',
-    date date not null,
-    deadline text not null default '',
-    closed boolean not null default false,
-    created_at timestamptz not null default now(),
-    updated_at timestamptz not null default now()
+  `create table if not exists week_menu (
+    weekday integer primary key check (weekday between 1 and 5),
+    senegalais text not null default '',
+    europeen text not null default ''
   )`,
-  `create index if not exists meals_date_idx on meals (date desc, created_at desc)`,
-  `create table if not exists meal_dishes (
+  `create table if not exists extras (
     id uuid primary key default gen_random_uuid(),
-    meal_id uuid not null references meals(id) on delete cascade,
     name text not null,
-    price integer not null default 0 check (price >= 0),
-    category text not null default 'Plat',
     position integer not null default 0
   )`,
-  `create index if not exists meal_dishes_meal_idx on meal_dishes (meal_id)`,
-  `create table if not exists meal_orders (
-    id uuid primary key default gen_random_uuid(),
-    meal_id uuid not null references meals(id) on delete cascade,
+  `create table if not exists day_orders (
+    date date not null,
     person_id text not null,
     name text not null,
+    plat text not null check (plat in ('senegalais', 'europeen')),
+    plat_name text not null,
+    extras jsonb not null default '[]'::jsonb,
     note text not null default '',
-    lines jsonb not null default '[]'::jsonb,
-    total integer not null default 0,
     created_by text not null,
     updated_at timestamptz not null default now(),
-    unique (meal_id, person_id)
+    primary key (date, person_id)
   )`,
-  `create index if not exists meal_orders_person_idx on meal_orders (person_id, updated_at desc)`,
-  // Meals used to have a 4-digit code; there is none any more.
-  `alter table meals drop column if exists code`,
+  `create table if not exists closed_days (date date primary key)`,
+  // The first version organized one-off meals shared by link; they are gone.
   `drop table if exists meal_code_failures`,
+  `drop table if exists meal_orders`,
+  `drop table if exists meal_dishes`,
+  `drop table if exists meals`,
 ];

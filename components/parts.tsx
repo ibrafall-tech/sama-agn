@@ -1,19 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { formatLeft, hhmm, longDate, minutesLeft } from "@/lib/time";
-import { CATEGORIES, type Dish, type PublicMeal } from "@/lib/types";
+import { platsOf } from "@/lib/day";
+import { PLAT_LABEL, type DayMenu, type Extra, type Plat } from "@/lib/types";
 import { vibrate } from "./api";
-import { IconClock } from "./icons";
-
-export function useNow(ms = 30000) {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), ms);
-    return () => clearInterval(t);
-  }, [ms]);
-  return now;
-}
+import { IconCheck } from "./icons";
 
 export function Brand({ href = "/" }: { href?: string }) {
   return (
@@ -24,124 +14,47 @@ export function Brand({ href = "/" }: { href?: string }) {
   );
 }
 
-type MealLike = Pick<PublicMeal, "title" | "restaurant" | "date" | "deadline" | "closed">;
-
-export function MealPill({ meal, today }: { meal: MealLike; today: string }) {
-  const now = useNow();
-  if (meal.closed) return <span className="pill pill-closed">Commandes fermées</span>;
-  if (meal.date < today) return <span className="pill pill-closed">Repas passé</span>;
-  const left = meal.date === today ? minutesLeft(meal.deadline, now) : null;
-  if (left !== null && left <= 0) return <span className="pill pill-late">Heure limite passée</span>;
-  return <span className="pill pill-open">Commandes ouvertes</span>;
-}
-
-/** The turquoise ticket: what, where, when, and how long is left. */
-export function MealCard({ meal, today, children }: { meal: MealLike; today: string; children?: React.ReactNode }) {
-  const now = useNow();
-  const left = meal.date === today && !meal.closed ? minutesLeft(meal.deadline, now) : null;
+/** The day's two dishes as two big cards: tap one, it is chosen. */
+export function PlatChoice({ menu, value, onChange }: { menu: DayMenu; value: Plat | null; onChange: (p: Plat) => void }) {
   return (
-    <section className="card status" aria-label="Le repas">
-      <div className="status-top">
-        <div>
-          <MealPill meal={meal} today={today} />
-          <h1 className="resto">{meal.title}</h1>
-          <p className="status-sub cap">
-            {longDate(meal.date)}
-            {meal.restaurant ? ` · ${meal.restaurant}` : ""}
-          </p>
-        </div>
-        {meal.deadline && !meal.closed && (
-          <div className="deadline">
-            <div className="row muted small" style={{ gap: 4, justifyContent: "flex-end" }}><IconClock /> avant</div>
-            <b className="num">{hhmm(meal.deadline)}</b>
-            {left !== null && left > 0 && <div className="muted small num">{formatLeft(left)}</div>}
-          </div>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-export type Cart = Record<string, number>;
-
-/** Menu as big tap targets: tapping a dish adds one, the minus removes one. */
-export function DishPicker({ dishes, cart, onChange, disabled }: { dishes: Dish[]; cart: Cart; onChange: (c: Cart) => void; disabled?: boolean }) {
-  const groups = CATEGORIES.map((c) => [c, dishes.filter((d) => d.category === c)] as const).filter(([, l]) => l.length);
-  const set = (id: string, q: number) => {
-    const next = { ...cart };
-    if (q <= 0) delete next[id];
-    else next[id] = Math.min(q, 9);
-    vibrate(8);
-    onChange(next);
-  };
-  return (
-    <div className="stack" style={{ gap: 20 }}>
-      {groups.map(([cat, list]) => (
-        <section key={cat}>
-          {groups.length > 1 && <h2 className="section-title">{cat}s</h2>}
-          <div className="dishes">
-            {list.map((d) => {
-              const q = cart[d.id] ?? 0;
-              return (
-                <div
-                  key={d.id}
-                  className={"dish" + (q ? " on" : "")}
-                  role="button"
-                  tabIndex={disabled ? -1 : 0}
-                  aria-disabled={disabled || undefined}
-                  aria-label={`${d.name}${q ? `, ${q} choisi${q > 1 ? "s" : ""}` : ""}. Ajouter`}
-                  onClick={() => !disabled && set(d.id, q + 1)}
-                  onKeyDown={(e) => {
-                    if (disabled) return;
-                    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(d.id, q + 1); }
-                    if (e.key === "Backspace" || e.key === "-") { e.preventDefault(); set(d.id, q - 1); }
-                  }}
-                >
-                  <div className="dish-main">
-                    <span className="dish-name">{d.name}</span>
-                  </div>
-                  {!disabled && (
-                    <div className="qty">
-                      {q > 0 && (
-                        <>
-                          <button className="qty-btn" type="button" aria-label={`Retirer un ${d.name}`}
-                            onClick={(e) => { e.stopPropagation(); set(d.id, q - 1); }}>−</button>
-                          <span className="qty-n num" aria-hidden>{q}</span>
-                        </>
-                      )}
-                      <span className="qty-btn plus" aria-hidden>+</span>
-                    </div>
-                  )}
-                  {disabled && q > 0 && <span className="qty-n num">{q}</span>}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+    <div className="dishes" role="radiogroup" aria-label="Votre plat">
+      {platsOf(menu).map((p) => (
+        <button key={p} type="button" role="radio" aria-checked={value === p} className={"dish plat" + (value === p ? " on" : "")}
+          onClick={() => { vibrate(10); onChange(p); }}>
+          <span className="radio" aria-hidden><i /></span>
+          <span className="dish-main">
+            <span className="dish-kind">{PLAT_LABEL[p]}</span>
+            <span className="dish-name">{menu[p]}</span>
+          </span>
+        </button>
       ))}
     </div>
   );
 }
 
-/** How many items are chosen (there are no prices). */
-export function cartCount(dishes: Dish[], cart: Cart) {
-  let items = 0;
-  for (const d of dishes) items += cart[d.id] ?? 0;
-  return items;
-}
-
-export function sameCart(a: Cart, b: Cart) {
-  const ka = Object.keys(a).filter((k) => a[k] > 0);
-  const kb = Object.keys(b).filter((k) => b[k] > 0);
-  return ka.length === kb.length && ka.every((k) => a[k] === b[k]);
+/** Optional extras: tap to add, tap again to remove. */
+export function ExtrasChoice({ extras, value, onChange }: { extras: Extra[]; value: string[]; onChange: (ids: string[]) => void }) {
+  if (!extras.length) return null;
+  return (
+    <div className="extras" role="group" aria-label="En plus, si vous voulez">
+      {extras.map((e) => {
+        const on = value.includes(e.id);
+        return (
+          <button key={e.id} type="button" role="checkbox" aria-checked={on} className={"extra" + (on ? " on" : "")}
+            onClick={() => { vibrate(8); onChange(on ? value.filter((x) => x !== e.id) : [...value, e.id]); }}>
+            <span className="tick" aria-hidden>{on && <IconCheck size={14} />}</span>
+            {e.name}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export function LoadingList() {
   return (
     <div className="stack" aria-busy="true" aria-label="Chargement">
       <div className="skeleton" style={{ height: 132 }} />
-      <div className="skeleton" />
       <div className="skeleton" />
       <div className="skeleton" />
     </div>
