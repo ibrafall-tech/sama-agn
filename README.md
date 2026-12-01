@@ -23,7 +23,7 @@ C'est la seule personne qui a un code. Il l'entre une fois sur son téléphone.
 
 1. **Menu de la semaine** : pour chaque jour du lundi au vendredi, il écrit le plat sénégalais et le plat européen. Le menu revient tout seul chaque semaine ; il le modifie quand il veut.
 2. **Aujourd'hui** : il voit les commandes arriver en direct, avec les quantités **pour le restaurant** et la liste **par personne** (avec une case « servi » au moment de distribuer).
-3. À 12h les commandes se ferment toutes seules (il peut aussi les fermer plus tôt). Il **imprime la feuille** : une page propre avec les quantités pour le restaurant et la liste par personne.
+3. À 12h les commandes se ferment toutes seules (il peut aussi les fermer plus tôt). Il touche **Imprimer** : la feuille du jour (quantités pour le restaurant, liste par personne avec une case à cocher) part à l'impression. Sur les téléphones qui ne savent pas imprimer une page depuis une app installée, la même feuille s'ouvre en PDF, prête à imprimer.
 
 Il peut aussi ajouter la commande de quelqu'un qui lui a répondu de vive voix, ou corriger une commande même après midi.
 
@@ -49,6 +49,7 @@ Il peut aussi ajouter la commande de quelqu'un qui lui a répondu de vive voix, 
 | **Interface et serveur** | Next.js 15 (App Router, route handlers), React 19, TypeScript strict |
 | **Base de données** | PostgreSQL via `postgres.js`. Les tables sont créées automatiquement au premier appel. |
 | **Validation** | Zod sur chaque requête |
+| **PDF** | Feuille du jour générée côté serveur avec pdf-lib |
 | **PWA** | Manifeste, icônes générées en code, service worker (pages disponibles hors ligne, données toujours en direct) |
 | **Tests** | Vitest : jours de la semaine, heure limite, comptes pour le restaurant, sessions, dates, validations |
 
