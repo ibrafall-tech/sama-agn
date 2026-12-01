@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dateKey, formatLeft, isDateKey, minutesLeft } from "@/lib/time";
-import { menuSchema, orderSchema } from "@/lib/validation";
+import { identitySchema, mealSchema, orderSchema, unlockSchema } from "@/lib/validation";
 
 describe("dates (Dakar time)", () => {
   it("formats and shifts day keys", () => {
@@ -26,22 +26,35 @@ describe("dates (Dakar time)", () => {
 });
 
 describe("validation", () => {
-  it("accepts a normal menu and coerces prices", () => {
-    const r = menuSchema.parse({ restaurant: " Chez Fatou ", deadline: "11:30", dishes: [{ name: "Yassa", price: "2000" }] });
+  const meal = { title: "Repas de vendredi", date: "2026-12-04", dishes: [{ name: "Yassa", price: "2000" }] };
+
+  it("accepts a normal meal and coerces prices", () => {
+    const r = mealSchema.parse({ ...meal, restaurant: " Chez Fatou ", deadline: "11:30" });
     expect(r.restaurant).toBe("Chez Fatou");
     expect(r.dishes[0]).toEqual({ name: "Yassa", price: 2000, category: "Plat" });
   });
 
-  it("refuses an empty menu, a negative price or a bad time", () => {
-    expect(menuSchema.safeParse({ dishes: [] }).success).toBe(false);
-    expect(menuSchema.safeParse({ dishes: [{ name: "X", price: -5 }] }).success).toBe(false);
-    expect(menuSchema.safeParse({ deadline: "25:00", dishes: [{ name: "X", price: 5 }] }).success).toBe(false);
+  it("refuses an empty menu, a missing title, a negative price or a bad time", () => {
+    expect(mealSchema.safeParse({ ...meal, dishes: [] }).success).toBe(false);
+    expect(mealSchema.safeParse({ ...meal, title: " " }).success).toBe(false);
+    expect(mealSchema.safeParse({ ...meal, dishes: [{ name: "X", price: -5 }] }).success).toBe(false);
+    expect(mealSchema.safeParse({ ...meal, deadline: "25:00" }).success).toBe(false);
   });
 
-  it("limits quantities and the colleague id format", () => {
+  it("needs a real name and tidies spaces", () => {
+    expect(identitySchema.parse({ name: "  Awa   Diop " }).name).toBe("Awa Diop");
+    expect(identitySchema.safeParse({ name: "A" }).success).toBe(false);
+  });
+
+  it("only takes a 4-digit code", () => {
+    expect(unlockSchema.safeParse({ code: "0427" }).success).toBe(true);
+    expect(unlockSchema.safeParse({ code: "427" }).success).toBe(false);
+    expect(unlockSchema.safeParse({ code: "04a7" }).success).toBe(false);
+  });
+
+  it("limits quantities", () => {
     const dishId = "7f1c2a9e-3b4d-4e5f-8a6b-1c2d3e4f5a6b";
-    expect(orderSchema.safeParse({ date: "2026-11-25", items: [{ dishId, qty: 2 }] }).success).toBe(true);
-    expect(orderSchema.safeParse({ date: "2026-11-25", items: [{ dishId, qty: 500 }] }).success).toBe(false);
-    expect(orderSchema.safeParse({ date: "2026-11-25", forId: "u_someone_else", items: [] }).success).toBe(false);
+    expect(orderSchema.safeParse({ items: [{ dishId, qty: 2 }] }).success).toBe(true);
+    expect(orderSchema.safeParse({ items: [{ dishId, qty: 500 }] }).success).toBe(false);
   });
 });

@@ -1,13 +1,6 @@
 import { cookies } from "next/headers";
 import { COOKIE, SESSION_DAYS, newExpiry, safeEqual, sessionSecret, signSession, verifySession, type Session } from "./session";
 
-export function officeCode(): string {
-  const c = process.env.OFFICE_CODE;
-  if (c) return c;
-  if (process.env.NODE_ENV === "production") throw new Error("OFFICE_CODE manquant");
-  return "midi";
-}
-
 export function adminCode(): string {
   const c = process.env.ADMIN_CODE;
   if (c) return c;
@@ -15,11 +8,8 @@ export function adminCode(): string {
   return "chef";
 }
 
-/** "admin", "member" or null for a wrong code. */
-export function checkCode(code: string): "admin" | "member" | null {
-  const isAdmin = safeEqual(code, adminCode());
-  const isMember = safeEqual(code, officeCode());
-  return isAdmin ? "admin" : isMember ? "member" : null;
+export function isAdminCode(code: string): boolean {
+  return safeEqual(code.trim(), adminCode());
 }
 
 export async function getSession(): Promise<Session | null> {
@@ -40,13 +30,19 @@ export async function writeSession(s: Omit<Session, "exp">): Promise<Session> {
   return session;
 }
 
-export async function clearSession(): Promise<void> {
-  const jar = await cookies();
-  jar.delete(COOKIE);
+/** The current session, or a fresh anonymous one (not yet written). */
+export async function sessionOrBlank(): Promise<Session> {
+  return (await getSession()) ?? { pid: crypto.randomUUID(), name: "", admin: false, meals: [], exp: 0 };
 }
 
 export function fail(status: number, error: string) {
   return Response.json({ error }, { status });
+}
+
+export async function requireAdmin(): Promise<Session | Response> {
+  const s = await getSession();
+  if (!s?.admin) return fail(401, "Espace réservé à l'organisateur.");
+  return s;
 }
 
 /** Slows down code guessing without blocking the event loop. */

@@ -31,6 +31,24 @@ export const IconLock = ({ size = 20 }: P) => (
 export const IconPlus = ({ size = 20 }: P) => (
   <svg {...base(size)}><path d="M12 5v14M5 12h14" /></svg>
 );
+export const IconChevron = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="m9 6 6 6-6 6" /></svg>
+);
+export const IconBack = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="m15 6-6 6 6 6" /></svg>
+);
+export const IconWhatsApp = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20Z" /><path d="M9.5 9.5c.3 1.6 1.5 3 3 3.7l1-1 2 1c-.2 1-1 1.6-2 1.6-2.6 0-5.4-2.8-5.4-5.4 0-1 .7-1.8 1.6-2l1 2-1 1Z" /></svg>
+);
+export const IconDownload = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></svg>
+);
+export const IconEdit = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
+);
+export const IconRefresh = ({ size = 18 }: P) => (
+  <svg {...base(size)}><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 5v6h-6" /></svg>
+);
 /** iOS "Share" glyph, used in the iPhone install hint. */
 export const IconShareIos = ({ size = 18 }: P) => (
   <svg {...base(size)}><path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" /></svg>

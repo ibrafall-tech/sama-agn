@@ -23,31 +23,43 @@ export type Order = {
   updatedAt: string;
 };
 
-export type Day = {
-  date: string;
+/** An occasional group meal. `code` is only ever sent to the organizer. */
+export type Meal = {
+  id: string;
+  slug: string;
+  code: string;
+  title: string;
   restaurant: string;
+  date: string;
   deadline: string;
-  runnerPid: string | null;
-  runnerName: string | null;
   closed: boolean;
-  updatedAt: string;
+  createdAt: string;
 };
+
+export type PublicMeal = Omit<Meal, "id" | "code">;
 
 export type Me = { pid: string; name: string; admin: boolean };
 
-export type DayPayload = {
-  date: string;
+/** What a colleague sees on the meal link. Dishes only once the code is entered. */
+export type GuestPayload = {
+  meal: PublicMeal;
   today: string;
-  day: Day | null;
+  me: Me | null;
+  unlocked: boolean;
   dishes: Dish[];
-  orders: Order[];
-  lastOrder: Order | null;
-  me: Me;
+  myOrder: Order | null;
+  count: number;
 };
+
+export type MealListItem = Meal & { orders: number; total: number };
+
+export type AdminMealPayload = { meal: Meal; dishes: Dish[]; orders: Order[]; today: string };
+
+export type MyMeal = PublicMeal & { myTotal: number | null };
 
 export type Suggestion = { name: string; price: number; category: Category; count: number };
 
 export type HistoryPayload = {
   suggestions: Suggestion[];
-  previous: { date: string; restaurant: string; deadline: string; dishes: Omit<Dish, "id" | "position">[] } | null;
+  previous: { title: string; restaurant: string; deadline: string; dishes: Omit<Dish, "id" | "position">[] } | null;
 };

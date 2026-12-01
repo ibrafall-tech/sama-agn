@@ -1,4 +1,5 @@
-import type { Category, Day, Order } from "./types";
+import { hhmm, longDate } from "./time";
+import type { Category, Order, PublicMeal } from "./types";
 
 export function formatPrice(n: number): string {
   return Math.round(n || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " F";
@@ -90,18 +91,65 @@ export function linesLabel(o: Pick<Order, "lines">): string {
   return o.lines.map((l) => `${l.qty} × ${l.name}`).join(", ");
 }
 
-/** Plain-text sheet for WhatsApp or the clipboard. */
-export function sheetText(dateLabel: string, day: Day | null, orders: Order[]): string {
-  const { dishes, people, total, items } = summarize(orders);
-  const out: string[] = [`*Sama Agn* · ${dateLabel}`];
-  if (day?.restaurant) out.push(`Restaurant : ${day.restaurant}`);
-  if (day?.runnerName) out.push(`Récupérée par : ${day.runnerName}`);
-  out.push("", `*À commander (${items})*`);
+type MealHead = Pick<PublicMeal, "title" | "restaurant" | "date" | "deadline">;
+const NL = "\n";
+
+function head(meal: MealHead): string[] {
+  const out = [`*${meal.title}* · ${longDate(meal.date)}`];
+  if (meal.restaurant) out.push(`Restaurant : ${meal.restaurant}`);
+  return out;
+}
+
+/** The invitation the organizer sends on WhatsApp: link + 4-digit code. */
+export function inviteText(meal: MealHead, url: string, code: string): string {
+  const out = [`${meal.title}${meal.restaurant ? ` chez ${meal.restaurant}` : ""}, ${longDate(meal.date)}.`, "", `Choisissez votre plat ici : ${url}`, `Code : *${code}*`];
+  if (meal.deadline) out.push(`Avant ${hhmm(meal.deadline)}.`);
+  return out.join(NL);
+}
+
+/** The single grouped order to give the restaurant. */
+export function restaurantText(meal: MealHead, orders: Order[]): string {
+  const { dishes, items, total } = summarize(orders);
+  const out = head(meal);
+  out.push("", `*Commande (${items} article${items > 1 ? "s" : ""})*`);
   for (const d of dishes) out.push(`${d.qty} × ${d.name}`);
+  out.push("", `*Total : ${formatPrice(total)}*`);
+  return out.join(NL);
+}
+
+/** Who ordered what, for handing out and collecting the money. */
+export function detailText(meal: MealHead, orders: Order[]): string {
+  const { people, total } = summarize(orders);
+  const out = head(meal);
   out.push("", "*Par personne*");
   for (const p of people) out.push(`• ${p.name} : ${linesLabel(p)}${p.note ? ` (${p.note})` : ""} = ${formatPrice(p.total)}`);
   out.push("", `*Total : ${formatPrice(total)}* · ${people.length} personne${people.length > 1 ? "s" : ""}`);
-  return out.join("\n");
+  return out.join(NL);
+}
+
+const csvCell = (v: string | number) => {
+  const s = String(v);
+  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+/** Spreadsheet export: semicolons and a BOM so Excel (French settings) opens it cleanly. */
+export function exportCsv(meal: MealHead, orders: Order[]): string {
+  const { dishes, people, total } = summarize(orders);
+  const rows: (string | number)[][] = [
+    [meal.title, longDate(meal.date), meal.restaurant],
+    [],
+    ["Par personne"],
+    ["Nom", "Commande", "Précision", "Montant (F CFA)"],
+    ...people.map((p) => [p.name, linesLabel(p), p.note, p.total]),
+    [],
+    ["Commande groupée"],
+    ["Quantité", "Plat", "Prix unitaire (F CFA)", "Montant (F CFA)"],
+    ...dishes.map((d) => [d.qty, d.name, d.price, d.amount]),
+    [],
+    ["Total", "", "", total],
+  ];
+  const CRLF = "\r\n";
+  return "\uFEFF" + rows.map((r) => r.map(csvCell).join(";")).join(CRLF) + CRLF;
 }
 
 export function initials(name: string): string {

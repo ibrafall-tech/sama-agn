@@ -2,83 +2,87 @@
 
 *« Mon déjeuner », en wolof.*
 
-Sama Agn est une application web installable sur téléphone (PWA) pour organiser les repas du midi au bureau.
+Sama Agn organise les repas commandés ensemble au bureau, sans papier ni liste à faire tourner.
 
-Plus besoin de passer de bureau en bureau pour noter les plats de chacun. Le gestionnaire publie le menu du jour,
-chacun choisit sur son téléphone, et la personne qui va au restaurant récupère une feuille récapitulative prête à montrer.
+L'organisateur crée le repas et envoie **un lien et un code à 4 chiffres** sur WhatsApp. Chacun touche le lien, choisit son plat, et c'est fini. L'organisateur récupère **une seule commande groupée** pour le restaurant.
+
+Ni compte, ni mot de passe, ni application à télécharger : c'est pensé pour des personnes qui ne sont pas à l'aise avec l'informatique.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/02-commander.jpg" width="240" alt="Écran Commander : menu du jour, un plat choisi, bouton Valider avec le total"><br><sub><b>Commander</b> : on touche un plat, on valide</sub></td>
-    <td align="center"><img src="docs/screenshots/04-feuille.jpg" width="240" alt="La feuille : total à payer, nombre de personnes et d'articles, bouton Envoyer la feuille"><br><sub><b>La feuille</b> : le total et l'envoi en un geste</sub></td>
-    <td align="center"><img src="docs/screenshots/07-coller-menu.jpg" width="240" alt="Gestion : menu reçu par WhatsApp collé dans la zone de texte"><br><sub><b>Menu</b> : on colle le message du restaurant</sub></td>
+    <td align="center"><img src="docs/screenshots/02-code.jpg" width="230" alt="Écran du code : quatre grandes cases pour les quatre chiffres reçus sur WhatsApp"><br><sub><b>Le code</b> reçu avec le lien</sub></td>
+    <td align="center"><img src="docs/screenshots/03-choix.jpg" width="230" alt="Choix des plats : on touche un plat, le bouton Valider indique le total"><br><sub><b>On touche</b> son plat, on valide</sub></td>
+    <td align="center"><img src="docs/screenshots/08-commande-groupee.jpg" width="230" alt="Commande groupée pour le restaurant avec quantités et total"><br><sub><b>Une seule commande</b> pour le restaurant</sub></td>
   </tr>
 </table>
 
-## Une journée avec Sama Agn
+## Comment ça se passe
 
-1. **Le matin**, le gestionnaire colle le menu reçu du restaurant (WhatsApp, SMS). Les plats et les prix sont reconnus tout seuls.
-2. **Avant l'heure limite**, chacun ouvre l'app, touche son plat et valide. Un compte à rebours rappelle le temps restant.
-3. **Un volontaire** touche « J'y vais ». Il voit la commande regroupée par plat pour le restaurant, et le détail par personne pour la distribution et l'argent.
-4. **Il envoie la feuille** sur WhatsApp ou l'imprime, clôture les commandes, puis coche chacun au moment de la distribution.
+### Pour un collègue : 4 gestes, la première fois
 
-Tous les écrans se mettent à jour automatiquement, toutes les 5 secondes quand l'app est ouverte.
+1. Il touche le lien reçu sur WhatsApp.
+2. Il écrit son **prénom et son nom**. Une seule fois : son téléphone s'en souviendra pour tous les repas suivants.
+3. Il tape le **code à 4 chiffres** du message, dans quatre grandes cases. La suite s'ouvre toute seule.
+4. Il **touche son plat**, puis **Valider**. Il peut changer d'avis tant que les commandes sont ouvertes.
 
-## Les trois rôles
+Les fois suivantes, il n'a plus qu'à taper le code et choisir.
 
-| Rôle | Connexion | Ce qu'il fait |
-| --- | --- | --- |
-| **Collègue** | « Je commande », son prénom et le code du bureau. Une seule fois : le téléphone s'en souvient. | Choisit ses plats, ajoute une précision (« sans piment »), modifie sa commande jusqu'à la clôture, et peut reprendre « comme la dernière fois ». |
-| **Gestionnaire** | « Je gère le menu » et le code gestionnaire. Il arrive directement sur le menu du jour. | Publie le menu d'aujourd'hui ou de demain : collage du message du restaurant, plats déjà servis ajoutés en un geste, reprise du dernier menu. Il commande aussi comme tout le monde, et peut quitter ce mode depuis son profil. |
-| **La personne qui y va** | Pas de compte à part, car ce n'est pas toujours la même personne. Elle touche « J'y vais » sur la carte du jour. | Avec le gestionnaire, elle est la seule à pouvoir clôturer les commandes, ajouter la commande d'un collègue qui a commandé à l'oral, ou en retirer une. |
+### Pour l'organisateur : une seule personne
+
+1. Il entre son **code organisateur** une fois sur son téléphone.
+2. **Nouveau repas** : la date en un geste (aujourd'hui, demain…), le restaurant, et le menu. Il suffit de **coller le message du restaurant** : les plats et les prix sont reconnus tout seuls.
+3. **Envoyer l'invitation** : le message WhatsApp contient déjà le lien et le code.
+4. Il voit les commandes arriver en direct. Ensuite, il **ferme les commandes** et **envoie la commande groupée au restaurant**.
+5. Pour l'argent, la vue **Par personne** liste ce que doit chacun, avec une case « payé ». Il peut aussi **imprimer** ou **exporter vers Excel**.
+
+Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corriger une commande même après la fermeture, ou changer le code si le message a trop circulé.
 
 <details>
 <summary><b>Toutes les captures d'écran</b></summary>
 <br>
 
-| Connexion collègue | Connexion gestionnaire | Commande envoyée |
+| Prénom et nom | Code | Choix |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/01-connexion.jpg" width="220" alt="Écran de connexion : choix Je commande, prénom et code du bureau"> | <img src="docs/screenshots/10-connexion-gestionnaire.jpg" width="220" alt="Écran de connexion en mode Je gère le menu, avec le code gestionnaire"> | <img src="docs/screenshots/03-commande-envoyee.jpg" width="220" alt="Confirmation : commande envoyée avec le montant"> |
-| **À commander au restaurant** | **Par personne (distribution)** | **Pour un collègue** |
-| <img src="docs/screenshots/05-a-commander.jpg" width="220" alt="Liste regroupée par plat avec quantités et montants"> | <img src="docs/screenshots/06-par-personne.jpg" width="220" alt="Liste par personne avec cases à cocher pour la distribution"> | <img src="docs/screenshots/09-pour-un-collegue.jpg" width="220" alt="Fenêtre pour saisir la commande d'un collègue qui a commandé à l'oral"> |
-| **Menu reconnu automatiquement** | | |
-| <img src="docs/screenshots/08-menu-reconnu.jpg" width="220" alt="Plats et prix reconnus depuis le message collé, suggestions de plats déjà servis"> | | |
+| <img src="docs/screenshots/01-nom.jpg" width="220" alt="Première visite : le prénom et le nom, une seule fois"> | <img src="docs/screenshots/02-code.jpg" width="220" alt="Le code à 4 chiffres dans quatre grandes cases"> | <img src="docs/screenshots/03-choix.jpg" width="220" alt="Choix des plats avec le bouton Valider et le total"> |
+| **Confirmation** | **Vos repas (organisateur)** | **Le repas : invitation et suivi** |
+| <img src="docs/screenshots/04-confirmation.jpg" width="220" alt="Confirmation : c'est noté, avec la commande et le montant"> | <img src="docs/screenshots/05-vos-repas.jpg" width="220" alt="Liste des repas de l'organisateur avec le nombre de commandes et le total"> | <img src="docs/screenshots/06-repas.jpg" width="220" alt="Invitation avec le lien et le code, total, personnes et articles"> |
+| **Par personne et paiement** | **Commande groupée** | **Nouveau repas** |
+| <img src="docs/screenshots/07-par-personne.jpg" width="220" alt="Liste par personne avec cases à cocher pour le paiement"> | <img src="docs/screenshots/08-commande-groupee.jpg" width="220" alt="Commande groupée pour le restaurant après fermeture"> | <img src="docs/screenshots/09-nouveau-repas.jpg" width="220" alt="Création d'un repas avec le menu collé depuis WhatsApp"> |
+| **Espace organisateur** | | |
+| <img src="docs/screenshots/10-organisateur.jpg" width="220" alt="Connexion de l'organisateur avec son code"> | | |
 
 </details>
 
 ## Pensé pour le téléphone
 
-- **Installable** sur l'écran d'accueil : un bouton « Installer » sur Android ; sur iPhone, un guide « Partager → Sur l'écran d'accueil ».
-- **Grandes zones tactiles** (44 px minimum). Pas de zoom involontaire, ni au double tap ni pendant la saisie.
-- **Clavier ouvert** : la barre du bas s'efface pour laisser la place au champ.
+- **Une seule chose à faire par écran**, de grands boutons (44 px minimum) et des textes courts.
+- **Installable** sur l'écran d'accueil : un bouton « Installer » sur Android ; sur iPhone, un guide « Partager → Sur l'écran d'accueil ». Une fois installée, l'app liste ses repas en cours.
+- **Aperçu soigné dans WhatsApp** : le lien affiche le nom du repas et le restaurant.
+- **Aucun zoom involontaire** sur iPhone. Le clavier ne cache jamais le champ en cours.
 - **Testé de 320 px (iPhone SE) aux grands écrans**, avec les encoches et la barre d'accueil des iPhone prises en compte.
-- **Hors connexion** : l'app s'ouvre quand même et l'indique clairement. Les commandes, elles, partent toujours en direct.
 
 **Identité visuelle « Lagon »**, un seul thème clair :
-- bleu lagon (turquoise ciel) pour les actions ;
-- corail pour les quantités et le total ;
-- mangue pour « J'y vais » ;
+- bleu lagon pour les actions ;
+- corail pour ce qu'on a choisi et les totaux ;
+- mangue pour l'avatar ;
 - textes gris ardoise plutôt que noirs.
 
-La carte du jour (restaurant, heure limite, qui y va) est un ticket turquoise qu'on repère au premier coup d'œil.
+## Sécurité
+
+- **Lien impossible à deviner** (8 caractères aléatoires) **et code à 4 chiffres**. Le menu n'apparaît qu'après le bon code, et le code n'est jamais envoyé au téléphone des collègues.
+- Après **20 codes faux en 15 minutes**, le repas refuse les nouveaux essais un moment. L'organisateur peut changer le code à tout moment.
+- **Prix toujours recalculés par le serveur.** Personne ne peut modifier la commande d'un autre, et rien ne change après la fermeture, sauf par l'organisateur.
+- Session dans un cookie `httpOnly` signé en **HMAC-SHA256**, comparaisons de codes en temps constant, en-têtes de sécurité (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
 
 ## Technique
 
 | | |
 | --- | --- |
 | **Interface et serveur** | Next.js 15 (App Router, route handlers), React 19, TypeScript strict |
-| **Base de données** | PostgreSQL via `postgres.js`. Le schéma est créé automatiquement au premier appel. |
-| **Validation** | Zod sur chaque requête. Les prix sont toujours recalculés côté serveur, jamais repris du téléphone. |
+| **Base de données** | PostgreSQL via `postgres.js`. Les tables sont créées automatiquement au premier appel. |
+| **Validation** | Zod sur chaque requête |
 | **PWA** | Manifeste, icônes générées en code, service worker (pages disponibles hors ligne, données toujours en direct) |
-| **Tests** | Vitest : analyse des menus collés, totaux, sessions signées, dates et validations |
-
-### Sécurité
-
-- Deux codes distincts : le **code du bureau** pour commander, le **code gestionnaire** pour le menu.
-- Session dans un cookie `httpOnly` signé en **HMAC-SHA256** (Web Crypto), vérifiée par le middleware et dans chaque route.
-- Codes comparés en temps constant, avec un délai après chaque code faux.
-- Droits vérifiés côté serveur : chacun ne modifie que sa propre commande. Seuls le gestionnaire et la personne qui y va peuvent clôturer, ajouter ou supprimer pour les autres.
-- En-têtes de sécurité : `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+| **Tests** | Vitest : menus collés, totaux, textes WhatsApp, export Excel, sessions, code, dates, validations |
 
 ## Lancer le projet en local
 
@@ -86,21 +90,19 @@ Prérequis : Node.js 20 ou plus récent, et Docker pour la base de données.
 
 ```bash
 npm install
-cp .env.example .env.local      # puis choisissez vos codes
+cp .env.example .env.local      # puis choisissez le code organisateur
 npm run db:up                   # PostgreSQL dans Docker (port 5433)
 npm run dev                     # http://localhost:3000
 ```
 
-Les tables sont créées à la première requête. Pour les créer à la main :
-`node --env-file=.env.local scripts/migrate.mjs`
+Ouvrez ensuite `/organisateur`, entrez le code, et créez un premier repas.
 
 ### Variables d'environnement
 
 | Variable | Rôle |
 | --- | --- |
 | `DATABASE_URL` | Adresse de la base PostgreSQL |
-| `OFFICE_CODE` | Code donné aux collègues pour entrer dans l'app |
-| `ADMIN_CODE` | Code réservé au gestionnaire, différent du précédent |
+| `ADMIN_CODE` | Code de l'organisateur, la seule personne qui crée les repas |
 | `SESSION_SECRET` | Au moins 32 caractères aléatoires, pour signer les sessions |
 
 Pour générer un `SESSION_SECRET` :
@@ -109,7 +111,7 @@ Pour générer un `SESSION_SECRET` :
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
-Changer `SESSION_SECRET` déconnecte tout le monde. Changer `OFFICE_CODE` ne bloque que les nouvelles connexions.
+Changer `SESSION_SECRET` oublie tous les téléphones : chacun devra réécrire son nom.
 
 ### Commandes utiles
 
@@ -123,16 +125,17 @@ Changer `SESSION_SECRET` déconnecte tout le monde. Changer `OFFICE_CODE` ne blo
 ## Organisation du code
 
 ```
-app/(app)/            écrans Commander, La feuille, Menu
-app/login/            connexion (collègue ou gestionnaire)
-app/api/              session, day (menu, statut), order, history
-app/icons/[variant]/  icônes de l'app, générées en code
-components/           écrans et composants de l'interface
-lib/                  logique métier : menus, dates, sessions, accès à la base
-db/schema.ts          schéma SQL
-public/sw.js          service worker (mode hors ligne)
-tests/                tests Vitest
-docs/screenshots/     captures d'écran du README
+app/r/[slug]/          page d'un repas pour les collègues (nom, code, choix)
+app/page.tsx           accueil de l'app installée : mes repas
+app/organisateur/      entrée de l'organisateur
+app/gestion/           repas de l'organisateur : liste, création, suivi, modification
+app/api/               me, r/[slug] (repas, code, commande), meals (organisateur), history
+components/            écrans et composants de l'interface
+lib/                   logique métier : menus, textes WhatsApp, export, sessions, accès à la base
+db/schema.ts           schéma SQL
+public/sw.js           service worker (mode hors ligne)
+tests/                 tests Vitest
+docs/screenshots/      captures d'écran du README
 ```
 
 ---

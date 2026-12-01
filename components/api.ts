@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DayPayload } from "@/lib/types";
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
@@ -18,66 +17,79 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
       cache: "no-store",
     });
   } catch {
-    throw new ApiError("Pas de connexion. Réessayez dans un instant.", 0);
-  }
-  if (res.status === 401 && !url.startsWith("/api/session")) {
-    window.location.href = "/login";
-    throw new ApiError("Session expirée", 401);
+    throw new ApiError("Pas de connexion internet. Réessayez dans un instant.", 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError((data as { error?: string }).error || "Une erreur est survenue.", res.status);
+  if (!res.ok) throw new ApiError((data as { error?: string }).error || "Un problème est survenu. Réessayez.", res.status);
   return data as T;
 }
 
-/** Day data, refreshed every 5 s while the app is visible, and on reconnect. */
-export function useDay(date: string | null) {
-  const [data, setData] = useState<DayPayload | null>(null);
-  const [error, setError] = useState<string | null>(null);
+/** Fetch `url`, then refresh every `everyMs` while the screen is visible, and on reconnect. */
+export function usePoll<T>(url: string | null, everyMs = 6000) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
   const [online, setOnline] = useState(true);
   const seq = useRef(0);
 
   const load = useCallback(async () => {
+    if (!url) return;
     const n = ++seq.current;
     try {
-      const d = await api<DayPayload>(`/api/day${date ? `?date=${date}` : ""}`);
+      const d = await api<T>(url);
       if (n === seq.current) {
         setData(d);
         setError(null);
       }
     } catch (e) {
-      if (n === seq.current) setError((e as Error).message);
+      if (n === seq.current) setError(e as ApiError);
     }
-  }, [date]);
+  }, [url]);
 
   useEffect(() => {
-    setData(null);
     load();
     const tick = () => document.visibilityState === "visible" && load();
-    const timer = setInterval(tick, 5000);
-    const goOnline = () => {
-      setOnline(true);
-      load();
-    };
-    const goOffline = () => setOnline(false);
+    const timer = setInterval(tick, everyMs);
+    const up = () => { setOnline(true); load(); };
+    const down = () => setOnline(false);
     setOnline(navigator.onLine);
     document.addEventListener("visibilitychange", tick);
-    window.addEventListener("online", goOnline);
-    window.addEventListener("offline", goOffline);
-    window.addEventListener("midi:refresh", load);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
     return () => {
       clearInterval(timer);
-      window.removeEventListener("midi:refresh", load);
       document.removeEventListener("visibilitychange", tick);
-      window.removeEventListener("online", goOnline);
-      window.removeEventListener("offline", goOffline);
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
     };
-  }, [load]);
+  }, [load, everyMs]);
 
-  return { data, error, online, reload: load };
+  return { data, error, online, reload: load, setData };
 }
 
 export function vibrate(ms = 12) {
   try {
     navigator.vibrate?.(ms);
   } catch {}
+}
+
+/** Share through the phone's share sheet, falling back to WhatsApp. */
+export async function shareText(text: string, title = "Sama Agn") {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text });
+      return;
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
+    }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryFromWord, formatPrice, parseMenuText, sheetText, summarize } from "@/lib/menu";
+import { categoryFromWord, detailText, exportCsv, formatPrice, inviteText, parseMenuText, restaurantText, summarize } from "@/lib/menu";
 import type { Order } from "@/lib/types";
 
 describe("parseMenuText", () => {
@@ -88,11 +88,46 @@ describe("summarize", () => {
     expect(s.people.map((p) => p.name)).toEqual(["Awa", "Binta", "Moussa"]);
   });
 
-  it("writes a sheet ready for WhatsApp", () => {
-    const t = sheetText("mercredi 25 novembre", null, orders);
+});
+
+const meal = { title: "Repas de vendredi", restaurant: "Chez Ndèye", date: "2026-12-04", deadline: "11:30" };
+
+describe("texts for WhatsApp and Excel", () => {
+  const orders = [
+    order("Moussa", [["Yassa", 2000, 1], ["Bissap", 500, 2]]),
+    order("Awa", [["Yassa", 2000, 2]], "sans piment"),
+  ];
+
+  it("invites with the link, the code and the deadline", () => {
+    const t = inviteText(meal, "https://sama-agn.app/r/abc23456", "0427");
+    expect(t).toContain("Repas de vendredi chez Chez Ndèye, vendredi 4 décembre.");
+    expect(t).toContain("https://sama-agn.app/r/abc23456");
+    expect(t).toContain("Code : *0427*");
+    expect(t).toContain("Avant 11h30.");
+  });
+
+  it("sends the restaurant one grouped order", () => {
+    const t = restaurantText(meal, orders);
+    expect(t).toContain("*Commande (5 articles)*");
     expect(t).toContain("3 × Yassa");
+    expect(t).toContain("2 × Bissap");
+    expect(t).not.toContain("Awa");
+    expect(t).toContain("*Total : 7 000 F*");
+  });
+
+  it("lists who ordered what for the money", () => {
+    const t = detailText(meal, orders);
     expect(t).toContain("• Awa : 2 × Yassa (sans piment) = 4 000 F");
-    expect(t).toContain("*Total : 9 500 F* · 3 personnes");
+    expect(t).toContain("*Total : 7 000 F* · 2 personnes");
+  });
+
+  it("exports a spreadsheet Excel opens in French", () => {
+    const csv = exportCsv(meal, [order('Fatou "la chef"', [["Mafé; boeuf", 2500, 1]])]);
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    expect(csv).toContain('"Fatou ""la chef"""');
+    expect(csv).toContain('"1 × Mafé; boeuf"');
+    expect(csv).toContain("Total;;;2500");
+    expect(csv.includes("\r\n")).toBe(true);
   });
 });
 

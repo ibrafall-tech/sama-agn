@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { safeEqual, signSession, verifySession } from "@/lib/session";
+import { MAX_MEALS, rememberMeal, safeEqual, signSession, verifySession } from "@/lib/session";
 
 const SECRET = "test-secret-0123456789-0123456789-abcdef";
-const base = { pid: "p1", name: "Awa", admin: false, exp: Date.now() + 60_000 };
+const base = { pid: "p1", name: "Awa Diop", admin: false, meals: ["m1", "m2"], exp: Date.now() + 60_000 };
 
 describe("session cookie", () => {
   it("round-trips a signed session", async () => {
@@ -33,5 +33,15 @@ describe("safeEqual", () => {
     expect(safeEqual("midi2026", "midi2027")).toBe(false);
     expect(safeEqual("midi", "midi2026")).toBe(false);
     expect(safeEqual("", "")).toBe(true);
+  });
+});
+
+describe("rememberMeal", () => {
+  it("puts the latest meal first, without duplicates, and caps the list", () => {
+    expect(rememberMeal(["a", "b"], "b")).toEqual(["b", "a"]);
+    const many = Array.from({ length: MAX_MEALS }, (_, i) => "m" + i);
+    const next = rememberMeal(many, "new");
+    expect(next[0]).toBe("new");
+    expect(next).toHaveLength(MAX_MEALS);
   });
 });

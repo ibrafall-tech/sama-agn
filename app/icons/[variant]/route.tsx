@@ -24,7 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ variant
   const food = Math.round(plate * 0.46);
   return new ImageResponse(
     (
-      <div style={{ width: s, height: s, display: "flex", alignItems: "center", justifyContent: "center", background: "#1a9ba5", borderRadius: Math.round(s * v.radius) }}>
+      <div style={{ width: s, height: s, display: "flex", alignItems: "center", justifyContent: "center", background: "#168d97", borderRadius: Math.round(s * v.radius) }}>
         <div style={{ width: plate, height: plate, borderRadius: plate, background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `inset 0 0 0 ${Math.round(plate * 0.08)}px #ffe9e5` }}>
           <div style={{ width: food, height: food, borderRadius: food, background: "#ffb84d" }} />
         </div>

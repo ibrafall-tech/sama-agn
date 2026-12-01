@@ -1,11 +1,13 @@
 /**
  * Signed session cookie (HMAC-SHA256 via Web Crypto), usable both in the
- * Edge middleware and in Node route handlers. No session store needed.
+ * Edge middleware and in Node route handlers. No accounts, no passwords:
+ * the cookie remembers who you are (your name) and which meals you unlocked.
  */
-export type Session = { pid: string; name: string; admin: boolean; exp: number };
+export type Session = { pid: string; name: string; admin: boolean; meals: string[]; exp: number };
 
-export const COOKIE = "cm_session";
-export const SESSION_DAYS = 180;
+export const COOKIE = "sa_session";
+export const SESSION_DAYS = 365;
+export const MAX_MEALS = 30;
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -50,17 +52,13 @@ export async function verifySession(token: string | undefined | null, secret: st
   if (parts.length !== 2) return null;
   const [body, sig] = parts;
   try {
-    const ok = await crypto.subtle.verify(
-      "HMAC",
-      await hmacKey(secret),
-      fromB64url(sig) as unknown as BufferSource,
-      enc.encode(body),
-    );
+    const ok = await crypto.subtle.verify("HMAC", await hmacKey(secret), fromB64url(sig) as unknown as BufferSource, enc.encode(body));
     if (!ok) return null;
     const s = JSON.parse(dec.decode(fromB64url(body))) as Partial<Session>;
     if (typeof s.pid !== "string" || typeof s.name !== "string" || typeof s.exp !== "number") return null;
     if (s.exp < now) return null;
-    return { pid: s.pid, name: s.name, admin: s.admin === true, exp: s.exp };
+    const meals = Array.isArray(s.meals) ? s.meals.filter((m): m is string => typeof m === "string").slice(0, MAX_MEALS) : [];
+    return { pid: s.pid, name: s.name, admin: s.admin === true, meals, exp: s.exp };
   } catch {
     return null;
   }
@@ -78,4 +76,9 @@ export function safeEqual(a: string, b: string): boolean {
 
 export function newExpiry(now = Date.now()): number {
   return now + SESSION_DAYS * 24 * 3600 * 1000;
+}
+
+/** Most recent first, no duplicates, capped. */
+export function rememberMeal(meals: string[], id: string): string[] {
+  return [id, ...meals.filter((m) => m !== id)].slice(0, MAX_MEALS);
 }
