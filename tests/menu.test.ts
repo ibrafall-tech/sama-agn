@@ -131,3 +131,24 @@ describe("texts for WhatsApp and Excel (no prices)", () => {
     expect(csv.includes(String.fromCharCode(13, 10))).toBe(true);
   });
 });
+
+describe("typing dishes one by one", () => {
+  it("tidies spaces and capitalizes", async () => {
+    const { tidyDishName } = await import("@/lib/menu");
+    expect(tidyDishName("  yassa    poulet ")).toBe("Yassa poulet");
+    expect(tidyDishName("   ")).toBe("");
+  });
+
+  it("guesses the section, without mistakes on look-alike words", async () => {
+    const { guessCategory } = await import("@/lib/menu");
+    expect(guessCategory("Bissap")).toBe("Boisson");
+    expect(guessCategory("Jus de bouye")).toBe("Boisson");
+    expect(guessCategory("Thiakry")).toBe("Dessert");
+    expect(guessCategory("Gâteau")).toBe("Dessert");
+    expect(guessCategory("Salade de fruits")).toBe("Dessert");
+    expect(guessCategory("Frites")).toBe("Accompagnement");
+    expect(guessCategory("Thiéboudienne")).toBe("Plat");
+    expect(guessCategory("Riz au poisson")).toBe("Plat");
+    expect(guessCategory("Yassa poulet")).toBe("Plat");
+  });
+});

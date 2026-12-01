@@ -17,7 +17,22 @@ export function categoryFromWord(word: string): Category | null {
 
 const PRICE_RE = /(\d{1,3}(?:[ .  ]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|f|fr|frs|fcfa|cfa|xof)?\.?\s*$/i;
 
-export type ParsedDish = { name: string; price: number; category: Category };
+/** "  yassa   poulet " -> "Yassa poulet" */
+export function tidyDishName(raw: string): string {
+  const t = raw.replace(/\s+/g, " ").trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+}
+
+/** Best guess of the section for a typed dish; the organizer can change it. */
+export function guessCategory(name: string): Category {
+  const w = normalize(name);
+  if (/\b(thiakry|dessert|fruits?|glaces?|gateaux?|yaourt|salade de fruits|banane)\b/.test(w)) return "Dessert";
+  if (/\b(bissap|bouye|gingembre|jus|eau|boissons?|soda|coca|fanta|sprite|cafe|the|ataya|lait)\b/.test(w)) return "Boisson";
+  if (/^(frites|pain|attieke|alloco|salade)\b/.test(w)) return "Accompagnement";
+  return "Plat";
+}
+
+export type ParsedDish ={ name: string; price: number; category: Category };
 
 /**
  * Turns a menu pasted from WhatsApp into dishes. Understands lines such as

@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { detailText, inviteText, linesLabel, restaurantText, summarize } from "@/lib/menu";
 import { longDate } from "@/lib/time";
 import type { AdminMealPayload, Order } from "@/lib/types";
-import { api, copyText, shareText, usePoll, vibrate } from "./api";
-import { IconBack, IconCheck, IconCopy, IconDownload, IconEdit, IconLock, IconPlus, IconPrint, IconRefresh, IconWhatsApp, IconX } from "./icons";
+import { api, shareText, usePoll, vibrate } from "./api";
+import { IconBack, IconCheck, IconDownload, IconEdit, IconLock, IconPlus, IconPrint, IconRefresh, IconWhatsApp, IconX } from "./icons";
 import { cartCount, DishPicker, ErrorCard, LoadingList, MealCard, type Cart } from "./parts";
 import { closeOnBackdrop } from "./shell";
 import { toast } from "./toast";
@@ -67,9 +67,6 @@ export function OrganizerMeal({ id }: { id: string }) {
       if (closed) setTab("resto");
       reload();
     } catch (e) { toast((e as Error).message); }
-  }
-  async function copyInvite() {
-    toast((await copyText(invite)) ? "Message copié. Collez-le dans WhatsApp." : "Copie impossible sur ce téléphone");
   }
   async function newCode() {
     try {
@@ -135,7 +132,6 @@ export function OrganizerMeal({ id }: { id: string }) {
             </div>
           ) : (
             <div className="share-tools">
-              <button className="btn btn-sm" type="button" onClick={copyInvite}><IconCopy size={18} /> Copier le message</button>
               <button className="btn btn-sm btn-ghost" type="button" onClick={() => setConfirmCode(true)}><IconRefresh size={16} /> Changer le code</button>
             </div>
           )}

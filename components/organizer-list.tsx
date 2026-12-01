@@ -37,7 +37,7 @@ export function OrganizerList() {
           <div className="empty-art" aria-hidden><i /></div>
           <h2 className="h2">Aucun repas pour l&apos;instant</h2>
           <ol className="steps" aria-label="Comment ça marche">
-            <li><b>1</b>Créez le repas et collez le menu du restaurant.</li>
+            <li><b>1</b>Créez le repas et écrivez les plats du menu.</li>
             <li><b>2</b>Envoyez le lien et le code sur WhatsApp.</li>
             <li><b>3</b>Chacun choisit ; vous envoyez une seule commande au restaurant.</li>
           </ol>

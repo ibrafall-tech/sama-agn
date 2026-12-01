@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { parseMenuText } from "@/lib/menu";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { guessCategory, tidyDishName } from "@/lib/menu";
 import { addDays, dateKey, longDate } from "@/lib/time";
 import { CATEGORIES, type AdminMealPayload, type Category, type HistoryPayload, type Meal } from "@/lib/types";
 import { api } from "./api";
@@ -26,8 +26,8 @@ export function MealEditor({ id }: { id?: string }) {
   const [restaurant, setRestaurant] = useState("");
   const [deadline, setDeadline] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
-  const [paste, setPaste] = useState("");
-  const [showPaste, setShowPaste] = useState(!id);
+  const [newDish, setNewDish] = useState("");
+  const newRef = useRef<HTMLInputElement>(null);
   const [history, setHistory] = useState<HistoryPayload | null>(null);
   const [saving, setSaving] = useState(false);
   const [orders, setOrders] = useState(0);
@@ -44,7 +44,6 @@ export function MealEditor({ id }: { id?: string }) {
         setDeadline(d.meal.deadline);
         setRows(d.dishes.map((x) => ({ key: x.id, id: x.id, name: x.name, category: x.category })));
         setOrders(d.orders.length);
-        setShowPaste(false);
         setLoaded(true);
       })
       .catch((e) => toast((e as Error).message));
@@ -60,13 +59,18 @@ export function MealEditor({ id }: { id?: string }) {
     setRows((r) => [...r, ...fresh.map((i) => ({ key: newKey(), name: i.name, category: i.category }))]);
     return fresh.length;
   }
-  function importPaste() {
-    const parsed = parseMenuText(paste);
-    if (!parsed.length) return toast("Aucun plat reconnu. Mettez un plat par ligne.");
-    const n = add(parsed);
-    setPaste("");
-    setShowPaste(false);
-    toast(`${n} plat${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""}. Vérifiez la liste.`);
+  /** Type a dish, tap Ajouter (or Enter), the field stays ready for the next one. */
+  function addOne(e?: React.FormEvent) {
+    e?.preventDefault();
+    const name = tidyDishName(newDish);
+    if (!name) return;
+    if (present.has(name.toLowerCase())) {
+      toast("Ce plat est déjà dans le menu");
+    } else {
+      setRows((r) => [...r, { key: newKey(), name, category: guessCategory(name) }]);
+    }
+    setNewDish("");
+    newRef.current?.focus();
   }
   function reusePrevious() {
     const p = history?.previous;
@@ -140,23 +144,6 @@ export function MealEditor({ id }: { id?: string }) {
             </label>
           </div>
 
-          <div className="card stack">
-            <div className="spread">
-              <h2 className="h2">Coller le menu reçu</h2>
-              {!showPaste && <button className="link-btn" type="button" onClick={() => setShowPaste(true)}>Ouvrir</button>}
-            </div>
-            {showPaste ? (
-              <>
-                <p className="muted small" style={{ margin: 0 }}>Copiez le message du restaurant (WhatsApp, SMS) et collez-le ici : un plat par ligne. Les prix éventuels sont ignorés.</p>
-                <textarea className="input" rows={6} value={paste} onChange={(e) => setPaste(e.target.value)}
-                  placeholder={"Thiéboudienne\nYassa poulet\nMafé\n\nBoissons :\nBissap\nBouye"} />
-                <button className="btn btn-primary btn-block" type="button" disabled={!paste.trim()} onClick={importPaste}>Ajouter ces plats</button>
-              </>
-            ) : (
-              <p className="muted small" style={{ margin: 0 }}>Le plus rapide quand le restaurant envoie son menu par message.</p>
-            )}
-          </div>
-
           {(history?.previous && !rows.length) || suggestions.length > 0 ? (
             <div className="stack">
               {history?.previous && !rows.length && (
@@ -182,6 +169,11 @@ export function MealEditor({ id }: { id?: string }) {
               <h2 className="h2">Le menu · {valid} plat{valid > 1 ? "s" : ""}</h2>
               {rows.length > 0 && <button className="link-btn" style={{ color: "var(--muted)" }} type="button" onClick={() => setRows([])}>Tout effacer</button>}
             </div>
+            <form className="add-dish" onSubmit={addOne}>
+              <input ref={newRef} className="input" value={newDish} maxLength={80} placeholder="Ex. Thiéboudienne" autoCapitalize="sentences"
+                enterKeyHint="done" aria-label="Nom du plat à ajouter" onChange={(e) => setNewDish(e.target.value)} />
+              <button className="btn btn-primary" type="submit" disabled={!newDish.trim()}><IconPlus /> Ajouter</button>
+            </form>
             {rows.map((r, i) => (
               <div key={r.key} className="dish-edit">
                 <div className="editor-row">
@@ -196,7 +188,6 @@ export function MealEditor({ id }: { id?: string }) {
                 </div>
               </div>
             ))}
-            <button className="btn btn-block" type="button" onClick={() => setRows((r) => [...r, { key: newKey(), name: "", category: "Plat" }])}><IconPlus /> Ajouter un plat</button>
           </section>
         </div>
       )}

@@ -30,7 +30,7 @@ Les fois suivantes, il n'a plus qu'à taper le code et choisir.
 ### Pour l'organisateur : une seule personne
 
 1. Il entre son **code organisateur** une fois sur son téléphone.
-2. **Nouveau repas** : la date en un geste (aujourd'hui, demain…), le restaurant, et le menu. Il suffit de **coller le message du restaurant** : les plats sont reconnus tout seuls (les prix éventuels sont ignorés).
+2. **Nouveau repas** : la date en un geste (aujourd'hui, demain…), le restaurant, et le menu. Il **écrit chaque plat** puis touche « Ajouter », ou reprend en un geste un plat déjà servi ou tout le dernier menu. Rien à copier ni à coller.
 3. **Envoyer l'invitation** : le message WhatsApp contient déjà le lien et le code.
 4. Il voit les commandes arriver en direct. Ensuite, il **ferme les commandes** et **envoie la commande groupée au restaurant**.
 5. Pour la distribution, la vue **Par personne** liste ce que chacun a choisi, avec une case « servi ». Il peut aussi **imprimer** ou **exporter vers Excel**.
@@ -47,7 +47,7 @@ Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corrig
 | **Confirmation** | **Vos repas (organisateur)** | **Le repas : invitation et suivi** |
 | <img src="docs/screenshots/04-confirmation.jpg" width="220" alt="Confirmation : c'est noté, avec la commande"> | <img src="docs/screenshots/05-vos-repas.jpg" width="220" alt="Liste des repas de l'organisateur avec le nombre de personnes qui ont commandé"> | <img src="docs/screenshots/06-repas.jpg" width="220" alt="Invitation avec le lien et le code, nombre de personnes et de plats"> |
 | **Par personne (distribution)** | **Commande groupée** | **Nouveau repas** |
-| <img src="docs/screenshots/07-par-personne.jpg" width="220" alt="Liste par personne avec cases à cocher au moment de servir"> | <img src="docs/screenshots/08-commande-groupee.jpg" width="220" alt="Commande groupée pour le restaurant après fermeture"> | <img src="docs/screenshots/09-nouveau-repas.jpg" width="220" alt="Création d'un repas avec le menu collé depuis WhatsApp"> |
+| <img src="docs/screenshots/07-par-personne.jpg" width="220" alt="Liste par personne avec cases à cocher au moment de servir"> | <img src="docs/screenshots/08-commande-groupee.jpg" width="220" alt="Commande groupée pour le restaurant après fermeture"> | <img src="docs/screenshots/09-nouveau-repas.jpg" width="220" alt="Création d'un repas : on écrit chaque plat, plats déjà servis en un geste"> |
 | **Espace organisateur** | | |
 | <img src="docs/screenshots/10-organisateur.jpg" width="220" alt="Connexion de l'organisateur avec son code"> | | |
 
@@ -82,7 +82,7 @@ Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corrig
 | **Base de données** | PostgreSQL via `postgres.js`. Les tables sont créées automatiquement au premier appel. |
 | **Validation** | Zod sur chaque requête |
 | **PWA** | Manifeste, icônes générées en code, service worker (pages disponibles hors ligne, données toujours en direct) |
-| **Tests** | Vitest : menus collés, regroupement des commandes, textes WhatsApp, export Excel, sessions, code, dates, validations |
+| **Tests** | Vitest : saisie des plats, regroupement des commandes, textes WhatsApp, export Excel, sessions, code, dates, validations |
 
 ## Lancer le projet en local
 
