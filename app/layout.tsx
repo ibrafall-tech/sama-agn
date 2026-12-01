@@ -5,7 +5,7 @@ import { SwRegister } from "@/components/sw-register";
 
 export const metadata: Metadata = {
   title: "Sama Agn",
-  description: "Les repas commandés ensemble : un lien, un code, chacun choisit, une seule commande au restaurant.",
+  description: "Les repas commandés ensemble : chacun choisit son plat, une seule commande au restaurant.",
   applicationName: "Sama Agn",
   appleWebApp: { capable: true, title: "Sama Agn", statusBarStyle: "default" },
   formatDetection: { telephone: false },

@@ -97,11 +97,11 @@ describe("texts for WhatsApp and Excel (no prices)", () => {
     order("Awa Diop", [["Yassa", 0, 2]], "sans piment"),
   ];
 
-  it("invites with the link, the code and the deadline", () => {
-    const t = inviteText(meal, "https://sama-agn.app/r/abc23456", "0427");
+  it("invites with just the link and the deadline, no code", () => {
+    const t = inviteText(meal, "https://sama-agn.app/r/abc23456");
     expect(t).toContain("Repas de vendredi chez Chez Ndèye, vendredi 4 décembre.");
     expect(t).toContain("https://sama-agn.app/r/abc23456");
-    expect(t).toContain("Code : *0427*");
+    expect(t).not.toMatch(/code/i);
     expect(t).toContain("Avant 11h30.");
   });
 

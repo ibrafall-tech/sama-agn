@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dateKey, formatLeft, isDateKey, minutesLeft } from "@/lib/time";
-import { identitySchema, mealSchema, orderSchema, unlockSchema } from "@/lib/validation";
+import { identitySchema, mealSchema, orderSchema } from "@/lib/validation";
 
 describe("dates (Dakar time)", () => {
   it("formats and shifts day keys", () => {
@@ -44,12 +44,6 @@ describe("validation", () => {
   it("needs a real name and tidies spaces", () => {
     expect(identitySchema.parse({ name: "  Awa   Diop " }).name).toBe("Awa Diop");
     expect(identitySchema.safeParse({ name: "A" }).success).toBe(false);
-  });
-
-  it("only takes a 4-digit code", () => {
-    expect(unlockSchema.safeParse({ code: "0427" }).success).toBe(true);
-    expect(unlockSchema.safeParse({ code: "427" }).success).toBe(false);
-    expect(unlockSchema.safeParse({ code: "04a7" }).success).toBe(false);
   });
 
   it("limits quantities", () => {

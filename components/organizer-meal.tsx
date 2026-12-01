@@ -6,7 +6,7 @@ import { detailText, inviteText, linesLabel, restaurantText, summarize } from "@
 import { longDate } from "@/lib/time";
 import type { AdminMealPayload, Order } from "@/lib/types";
 import { api, shareText, usePoll, vibrate } from "./api";
-import { IconBack, IconCheck, IconDownload, IconEdit, IconLock, IconPlus, IconPrint, IconRefresh, IconWhatsApp, IconX } from "./icons";
+import { IconBack, IconCheck, IconDownload, IconEdit, IconLock, IconPlus, IconPrint, IconWhatsApp, IconX } from "./icons";
 import { cartCount, DishPicker, ErrorCard, LoadingList, MealCard, type Cart } from "./parts";
 import { closeOnBackdrop } from "./shell";
 import { toast } from "./toast";
@@ -38,7 +38,6 @@ export function OrganizerMeal({ id }: { id: string }) {
   const [editing, setEditing] = useState<Order | "new" | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [confirmMeal, setConfirmMeal] = useState(false);
-  const [confirmCode, setConfirmCode] = useState(false);
   const paid = usePaid(id);
 
   if (!data) {
@@ -56,7 +55,7 @@ export function OrganizerMeal({ id }: { id: string }) {
   const { meal, orders } = data;
   const { dishes, people, items } = summarize(orders);
   const url = typeof window !== "undefined" ? `${window.location.origin}/r/${meal.slug}` : `/r/${meal.slug}`;
-  const invite = inviteText(meal, url, meal.code);
+  const invite = inviteText(meal, url);
   const paidCount = people.filter((p) => paid.has(p.id)).length;
 
   async function setClosed(closed: boolean) {
@@ -65,14 +64,6 @@ export function OrganizerMeal({ id }: { id: string }) {
       vibrate(20);
       toast(closed ? "Commandes fermées. Envoyez maintenant la commande au restaurant." : "Commandes rouvertes");
       if (closed) setTab("resto");
-      reload();
-    } catch (e) { toast((e as Error).message); }
-  }
-  async function newCode() {
-    try {
-      await api(`/api/meals/${id}/code`, { method: "POST" });
-      setConfirmCode(false);
-      toast("Nouveau code créé. Ceux qui sont déjà entrés gardent l'accès.");
       reload();
     } catch (e) { toast((e as Error).message); }
   }
@@ -111,30 +102,11 @@ export function OrganizerMeal({ id }: { id: string }) {
       {!meal.closed && (
         <section className={"card share section" + (fresh && !orders.length ? " share-fresh" : "")} aria-label="Inviter">
           {fresh && !orders.length && <p className="share-hello"><IconCheck size={18} /> Le repas est prêt. Envoyez l&apos;invitation :</p>}
-          <div className="spread" style={{ alignItems: "flex-start" }}>
-            <div style={{ minWidth: 0 }}>
-              <h2 className="h2">Inviter les collègues</h2>
-              <p className="muted small share-url">{url.replace(/^https?:\/\//, "")}</p>
-            </div>
-            <div className="share-code" aria-label={`Code ${meal.code.split("").join(" ")}`}>
-              <span className="muted small">Code</span>
-              <b className="num">{meal.code}</b>
-            </div>
+          <div style={{ minWidth: 0 }}>
+            <h2 className="h2">Prévenir les collègues</h2>
+            <p className="muted small" style={{ margin: "4px 0 0" }}>Le repas apparaît déjà dans leur application. Vous pouvez aussi envoyer le lien sur WhatsApp.</p>
           </div>
-          <button className="btn btn-primary btn-block" type="button" onClick={() => shareText(invite, meal.title)}><IconWhatsApp /> Envoyer l&apos;invitation</button>
-          {confirmCode ? (
-            <div className="confirm-box">
-              <p style={{ margin: 0 }}>Créer un nouveau code ? L&apos;ancien ne marchera plus pour les nouveaux venus.</p>
-              <div className="row">
-                <button className="btn btn-sm btn-primary" type="button" onClick={newCode}>Oui, nouveau code</button>
-                <button className="btn btn-sm" type="button" onClick={() => setConfirmCode(false)}>Annuler</button>
-              </div>
-            </div>
-          ) : (
-            <div className="share-tools">
-              <button className="btn btn-sm btn-ghost" type="button" onClick={() => setConfirmCode(true)}><IconRefresh size={16} /> Changer le code</button>
-            </div>
-          )}
+          <button className="btn btn-primary btn-block" type="button" onClick={() => shareText(invite, meal.title)}><IconWhatsApp /> Envoyer le lien</button>
         </section>
       )}
 

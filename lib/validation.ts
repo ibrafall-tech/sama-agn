@@ -10,7 +10,6 @@ export const personName = z
 
 export const identitySchema = z.object({ name: personName });
 
-export const unlockSchema = z.object({ code: z.string().trim().regex(/^\d{4}$/, "Le code a 4 chiffres") });
 
 export const adminLoginSchema = z.object({ code: z.string().trim().min(1, "Entrez le code organisateur").max(64) });
 

@@ -1,10 +1,9 @@
 /** Idempotent schema, applied automatically on first use (and by `npm run db:migrate`).
- *  A "meal" (repas) is an occasional group order: one link, one 4-digit code, one menu. */
+ *  A "meal" (repas) is an occasional group order: one menu, everyone picks, one order. */
 export const SCHEMA: string[] = [
   `create table if not exists meals (
     id uuid primary key default gen_random_uuid(),
     slug text not null unique,
-    code text not null,
     title text not null,
     restaurant text not null default '',
     date date not null,
@@ -36,9 +35,7 @@ export const SCHEMA: string[] = [
     unique (meal_id, person_id)
   )`,
   `create index if not exists meal_orders_person_idx on meal_orders (person_id, updated_at desc)`,
-  `create table if not exists meal_code_failures (
-    meal_id uuid not null references meals(id) on delete cascade,
-    at timestamptz not null default now()
-  )`,
-  `create index if not exists meal_code_failures_idx on meal_code_failures (meal_id, at desc)`,
+  // Meals used to have a 4-digit code; there is none any more.
+  `alter table meals drop column if exists code`,
+  `drop table if exists meal_code_failures`,
 ];

@@ -32,7 +32,7 @@ export async function writeSession(s: Omit<Session, "exp">): Promise<Session> {
 
 /** The current session, or a fresh anonymous one (not yet written). */
 export async function sessionOrBlank(): Promise<Session> {
-  return (await getSession()) ?? { pid: crypto.randomUUID(), name: "", admin: false, meals: [], exp: 0 };
+  return (await getSession()) ?? { pid: crypto.randomUUID(), name: "", admin: false, exp: 0 };
 }
 
 export function fail(status: number, error: string) {
@@ -45,5 +45,5 @@ export async function requireAdmin(): Promise<Session | Response> {
   return s;
 }
 
-/** Slows down code guessing without blocking the event loop. */
+/** Slows down organizer-code guessing without blocking the event loop. */
 export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));

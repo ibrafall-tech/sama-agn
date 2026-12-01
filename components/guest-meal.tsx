@@ -40,8 +40,6 @@ export function GuestMeal({ slug }: { slug: string }) {
 
           {!data.me ? (
             <NameStep onDone={reload} />
-          ) : !data.unlocked ? (
-            <CodeStep slug={slug} name={data.me.name} onDone={reload} />
           ) : (
             <OrderStep data={data} slug={slug} reload={reload} />
           )}
@@ -51,9 +49,9 @@ export function GuestMeal({ slug }: { slug: string }) {
   );
 }
 
-/* ---------- step 1: first and last name, once ---------- */
+/* ---------- the very first time: first and last name, nothing else ---------- */
 
-function NameStep({ onDone }: { onDone: () => void }) {
+export function NameStep({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -74,9 +72,8 @@ function NameStep({ onDone }: { onDone: () => void }) {
 
   return (
     <form className="card step" onSubmit={submit}>
-      <p className="step-count">Étape 1 sur 2</p>
       <h2 className="h2">Comment vous appelez-vous&nbsp;?</h2>
-      <p className="muted" style={{ margin: 0 }}>Une seule fois. Ensuite, ce téléphone se souviendra de vous.</p>
+      <p className="muted" style={{ margin: 0 }}>Une seule fois. Ensuite, vous n&apos;aurez plus qu&apos;à choisir votre plat.</p>
       <label className="field">
         Prénom et nom
         <input
@@ -84,7 +81,7 @@ function NameStep({ onDone }: { onDone: () => void }) {
           autoFocus
           autoComplete="name"
           autoCapitalize="words"
-          enterKeyHint="next"
+          enterKeyHint="done"
           maxLength={60}
           placeholder="Ex. Awa Diop"
           value={name}
@@ -99,70 +96,7 @@ function NameStep({ onDone }: { onDone: () => void }) {
   );
 }
 
-/* ---------- step 2: the 4-digit code from the WhatsApp message ---------- */
-
-function CodeStep({ slug, name, onDone }: { slug: string; name: string; onDone: () => void }) {
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [shake, setShake] = useState(false);
-  const ref = useRef<HTMLInputElement>(null);
-
-  async function check(value: string) {
-    setErr("");
-    setBusy(true);
-    try {
-      await api(`/api/r/${slug}/unlock`, { method: "POST", json: { code: value } });
-      vibrate(25);
-      onDone();
-    } catch (e) {
-      setErr((e as Error).message);
-      setCode("");
-      setShake(true);
-      vibrate(60);
-      setTimeout(() => setShake(false), 400);
-      setBusy(false);
-      ref.current?.focus();
-    }
-  }
-
-  function change(v: string) {
-    const digits = v.replace(/\D/g, "").slice(0, 4);
-    setCode(digits);
-    if (err) setErr("");
-    if (digits.length === 4 && !busy) check(digits);
-  }
-
-  const first = name.split(" ")[0];
-  return (
-    <form className="card step" onSubmit={(e) => { e.preventDefault(); if (code.length === 4) check(code); }}>
-      <p className="step-count">Étape 2 sur 2</p>
-      <h2 className="h2">Bonjour {first}, entrez le code</h2>
-      <p className="muted" style={{ margin: 0 }}>Le code à 4 chiffres est dans le message de l&apos;organisateur, sous le lien.</p>
-      <div className={"code" + (shake ? " shake" : "") + (busy ? " busy" : "")} onClick={() => ref.current?.focus()}>
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={"code-box" + (i === code.length && !busy ? " current" : "") + (code[i] ? " filled" : "")}>{code[i] ?? ""}</span>
-        ))}
-        <input
-          ref={ref}
-          className="code-input"
-          aria-label="Code à 4 chiffres"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          autoComplete="one-time-code"
-          autoFocus
-          maxLength={4}
-          value={code}
-          disabled={busy}
-          onChange={(e) => change(e.target.value)}
-        />
-      </div>
-      {err ? <p className="err" role="alert" style={{ textAlign: "center" }}>{err}</p> : <p className="muted small" style={{ margin: 0, textAlign: "center" }}>{busy ? "Vérification…" : "Tapez les 4 chiffres, la suite s'ouvre toute seule."}</p>}
-    </form>
-  );
-}
-
-/* ---------- step 3: choose, validate, done ---------- */
+/* ---------- choose, validate, done ---------- */
 
 function OrderStep({ data, slug, reload }: { data: GuestPayload; slug: string; reload: () => void }) {
   const [cart, setCart] = useState<Cart>({});
@@ -326,7 +260,7 @@ function NameChip({ name, onChanged }: { name: string; onChanged: () => void }) 
             <input className="input input-xl" value={value} onChange={(e) => setValue(e.target.value)} maxLength={60} autoComplete="name" autoCapitalize="words" />
           </label>
           <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy || value.trim().length < 2}>{busy ? "Enregistrement…" : "Enregistrer"}</button>
-          <Link className="link-btn" style={{ textAlign: "center", color: "var(--muted)" }} href="/">Voir mes autres repas</Link>
+          <Link className="link-btn" style={{ textAlign: "center", color: "var(--muted)" }} href="/">Voir tous les repas</Link>
         </form>
       </dialog>
     </>

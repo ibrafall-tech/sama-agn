@@ -12,13 +12,13 @@ export async function POST(req: Request) {
     return fail(401, "Ce n'est pas le code organisateur.");
   }
   const s = await sessionOrBlank();
-  await writeSession({ pid: s.pid, name: s.name, admin: true, meals: s.meals });
+  await writeSession({ pid: s.pid, name: s.name, admin: true });
   return Response.json({ ok: true });
 }
 
-/** Leave organizer mode on this phone (keeps the name and meals). */
+/** Leave organizer mode on this phone (keeps the name). */
 export async function DELETE() {
   const s = await sessionOrBlank();
-  await writeSession({ pid: s.pid, name: s.name, admin: false, meals: s.meals });
+  await writeSession({ pid: s.pid, name: s.name, admin: false });
   return Response.json({ ok: true });
 }

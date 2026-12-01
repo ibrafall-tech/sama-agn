@@ -111,9 +111,9 @@ function head(meal: MealHead): string[] {
   return out;
 }
 
-/** The invitation the organizer sends on WhatsApp: link + 4-digit code. */
-export function inviteText(meal: MealHead, url: string, code: string): string {
-  const out = [`${meal.title}${meal.restaurant ? ` chez ${meal.restaurant}` : ""}, ${longDate(meal.date)}.`, "", `Choisissez votre plat ici : ${url}`, `Code : *${code}*`];
+/** The message the organizer sends on WhatsApp: just the link. */
+export function inviteText(meal: MealHead, url: string): string {
+  const out = [`${meal.title}${meal.restaurant ? ` chez ${meal.restaurant}` : ""}, ${longDate(meal.date)}.`, "", `Choisissez votre plat ici : ${url}`];
   if (meal.deadline) out.push(`Avant ${hhmm(meal.deadline)}.`);
   return out.join(NL);
 }

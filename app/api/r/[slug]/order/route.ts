@@ -9,7 +9,6 @@ async function context(slug: string) {
   if (!s?.name) return { error: fail(401, "Indiquez d'abord votre prénom et votre nom.") } as const;
   const meal = await getMealBySlug(slug);
   if (!meal) return { error: fail(404, "Ce repas n'existe plus.") } as const;
-  if (!s.admin && !s.meals.includes(meal.id)) return { error: fail(403, "Entrez d'abord le code du repas.") } as const;
   if (meal.closed) return { error: fail(409, "Les commandes sont fermées. Voyez directement avec l'organisateur.") } as const;
   return { s, meal } as const;
 }

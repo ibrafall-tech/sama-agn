@@ -23,11 +23,10 @@ export type Order = {
   updatedAt: string;
 };
 
-/** An occasional group meal. `code` is only ever sent to the organizer. */
+/** An occasional group meal. */
 export type Meal = {
   id: string;
   slug: string;
-  code: string;
   title: string;
   restaurant: string;
   date: string;
@@ -36,16 +35,15 @@ export type Meal = {
   createdAt: string;
 };
 
-export type PublicMeal = Omit<Meal, "id" | "code">;
+export type PublicMeal = Omit<Meal, "id">;
 
 export type Me = { pid: string; name: string; admin: boolean };
 
-/** What a colleague sees on the meal link. Dishes only once the code is entered. */
+/** What a colleague sees on a meal. */
 export type GuestPayload = {
   meal: PublicMeal;
   today: string;
   me: Me | null;
-  unlocked: boolean;
   dishes: Dish[];
   myOrder: Order | null;
   count: number;
