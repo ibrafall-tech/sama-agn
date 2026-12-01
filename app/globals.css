@@ -258,15 +258,11 @@ button.chip:active { transform: scale(0.97); }
 }
 
 /* ---------- sheet (la feuille) ---------- */
-.tiles { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 10px 12px 12px; min-width: 0; }
 .tile b { display: block; font-size: clamp(17px, 5.2vw, 21px); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile span { display: block; color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile.main { background: var(--pop); border-color: var(--pop); color: var(--pop-ink); }
-@media (max-width: 380px) {
-  .tiles { grid-template-columns: 1fr 1fr; }
-  .tile.main { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-}
 .tile.main span { color: rgb(255 255 255 / 88%); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--sunken); border-radius: 14px; padding: 4px; gap: 4px; }
 .seg button { min-height: 44px; border: 0; border-radius: 11px; background: transparent; font-weight: 700; color: var(--muted); transition: background-color .15s ease, color .15s ease; }
@@ -395,7 +391,8 @@ dialog.sheet::backdrop { background: rgb(35 64 74 / 45%); }
 
 .done-card { display: flex; gap: 14px; align-items: flex-start; border: 1.5px solid #9fd8c0; }
 .done-icon.big { width: 48px; height: 48px; }
-.done-amount { margin: 8px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.done-what { margin: 6px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.editor-sub.single { grid-template-columns: 1fr; }
 .ok-text { color: var(--ok); font-weight: 700; }
 
 /* ---------- lists of meals ---------- */

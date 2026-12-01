@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatPrice, linesLabel } from "@/lib/menu";
+import { linesLabel } from "@/lib/menu";
 import type { GuestPayload, Order } from "@/lib/types";
 import { api, usePoll, vibrate } from "./api";
 import { IconCheck, IconX } from "./icons";
-import { Brand, cartTotal, DishPicker, ErrorCard, LoadingList, MealCard, sameCart, type Cart } from "./parts";
+import { Brand, cartCount, DishPicker, ErrorCard, LoadingList, MealCard, sameCart, type Cart } from "./parts";
 import { closeOnBackdrop, InstallBanner } from "./shell";
 import { toast } from "./toast";
 
@@ -180,7 +180,7 @@ function OrderStep({ data, slug, reload }: { data: GuestPayload; slug: string; r
     if (mine?.note) setShowNote(true);
   }, [mine, touched]);
 
-  const { total, items } = cartTotal(data.dishes, cart);
+  const items = cartCount(data.dishes, cart);
   const dirty = touched && (!sameCart(cart, cartOf(mine)) || note.trim() !== (mine?.note ?? ""));
   const closed = data.meal.closed || data.meal.date < data.today;
   const first = data.me?.name.split(" ")[0] ?? "";
@@ -216,8 +216,8 @@ function OrderStep({ data, slug, reload }: { data: GuestPayload; slug: string; r
             <span className="done-icon big"><IconCheck size={26} /></span>
             <div>
               <h2 className="h2">Votre commande est passée</h2>
-              <p className="muted" style={{ margin: "4px 0 0" }}>{recap}{mine.note ? ` · « ${mine.note} »` : ""}</p>
-              <p className="done-amount num">{formatPrice(mine.total)}</p>
+              <p className="done-what">{recap}</p>
+              {mine.note && <p className="muted" style={{ margin: "2px 0 0" }}>« {mine.note} »</p>}
             </div>
           </div>
         ) : (
@@ -236,8 +236,8 @@ function OrderStep({ data, slug, reload }: { data: GuestPayload; slug: string; r
           <span className="done-icon big"><IconCheck size={26} /></span>
           <div style={{ minWidth: 0 }}>
             <h2 className="h2">C&apos;est noté, {first}&nbsp;!</h2>
-            <p className="muted" style={{ margin: "4px 0 0" }}>{recap}{mine.note ? ` · « ${mine.note} »` : ""}</p>
-            <p className="done-amount num">{formatPrice(mine.total)}</p>
+            <p className="done-what">{recap}</p>
+            {mine.note && <p className="muted" style={{ margin: "2px 0 0" }}>« {mine.note} »</p>}
             <p className="muted small" style={{ margin: "6px 0 0" }}>Vous pouvez changer d&apos;avis tant que les commandes sont ouvertes.</p>
           </div>
         </div>
@@ -269,8 +269,8 @@ function OrderStep({ data, slug, reload }: { data: GuestPayload; slug: string; r
               <button className="btn btn-primary btn-lg btn-block" type="button" disabled={saving} onClick={submit}>
                 {saving ? "Envoi…" : (
                   <>
-                    <span>{mine ? "Mettre à jour" : "Valider"} <span className="num" aria-label={`${items} article${items > 1 ? "s" : ""}`}>({items})</span></span>
-                    <span className="btn-pill num">{formatPrice(total)}</span>
+                    <span>{mine ? "Mettre à jour" : "Valider ma commande"}</span>
+                    <span className="btn-pill num">{items} choix</span>
                   </>
                 )}
               </button>

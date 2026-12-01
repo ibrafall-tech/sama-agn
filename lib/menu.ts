@@ -1,10 +1,6 @@
 import { hhmm, longDate } from "./time";
 import type { Category, Order, PublicMeal } from "./types";
 
-export function formatPrice(n: number): string {
-  return Math.round(n || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " F";
-}
-
 function normalize(s: string): string {
   return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
@@ -73,7 +69,7 @@ export function summarize(orders: Order[]) {
   let items = 0;
   for (const o of orders) {
     for (const l of o.lines) {
-      const key = normalize(l.name) + "|" + l.price;
+      const key = normalize(l.name);
       const cur = byDish.get(key) ?? { name: l.name, price: l.price, qty: 0, amount: 0 };
       cur.qty += l.qty;
       cur.amount += l.qty * l.price;
@@ -109,21 +105,22 @@ export function inviteText(meal: MealHead, url: string, code: string): string {
 
 /** The single grouped order to give the restaurant. */
 export function restaurantText(meal: MealHead, orders: Order[]): string {
-  const { dishes, items, total } = summarize(orders);
+  const { dishes, items, people } = summarize(orders);
   const out = head(meal);
-  out.push("", `*Commande (${items} article${items > 1 ? "s" : ""})*`);
+  out.push("", `*Commande : ${items} plat${items > 1 ? "s" : ""} et boisson${items > 1 ? "s" : ""}*`);
   for (const d of dishes) out.push(`${d.qty} × ${d.name}`);
-  out.push("", `*Total : ${formatPrice(total)}*`);
+  const notes = people.filter((p) => p.note).map((p) => `• ${p.name.split(" ")[0]} : ${p.note}`);
+  if (notes.length) out.push("", "*Précisions*", ...notes);
   return out.join(NL);
 }
 
-/** Who ordered what, for handing out and collecting the money. */
+/** Who ordered what, for handing out the meals. */
 export function detailText(meal: MealHead, orders: Order[]): string {
-  const { people, total } = summarize(orders);
+  const { people } = summarize(orders);
   const out = head(meal);
   out.push("", "*Par personne*");
-  for (const p of people) out.push(`• ${p.name} : ${linesLabel(p)}${p.note ? ` (${p.note})` : ""} = ${formatPrice(p.total)}`);
-  out.push("", `*Total : ${formatPrice(total)}* · ${people.length} personne${people.length > 1 ? "s" : ""}`);
+  for (const p of people) out.push(`• ${p.name} : ${linesLabel(p)}${p.note ? ` (${p.note})` : ""}`);
+  out.push("", `${people.length} personne${people.length > 1 ? "s" : ""}`);
   return out.join(NL);
 }
 
@@ -134,19 +131,19 @@ const csvCell = (v: string | number) => {
 
 /** Spreadsheet export: semicolons and a BOM so Excel (French settings) opens it cleanly. */
 export function exportCsv(meal: MealHead, orders: Order[]): string {
-  const { dishes, people, total } = summarize(orders);
+  const { dishes, people, items } = summarize(orders);
   const rows: (string | number)[][] = [
     [meal.title, longDate(meal.date), meal.restaurant],
     [],
     ["Par personne"],
-    ["Nom", "Commande", "Précision", "Montant (F CFA)"],
-    ...people.map((p) => [p.name, linesLabel(p), p.note, p.total]),
+    ["Nom", "Commande", "Précision"],
+    ...people.map((p) => [p.name, linesLabel(p), p.note]),
     [],
     ["Commande groupée"],
-    ["Quantité", "Plat", "Prix unitaire (F CFA)", "Montant (F CFA)"],
-    ...dishes.map((d) => [d.qty, d.name, d.price, d.amount]),
+    ["Quantité", "Plat"],
+    ...dishes.map((d) => [d.qty, d.name]),
     [],
-    ["Total", "", "", total],
+    ["Total", `${items} plats et boissons`, `${people.length} personnes`],
   ];
   const CRLF = "\r\n";
   return "\uFEFF" + rows.map((r) => r.map(csvCell).join(";")).join(CRLF) + CRLF;

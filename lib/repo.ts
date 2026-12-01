@@ -178,14 +178,14 @@ export async function deleteMeal(id: string): Promise<void> {
   await db()`delete from meals where id = ${id}`;
 }
 
-/** Meals this person opened, most recent first, with their own total. */
+/** Meals this person opened, most recent first, and whether they ordered. */
 export async function myMeals(ids: string[], personId: string): Promise<MyMeal[]> {
   if (!ids.length) return [];
   await ready();
   const sql = db();
   const rows = await sql`
     select m.slug, m.title, m.restaurant, m.date::text as date, m.deadline, m.closed, m.created_at,
-      (select o.total from meal_orders o where o.meal_id = m.id and o.person_id = ${personId}) as my_total
+      exists (select 1 from meal_orders o where o.meal_id = m.id and o.person_id = ${personId}) as has_order
     from meals m where m.id::text in ${sql(ids)} order by m.date desc, m.created_at desc limit 20`;
   return rows.map((r) => ({
     slug: String(r.slug),
@@ -195,7 +195,7 @@ export async function myMeals(ids: string[], personId: string): Promise<MyMeal[]
     deadline: String(r.deadline ?? ""),
     closed: r.closed === true,
     createdAt: iso(r.created_at),
-    myTotal: r.my_total == null ? null : Number(r.my_total),
+    hasOrder: r.has_order === true,
   }));
 }
 

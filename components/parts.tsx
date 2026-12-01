@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { formatPrice } from "@/lib/menu";
 import { formatLeft, hhmm, longDate, minutesLeft } from "@/lib/time";
 import { CATEGORIES, type Dish, type PublicMeal } from "@/lib/types";
 import { vibrate } from "./api";
@@ -91,7 +90,7 @@ export function DishPicker({ dishes, cart, onChange, disabled }: { dishes: Dish[
                   role="button"
                   tabIndex={disabled ? -1 : 0}
                   aria-disabled={disabled || undefined}
-                  aria-label={`${d.name}, ${d.price ? formatPrice(d.price) : "prix à voir"}${q ? `, ${q} choisi${q > 1 ? "s" : ""}` : ""}. Ajouter`}
+                  aria-label={`${d.name}${q ? `, ${q} choisi${q > 1 ? "s" : ""}` : ""}. Ajouter`}
                   onClick={() => !disabled && set(d.id, q + 1)}
                   onKeyDown={(e) => {
                     if (disabled) return;
@@ -101,7 +100,6 @@ export function DishPicker({ dishes, cart, onChange, disabled }: { dishes: Dish[
                 >
                   <div className="dish-main">
                     <span className="dish-name">{d.name}</span>
-                    <span className="dish-price num">{d.price ? formatPrice(d.price) : "Prix à voir"}</span>
                   </div>
                   {!disabled && (
                     <div className="qty">
@@ -126,15 +124,11 @@ export function DishPicker({ dishes, cart, onChange, disabled }: { dishes: Dish[
   );
 }
 
-export function cartTotal(dishes: Dish[], cart: Cart) {
-  let total = 0;
+/** How many items are chosen (there are no prices). */
+export function cartCount(dishes: Dish[], cart: Cart) {
   let items = 0;
-  for (const d of dishes) {
-    const q = cart[d.id] ?? 0;
-    total += q * d.price;
-    items += q;
-  }
-  return { total, items };
+  for (const d of dishes) items += cart[d.id] ?? 0;
+  return items;
 }
 
 export function sameCart(a: Cart, b: Cart) {

@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { formatPrice } from "@/lib/menu";
 import { dateKey, longDate } from "@/lib/time";
 import type { Me, MyMeal } from "@/lib/types";
 import { usePoll } from "./api";
@@ -69,8 +68,8 @@ function MealRow({ meal, today }: { meal: MyMeal; today: string }) {
         <MealPill meal={meal} today={today} />
         <b>{meal.title}</b>
         <span className="muted small cap">{longDate(meal.date)}{meal.restaurant ? ` · ${meal.restaurant}` : ""}</span>
-        <span className={"small " + (meal.myTotal != null ? "ok-text" : "muted")}>
-          {meal.myTotal != null ? `Votre commande : ${formatPrice(meal.myTotal)}` : "Vous n'avez pas encore choisi"}
+        <span className={"small " + (meal.hasOrder ? "ok-text" : "muted")}>
+          {meal.hasOrder ? "✓ Votre commande est envoyée" : "Vous n'avez pas encore choisi"}
         </span>
       </div>
       <IconChevron />

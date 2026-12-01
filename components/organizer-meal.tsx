@@ -2,18 +2,18 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { detailText, formatPrice, inviteText, linesLabel, restaurantText, summarize } from "@/lib/menu";
+import { detailText, inviteText, linesLabel, restaurantText, summarize } from "@/lib/menu";
 import { longDate } from "@/lib/time";
 import type { AdminMealPayload, Order } from "@/lib/types";
 import { api, copyText, shareText, usePoll, vibrate } from "./api";
 import { IconBack, IconCheck, IconCopy, IconDownload, IconEdit, IconLock, IconPlus, IconPrint, IconRefresh, IconWhatsApp, IconX } from "./icons";
-import { cartTotal, DishPicker, ErrorCard, LoadingList, MealCard, type Cart } from "./parts";
+import { cartCount, DishPicker, ErrorCard, LoadingList, MealCard, type Cart } from "./parts";
 import { closeOnBackdrop } from "./shell";
 import { toast } from "./toast";
 
-/** "Payé" ticks, kept on the organizer's phone only. */
+/** "Servi" ticks while handing out, kept on the organizer's phone only. */
 function usePaid(mealId: string) {
-  const key = `sa:paid:${mealId}`;
+  const key = `sa:served:${mealId}`;
   const [set, setSet] = useState<Set<string>>(new Set());
   useEffect(() => {
     try { setSet(new Set(JSON.parse(localStorage.getItem(key) || "[]"))); } catch { setSet(new Set()); }
@@ -54,7 +54,7 @@ export function OrganizerMeal({ id }: { id: string }) {
   }
 
   const { meal, orders } = data;
-  const { dishes, people, total, items } = summarize(orders);
+  const { dishes, people, items } = summarize(orders);
   const url = typeof window !== "undefined" ? `${window.location.origin}/r/${meal.slug}` : `/r/${meal.slug}`;
   const invite = inviteText(meal, url, meal.code);
   const paidCount = people.filter((p) => paid.has(p.id)).length;
@@ -150,9 +150,8 @@ export function OrganizerMeal({ id }: { id: string }) {
       ) : (
         <div className="stack section" style={{ gap: 14 }}>
           <div className="tiles">
-            <div className="tile main"><b className="num">{formatPrice(total)}</b><span>au total</span></div>
-            <div className="tile"><b className="num">{people.length}</b><span>personne{people.length > 1 ? "s" : ""}</span></div>
-            <div className="tile"><b className="num">{items}</b><span>article{items > 1 ? "s" : ""}</span></div>
+            <div className="tile main"><b className="num">{people.length}</b><span>personne{people.length > 1 ? "s" : ""}</span></div>
+            <div className="tile"><b className="num">{items}</b><span>plat{items > 1 ? "s" : ""} et boisson{items > 1 ? "s" : ""}</span></div>
           </div>
 
           <div className="seg" role="group" aria-label="Affichage">
@@ -164,10 +163,9 @@ export function OrganizerMeal({ id }: { id: string }) {
             <section aria-label="Commande groupée pour le restaurant">
               <div className="list">
                 {dishes.map((d) => (
-                  <div className="li" key={d.name + d.price}>
+                  <div className="li" key={d.name}>
                     <span className="li-qty num">{d.qty}</span>
-                    <div className="li-main"><b>{d.name}</b><small className="num">{formatPrice(d.price)} l&apos;unité</small></div>
-                    <span className="li-amount num">{formatPrice(d.amount)}</span>
+                    <div className="li-main"><b>{d.name}</b></div>
                   </div>
                 ))}
               </div>
@@ -178,7 +176,7 @@ export function OrganizerMeal({ id }: { id: string }) {
               <div className="list">
                 {people.map((o) => (
                   <div className={"li" + (paid.has(o.id) ? " handed" : "")} key={o.id}>
-                    <button className="check" type="button" role="checkbox" aria-checked={paid.has(o.id)} aria-label={`${o.name} a payé`} onClick={() => paid.toggle(o.id)}>
+                    <button className="check" type="button" role="checkbox" aria-checked={paid.has(o.id)} aria-label={`${o.name} servi`} onClick={() => paid.toggle(o.id)}>
                       <i>{paid.has(o.id) && <IconCheck size={16} />}</i>
                     </button>
                     <div className="li-main">
@@ -197,11 +195,10 @@ export function OrganizerMeal({ id }: { id: string }) {
                         )}
                       </span>
                     </div>
-                    <span className="li-amount num">{formatPrice(o.total)}</span>
                   </div>
                 ))}
               </div>
-              <p className="muted small">Cochez quand la personne a payé · {paidCount}/{people.length} payé{paidCount > 1 ? "s" : ""}</p>
+              <p className="muted small">Cochez au moment de servir chacun · {paidCount}/{people.length} servi{paidCount > 1 ? "s" : ""}</p>
               <button className="btn btn-block" type="button" onClick={() => shareText(detailText(meal, orders), meal.title)}><IconWhatsApp /> Envoyer la liste par personne</button>
             </section>
           )}
@@ -245,20 +242,20 @@ export function OrganizerMeal({ id }: { id: string }) {
 }
 
 function PrintSheet({ data }: { data: AdminMealPayload }) {
-  const { dishes, people, total } = summarize(data.orders);
+  const { dishes, people, items } = summarize(data.orders);
   return (
     <div className="print-only">
       <h2>{data.meal.title} · {longDate(data.meal.date)}</h2>
       <p>{data.meal.restaurant}</p>
       <h3>Commande groupée</h3>
       <table style={{ width: "100%", borderCollapse: "collapse" }}><tbody>
-        {dishes.map((d) => <tr key={d.name + d.price}><td style={{ padding: 4, width: 40 }}><b>{d.qty}×</b></td><td>{d.name}</td><td style={{ textAlign: "right" }}>{formatPrice(d.amount)}</td></tr>)}
+        {dishes.map((d) => <tr key={d.name}><td style={{ padding: 4, width: 40 }}><b>{d.qty}×</b></td><td>{d.name}</td></tr>)}
       </tbody></table>
       <h3>Par personne</h3>
       <table style={{ width: "100%", borderCollapse: "collapse" }}><tbody>
-        {people.map((o) => <tr key={o.id} style={{ borderBottom: "1px dotted #999" }}><td style={{ padding: 4 }}>☐ <b>{o.name}</b></td><td>{linesLabel(o)}{o.note ? ` (${o.note})` : ""}</td><td style={{ textAlign: "right" }}>{formatPrice(o.total)}</td></tr>)}
+        {people.map((o) => <tr key={o.id} style={{ borderBottom: "1px dotted #999" }}><td style={{ padding: 4 }}>☐ <b>{o.name}</b></td><td>{linesLabel(o)}{o.note ? ` (${o.note})` : ""}</td></tr>)}
       </tbody></table>
-      <h3 style={{ textAlign: "right" }}>Total : {formatPrice(total)}</h3>
+      <h3 style={{ textAlign: "right" }}>{people.length} personne{people.length > 1 ? "s" : ""} · {items} plat{items > 1 ? "s" : ""} et boisson{items > 1 ? "s" : ""}</h3>
     </div>
   );
 }
@@ -270,7 +267,7 @@ function OrderDialog({ data, order, onClose, onSaved }: { data: AdminMealPayload
   const [note, setNote] = useState(order?.note ?? "");
   const [cart, setCart] = useState<Cart>(() => Object.fromEntries((order?.lines ?? []).map((l) => [l.dishId, l.qty])));
   const [saving, setSaving] = useState(false);
-  const { total, items } = cartTotal(data.dishes, cart);
+  const items = cartCount(data.dishes, cart);
 
   useEffect(() => { ref.current?.showModal(); }, []);
 
@@ -316,7 +313,7 @@ function OrderDialog({ data, order, onClose, onSaved }: { data: AdminMealPayload
         </label>
         <div className="sheet-foot">
           <button className="btn btn-primary btn-lg btn-block" type="button" disabled={saving || (!items && !order)} onClick={save}>
-            {saving ? "Enregistrement…" : items ? <><span>Enregistrer <span className="num">({items})</span></span><span className="btn-pill num">{formatPrice(total)}</span></> : "Retirer la commande"}
+            {saving ? "Enregistrement…" : items ? <><span>Enregistrer</span><span className="btn-pill num">{items} choix</span></> : "Retirer la commande"}
           </button>
         </div>
       </div>

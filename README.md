@@ -11,8 +11,8 @@ Ni compte, ni mot de passe, ni application à télécharger : c'est pensé pour 
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/02-code.jpg" width="230" alt="Écran du code : quatre grandes cases pour les quatre chiffres reçus sur WhatsApp"><br><sub><b>Le code</b> reçu avec le lien</sub></td>
-    <td align="center"><img src="docs/screenshots/03-choix.jpg" width="230" alt="Choix des plats : on touche un plat, le bouton Valider indique le total"><br><sub><b>On touche</b> son plat, on valide</sub></td>
-    <td align="center"><img src="docs/screenshots/08-commande-groupee.jpg" width="230" alt="Commande groupée pour le restaurant avec quantités et total"><br><sub><b>Une seule commande</b> pour le restaurant</sub></td>
+    <td align="center"><img src="docs/screenshots/03-choix.jpg" width="230" alt="Choix des plats : on touche un plat, puis Valider ma commande"><br><sub><b>On touche</b> son plat, on valide</sub></td>
+    <td align="center"><img src="docs/screenshots/08-commande-groupee.jpg" width="230" alt="Commande groupée pour le restaurant avec les quantités"><br><sub><b>Une seule commande</b> pour le restaurant</sub></td>
   </tr>
 </table>
 
@@ -30,10 +30,10 @@ Les fois suivantes, il n'a plus qu'à taper le code et choisir.
 ### Pour l'organisateur : une seule personne
 
 1. Il entre son **code organisateur** une fois sur son téléphone.
-2. **Nouveau repas** : la date en un geste (aujourd'hui, demain…), le restaurant, et le menu. Il suffit de **coller le message du restaurant** : les plats et les prix sont reconnus tout seuls.
+2. **Nouveau repas** : la date en un geste (aujourd'hui, demain…), le restaurant, et le menu. Il suffit de **coller le message du restaurant** : les plats sont reconnus tout seuls (les prix éventuels sont ignorés).
 3. **Envoyer l'invitation** : le message WhatsApp contient déjà le lien et le code.
 4. Il voit les commandes arriver en direct. Ensuite, il **ferme les commandes** et **envoie la commande groupée au restaurant**.
-5. Pour l'argent, la vue **Par personne** liste ce que doit chacun, avec une case « payé ». Il peut aussi **imprimer** ou **exporter vers Excel**.
+5. Pour la distribution, la vue **Par personne** liste ce que chacun a choisi, avec une case « servi ». Il peut aussi **imprimer** ou **exporter vers Excel**.
 
 Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corriger une commande même après la fermeture, ou changer le code si le message a trop circulé.
 
@@ -43,11 +43,11 @@ Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corrig
 
 | Prénom et nom | Code | Choix |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/01-nom.jpg" width="220" alt="Première visite : le prénom et le nom, une seule fois"> | <img src="docs/screenshots/02-code.jpg" width="220" alt="Le code à 4 chiffres dans quatre grandes cases"> | <img src="docs/screenshots/03-choix.jpg" width="220" alt="Choix des plats avec le bouton Valider et le total"> |
+| <img src="docs/screenshots/01-nom.jpg" width="220" alt="Première visite : le prénom et le nom, une seule fois"> | <img src="docs/screenshots/02-code.jpg" width="220" alt="Le code à 4 chiffres dans quatre grandes cases"> | <img src="docs/screenshots/03-choix.jpg" width="220" alt="Choix des plats avec le bouton Valider ma commande"> |
 | **Confirmation** | **Vos repas (organisateur)** | **Le repas : invitation et suivi** |
-| <img src="docs/screenshots/04-confirmation.jpg" width="220" alt="Confirmation : c'est noté, avec la commande et le montant"> | <img src="docs/screenshots/05-vos-repas.jpg" width="220" alt="Liste des repas de l'organisateur avec le nombre de commandes et le total"> | <img src="docs/screenshots/06-repas.jpg" width="220" alt="Invitation avec le lien et le code, total, personnes et articles"> |
-| **Par personne et paiement** | **Commande groupée** | **Nouveau repas** |
-| <img src="docs/screenshots/07-par-personne.jpg" width="220" alt="Liste par personne avec cases à cocher pour le paiement"> | <img src="docs/screenshots/08-commande-groupee.jpg" width="220" alt="Commande groupée pour le restaurant après fermeture"> | <img src="docs/screenshots/09-nouveau-repas.jpg" width="220" alt="Création d'un repas avec le menu collé depuis WhatsApp"> |
+| <img src="docs/screenshots/04-confirmation.jpg" width="220" alt="Confirmation : c'est noté, avec la commande"> | <img src="docs/screenshots/05-vos-repas.jpg" width="220" alt="Liste des repas de l'organisateur avec le nombre de personnes qui ont commandé"> | <img src="docs/screenshots/06-repas.jpg" width="220" alt="Invitation avec le lien et le code, nombre de personnes et de plats"> |
+| **Par personne (distribution)** | **Commande groupée** | **Nouveau repas** |
+| <img src="docs/screenshots/07-par-personne.jpg" width="220" alt="Liste par personne avec cases à cocher au moment de servir"> | <img src="docs/screenshots/08-commande-groupee.jpg" width="220" alt="Commande groupée pour le restaurant après fermeture"> | <img src="docs/screenshots/09-nouveau-repas.jpg" width="220" alt="Création d'un repas avec le menu collé depuis WhatsApp"> |
 | **Espace organisateur** | | |
 | <img src="docs/screenshots/10-organisateur.jpg" width="220" alt="Connexion de l'organisateur avec son code"> | | |
 
@@ -63,7 +63,7 @@ Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corrig
 
 **Identité visuelle « Lagon »**, un seul thème clair :
 - bleu lagon pour les actions ;
-- corail pour ce qu'on a choisi et les totaux ;
+- corail pour ce qu'on a choisi ;
 - mangue pour l'avatar ;
 - textes gris ardoise plutôt que noirs.
 
@@ -71,7 +71,7 @@ Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corrig
 
 - **Lien impossible à deviner** (8 caractères aléatoires) **et code à 4 chiffres**. Le menu n'apparaît qu'après le bon code, et le code n'est jamais envoyé au téléphone des collègues.
 - Après **20 codes faux en 15 minutes**, le repas refuse les nouveaux essais un moment. L'organisateur peut changer le code à tout moment.
-- **Prix toujours recalculés par le serveur.** Personne ne peut modifier la commande d'un autre, et rien ne change après la fermeture, sauf par l'organisateur.
+- **Seuls les plats du menu sont acceptés** par le serveur. Personne ne peut modifier la commande d'un autre, et rien ne change après la fermeture, sauf par l'organisateur.
 - Session dans un cookie `httpOnly` signé en **HMAC-SHA256**, comparaisons de codes en temps constant, en-têtes de sécurité (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
 
 ## Technique
@@ -82,7 +82,7 @@ Il peut ajouter la commande de quelqu'un qui lui a répondu de vive voix, corrig
 | **Base de données** | PostgreSQL via `postgres.js`. Les tables sont créées automatiquement au premier appel. |
 | **Validation** | Zod sur chaque requête |
 | **PWA** | Manifeste, icônes générées en code, service worker (pages disponibles hors ligne, données toujours en direct) |
-| **Tests** | Vitest : menus collés, totaux, textes WhatsApp, export Excel, sessions, code, dates, validations |
+| **Tests** | Vitest : menus collés, regroupement des commandes, textes WhatsApp, export Excel, sessions, code, dates, validations |
 
 ## Lancer le projet en local
 

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { formatPrice, parseMenuText } from "@/lib/menu";
+import { parseMenuText } from "@/lib/menu";
 import { addDays, dateKey, longDate } from "@/lib/time";
 import { CATEGORIES, type AdminMealPayload, type Category, type HistoryPayload, type Meal } from "@/lib/types";
 import { api } from "./api";
@@ -10,7 +10,7 @@ import { IconBack, IconPlus, IconX } from "./icons";
 import { LoadingList } from "./parts";
 import { toast } from "./toast";
 
-type Row = { key: string; id?: string; name: string; price: string; category: Category };
+type Row = { key: string; id?: string; name: string; category: Category };
 const newKey = () => Math.random().toString(36).slice(2);
 const weekday = (key: string) => new Date(key + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long" });
 const defaultTitle = (date: string) => `Repas de ${weekday(date)}`;
@@ -42,7 +42,7 @@ export function MealEditor({ id }: { id?: string }) {
         setDate(d.meal.date);
         setRestaurant(d.meal.restaurant);
         setDeadline(d.meal.deadline);
-        setRows(d.dishes.map((x) => ({ key: x.id, id: x.id, name: x.name, price: String(x.price), category: x.category })));
+        setRows(d.dishes.map((x) => ({ key: x.id, id: x.id, name: x.name, category: x.category })));
         setOrders(d.orders.length);
         setShowPaste(false);
         setLoaded(true);
@@ -55,23 +55,23 @@ export function MealEditor({ id }: { id?: string }) {
   const suggestions = (history?.suggestions ?? []).filter((s) => !present.has(s.name.toLowerCase())).slice(0, 16);
   const valid = rows.filter((r) => r.name.trim()).length;
 
-  function add(items: { name: string; price: number; category: Category }[]) {
+  function add(items: { name: string; category: Category }[]) {
     const fresh = items.filter((i) => !present.has(i.name.toLowerCase()));
-    setRows((r) => [...r, ...fresh.map((i) => ({ key: newKey(), name: i.name, price: i.price ? String(i.price) : "", category: i.category }))]);
+    setRows((r) => [...r, ...fresh.map((i) => ({ key: newKey(), name: i.name, category: i.category }))]);
     return fresh.length;
   }
   function importPaste() {
     const parsed = parseMenuText(paste);
-    if (!parsed.length) return toast("Aucun plat reconnu. Mettez un plat par ligne, avec son prix.");
+    if (!parsed.length) return toast("Aucun plat reconnu. Mettez un plat par ligne.");
     const n = add(parsed);
     setPaste("");
     setShowPaste(false);
-    toast(`${n} plat${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""}. Vérifiez les prix.`);
+    toast(`${n} plat${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""}. Vérifiez la liste.`);
   }
   function reusePrevious() {
     const p = history?.previous;
     if (!p) return;
-    setRows(p.dishes.map((d) => ({ key: newKey(), name: d.name, price: String(d.price), category: d.category })));
+    setRows(p.dishes.map((d) => ({ key: newKey(), name: d.name, category: d.category })));
     if (!restaurant) setRestaurant(p.restaurant);
     if (!deadline && p.deadline) setDeadline(p.deadline);
     toast("Menu repris. Ajustez-le si besoin.");
@@ -79,7 +79,7 @@ export function MealEditor({ id }: { id?: string }) {
   const edit = (i: number, patch: Partial<Row>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
   async function save() {
-    const dishes = rows.filter((r) => r.name.trim()).map((r) => ({ id: r.id, name: r.name.trim(), price: Number(r.price) || 0, category: r.category }));
+    const dishes = rows.filter((r) => r.name.trim()).map((r) => ({ id: r.id, name: r.name.trim(), category: r.category }));
     if (!dishes.length) return toast("Ajoutez au moins un plat");
     setSaving(true);
     try {
@@ -147,9 +147,9 @@ export function MealEditor({ id }: { id?: string }) {
             </div>
             {showPaste ? (
               <>
-                <p className="muted small" style={{ margin: 0 }}>Copiez le message du restaurant (WhatsApp, SMS) et collez-le ici : un plat par ligne, le prix à la fin.</p>
+                <p className="muted small" style={{ margin: 0 }}>Copiez le message du restaurant (WhatsApp, SMS) et collez-le ici : un plat par ligne. Les prix éventuels sont ignorés.</p>
                 <textarea className="input" rows={6} value={paste} onChange={(e) => setPaste(e.target.value)}
-                  placeholder={"Thiéboudienne 2500\nYassa poulet - 2 000 F\nMafé : 2000\n\nBoissons :\nBissap 500"} />
+                  placeholder={"Thiéboudienne\nYassa poulet\nMafé\n\nBoissons :\nBissap\nBouye"} />
                 <button className="btn btn-primary btn-block" type="button" disabled={!paste.trim()} onClick={importPaste}>Ajouter ces plats</button>
               </>
             ) : (
@@ -168,7 +168,7 @@ export function MealEditor({ id }: { id?: string }) {
                   <div className="row" style={{ gap: 6 }}>
                     {suggestions.map((s) => (
                       <button key={s.name} className="chip" type="button" onClick={() => add([s])}>
-                        + {s.name} <span className="muted num">{formatPrice(s.price)}</span>
+                        + {s.name}
                       </button>
                     ))}
                   </div>
@@ -188,12 +188,7 @@ export function MealEditor({ id }: { id?: string }) {
                   <input className="input input-sm" aria-label="Nom du plat" value={r.name} maxLength={80} placeholder="Nom du plat" autoCapitalize="sentences"
                     onChange={(e) => edit(i, { name: e.target.value })} />
                   <button className="icon-btn" type="button" aria-label={`Supprimer ${r.name || "ce plat"}`} onClick={() => setRows((x) => x.filter((_, j) => j !== i))}><IconX /></button>
-                  <div className="editor-sub">
-                    <label className="price-field">
-                      <input className="input input-sm num" aria-label="Prix en francs CFA" inputMode="numeric" pattern="[0-9]*" value={r.price} placeholder="Prix"
-                        onChange={(e) => edit(i, { price: e.target.value.replace(/\D/g, "").slice(0, 7) })} />
-                      <span aria-hidden>F</span>
-                    </label>
+                  <div className="editor-sub single">
                     <select className="input input-sm" aria-label="Catégorie" value={r.category} onChange={(e) => edit(i, { category: e.target.value as Category })}>
                       {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
@@ -201,7 +196,7 @@ export function MealEditor({ id }: { id?: string }) {
                 </div>
               </div>
             ))}
-            <button className="btn btn-block" type="button" onClick={() => setRows((r) => [...r, { key: newKey(), name: "", price: "", category: "Plat" }])}><IconPlus /> Ajouter un plat</button>
+            <button className="btn btn-block" type="button" onClick={() => setRows((r) => [...r, { key: newKey(), name: "", category: "Plat" }])}><IconPlus /> Ajouter un plat</button>
           </section>
         </div>
       )}

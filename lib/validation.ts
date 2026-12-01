@@ -26,7 +26,7 @@ export const mealSchema = z.object({
       z.object({
         id: z.string().uuid().optional(),
         name: z.string().trim().min(1, "Chaque plat doit avoir un nom").max(80),
-        price: z.coerce.number().int().min(0).max(1_000_000),
+        price: z.coerce.number().int().min(0).max(1_000_000).default(0), // no prices in the app any more
         category: z.enum(CATEGORIES).default("Plat"),
       }),
     )

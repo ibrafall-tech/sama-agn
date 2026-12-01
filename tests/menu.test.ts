@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryFromWord, detailText, exportCsv, formatPrice, inviteText, parseMenuText, restaurantText, summarize } from "@/lib/menu";
+import { categoryFromWord, detailText, exportCsv, inviteText, parseMenuText, restaurantText, summarize } from "@/lib/menu";
 import type { Order } from "@/lib/types";
 
 describe("parseMenuText", () => {
@@ -76,14 +76,13 @@ describe("summarize", () => {
     order("Binta", [["Mafé", 2500, 1]]),
   ];
 
-  it("groups by dish, biggest first, and totals everything", () => {
+  it("groups by dish, biggest first, and counts everything", () => {
     const s = summarize(orders);
-    expect(s.dishes.map((d) => [d.name, d.qty, d.amount])).toEqual([
-      ["Yassa", 3, 6000],
-      ["Bissap", 2, 1000],
-      ["Mafé", 1, 2500],
+    expect(s.dishes.map((d) => [d.name, d.qty])).toEqual([
+      ["Yassa", 3],
+      ["Bissap", 2],
+      ["Mafé", 1],
     ]);
-    expect(s.total).toBe(9500);
     expect(s.items).toBe(6);
     expect(s.people.map((p) => p.name)).toEqual(["Awa", "Binta", "Moussa"]);
   });
@@ -92,10 +91,10 @@ describe("summarize", () => {
 
 const meal = { title: "Repas de vendredi", restaurant: "Chez Ndèye", date: "2026-12-04", deadline: "11:30" };
 
-describe("texts for WhatsApp and Excel", () => {
+describe("texts for WhatsApp and Excel (no prices)", () => {
   const orders = [
-    order("Moussa", [["Yassa", 2000, 1], ["Bissap", 500, 2]]),
-    order("Awa", [["Yassa", 2000, 2]], "sans piment"),
+    order("Moussa Ndiaye", [["Yassa", 0, 1], ["Bissap", 0, 2]]),
+    order("Awa Diop", [["Yassa", 0, 2]], "sans piment"),
   ];
 
   it("invites with the link, the code and the deadline", () => {
@@ -106,34 +105,29 @@ describe("texts for WhatsApp and Excel", () => {
     expect(t).toContain("Avant 11h30.");
   });
 
-  it("sends the restaurant one grouped order", () => {
+  it("sends the restaurant one grouped order with the special requests", () => {
     const t = restaurantText(meal, orders);
-    expect(t).toContain("*Commande (5 articles)*");
+    expect(t).toContain("*Commande : 5 plats et boissons*");
     expect(t).toContain("3 × Yassa");
     expect(t).toContain("2 × Bissap");
-    expect(t).not.toContain("Awa");
-    expect(t).toContain("*Total : 7 000 F*");
+    expect(t).toContain("• Awa : sans piment");
+    expect(t).not.toMatch(/[0-9] F$|F CFA|Total/m);
   });
 
-  it("lists who ordered what for the money", () => {
+  it("lists who ordered what, without amounts", () => {
     const t = detailText(meal, orders);
-    expect(t).toContain("• Awa : 2 × Yassa (sans piment) = 4 000 F");
-    expect(t).toContain("*Total : 7 000 F* · 2 personnes");
+    expect(t).toContain("• Awa Diop : 2 × Yassa (sans piment)");
+    expect(t).toContain("2 personnes");
+    expect(t).not.toContain(" = ");
   });
 
-  it("exports a spreadsheet Excel opens in French", () => {
-    const csv = exportCsv(meal, [order('Fatou "la chef"', [["Mafé; boeuf", 2500, 1]])]);
+  it("exports a spreadsheet Excel opens in French, without prices", () => {
+    const csv = exportCsv(meal, [order('Fatou "la chef"', [["Mafé; boeuf", 0, 1]])]);
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv).toContain('"Fatou ""la chef"""');
     expect(csv).toContain('"1 × Mafé; boeuf"');
-    expect(csv).toContain("Total;;;2500");
-    expect(csv.includes("\r\n")).toBe(true);
-  });
-});
-
-describe("formatPrice", () => {
-  it("uses French grouping with plain spaces", () => {
-    expect(formatPrice(12500)).toBe("12 500 F");
-    expect(formatPrice(0)).toBe("0 F");
+    expect(csv).toContain("Total;1 plats et boissons;1 personnes");
+    expect(csv).not.toContain("F CFA");
+    expect(csv.includes(String.fromCharCode(13, 10))).toBe(true);
   });
 });

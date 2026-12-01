@@ -55,7 +55,7 @@ export type MealListItem = Meal & { orders: number; total: number };
 
 export type AdminMealPayload = { meal: Meal; dishes: Dish[]; orders: Order[]; today: string };
 
-export type MyMeal = PublicMeal & { myTotal: number | null };
+export type MyMeal = PublicMeal & { hasOrder: boolean };
 
 export type Suggestion = { name: string; price: number; category: Category; count: number };
 
