@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
-import { Assiette, AssietteServie, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
+import { Assiette, AssietteServie, IconeAlerte, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
 import { initiales } from "@/components/initiales";
 
@@ -176,6 +176,14 @@ export function Accueil() {
   // Name already known: it is not asked again, only recalled, with a way to change it.
   const nomCache = !!nomConnu && !changerNom && erreur?.champ !== "nom";
   const salut = salutation(nomConnu);
+  // The message sits right under what it is about: the name, the order, or the button (network).
+  const blocErreur = (champ: "nom" | "commande" | undefined) =>
+    erreur && erreur.champ === champ ? (
+      <p id="erreur" className="erreur" role="alert">
+        <IconeAlerte size={19} />
+        {erreur.message}
+      </p>
+    ) : null;
   const dateAffichee = jour.date || aujourdhui;
 
   return (
@@ -263,6 +271,7 @@ export function Accueil() {
               />
             </label>
           )}
+          {blocErreur("nom")}
 
           <label className="champ">
             <span className={`etiquette${nomCache ? " etiquette-forte" : ""}`}>Ta commande</span>
@@ -293,6 +302,8 @@ export function Accueil() {
             )}
           </label>
 
+          {blocErreur("commande")}
+
           {historique.length > 0 && !commande.trim() && (
             <div className="reprendre">
               {historique.map((h) => (
@@ -313,11 +324,7 @@ export function Accueil() {
             </div>
           )}
 
-          {erreur && (
-            <p id="erreur" className="erreur" role="alert">
-              {erreur.message}
-            </p>
-          )}
+          {blocErreur(undefined)}
 
           <button type="submit" className="btn btn-principal" disabled={envoi} aria-busy={envoi || undefined}>
             {envoi ? (

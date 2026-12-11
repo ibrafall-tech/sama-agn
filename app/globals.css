@@ -64,7 +64,6 @@ p, h1, h2 { margin: 0; }
     calc(env(safe-area-inset-bottom, 0px) + 28px)
     max(16px, env(safe-area-inset-left, 0px));
 }
-.centre { justify-content: center; align-items: center; text-align: center; gap: 16px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 
 /* L'assiette vue de dessus. Sur fond clair, elle a un bord turquoise pâle pour exister. */
@@ -185,13 +184,14 @@ p, h1, h2 { margin: 0; }
 .puce:active { transform: scale(0.96); }
 .puce:hover { background: #c9eaec; }
 
+/* L'erreur : sous le champ concerné, une icône et une phrase. Ferme sans crier. */
 .erreur {
-  display: flex; align-items: center; gap: 8px;
-  color: var(--danger); background: var(--danger-doux); font-weight: 600; font-size: 16px;
-  padding: 10px 14px; border-radius: var(--rayon-sm); margin-top: -6px;
-  animation: secoue 0.35s var(--ease);
+  display: flex; align-items: center; gap: 8px; margin-top: -8px;
+  color: var(--danger); font-weight: 600; font-size: 16px;
+  animation: secoue 0.3s var(--ease);
 }
-@keyframes secoue { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.erreur svg { flex: none; }
+@keyframes secoue { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
 /* ---------- « Baax na ! » : le rond mangue tombe dans l'assiette ---------- */
 .ok-carte { animation: apparait 0.3s var(--ease); }
@@ -232,8 +232,13 @@ p, h1, h2 { margin: 0; }
 .jour-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
 .jour-titre { display: inline-flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 .pastille { min-width: 30px; height: 30px; padding: 0 9px; border-radius: 999px; background: var(--brand-doux); color: var(--brand-fort); display: inline-grid; place-items: center; font-size: 15px; font-weight: 700; }
-.squelette { height: 74px; background: linear-gradient(90deg, #fff 0%, var(--creux) 50%, #fff 100%); background-size: 200% 100%; animation: brille 1.2s linear infinite !important; }
-@keyframes brille { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* Chargement : la forme des lignes à venir, qui respire doucement. */
+.squelette { align-items: center; animation: respire 1.4s ease-in-out infinite !important; }
+.sq-rond { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--creux); }
+.sq-lignes { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.sq-barre { display: block; height: 14px; border-radius: 7px; background: var(--creux); }
+.sq-fine { height: 12px; opacity: 0.7; }
+@keyframes respire { 50% { opacity: 0.5; } }
 .ligne.mienne { background: #f3fafa; }
 .ligne.mienne::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--brand); }
 .ligne.mienne .initiales { background: var(--brand-fort); color: #fff; }
@@ -273,12 +278,25 @@ p, h1, h2 { margin: 0; }
 }
 .suppr:hover, .suppr:focus-visible { background: var(--danger-doux); color: var(--danger); }
 
-.vide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 16px; background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); }
-.vide-titre { font-size: 20px; font-weight: 700; }
-.vide .btn-lien { margin-top: 12px; }
-.vide-assiette { width: 84px; height: 84px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: inset 0 0 0 8px var(--brand-doux), 0 10px 24px -12px rgb(22 141 151 / 50%); margin-bottom: 8px; animation: flotte 3.5s ease-in-out infinite; }
-.vide-assiette i { width: 30px; height: 30px; border-radius: 50%; background: var(--mangue); }
-@keyframes flotte { 50% { transform: translateY(-5px); } }
+.vide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 30px 16px 32px; background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); }
+.vide-titre { font-size: 19px; font-weight: 700; }
+.vide-assiette { width: 92px; height: 92px; margin-bottom: 12px; }
+
+/* Les scènes : même assiette que le logo ; la mangue raconte l'état. */
+.scene { display: block; }
+.scene svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scene .assiette-fond { fill: #fff; stroke: #cfe8ea; stroke-width: 1.5; }
+.scene .assiette-lisere { stroke: var(--brand-doux); }
+.scene-mets { fill: var(--mangue); }
+.scene-attente .scene-mets { animation: attend 2.6s ease-in-out infinite; }
+@keyframes attend { 50% { transform: translateY(3px); } }
+.etat-carte { display: flex; align-items: center; gap: 16px; padding: 22px 18px 18px; background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); }
+.etat-assiette { flex: none; width: 56px; height: 56px; margin-top: 6px; }
+.etat-titre { font-size: 18px; font-weight: 700; }
+.page-etat { justify-content: flex-start; gap: 0; }
+.etat-centre { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 24px 8px 48px; }
+.etat-grande { width: 132px; height: 132px; margin: 30px 0 18px; }
+.etat-centre .btn-principal { max-width: 320px; margin-top: 18px; }
 
 /* À commander : ce qu'on lit au restaurant. Carte blanche, une ligne par plat, la quantité dans un rond.
    Les plats pris plusieurs fois ressortent ; les « 1 » restent calmes. */
@@ -305,22 +323,21 @@ p, h1, h2 { margin: 0; }
   color: var(--encre); background: var(--carte); box-shadow: 0 24px 60px -12px rgb(31 58 67 / 40%);
 }
 .dialogue[open] { animation: pop 0.25s var(--ease); }
-.dialogue::backdrop { background: rgb(31 58 67 / 45%); backdrop-filter: blur(2px); }
+.dialogue::backdrop { background: rgb(15 52 58 / 50%); }
 .dialogue-titre { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.dialogue-texte { margin-top: 8px; color: var(--discret); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; }
+.dialogue-texte { margin-top: 12px; padding: 12px 14px; border-radius: var(--rayon-sm); background: var(--bg); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; }
 .dialogue-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
 
 .info {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); z-index: 10;
-  max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px;
-  background: var(--encre); color: #fff; font-weight: 700; font-size: 15px; text-align: center;
+  width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 999px;
+  background: var(--encre); color: #fff; font-weight: 600; font-size: 15.5px; text-align: center;
+  box-shadow: 0 10px 24px -12px rgb(15 52 58 / 60%);
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   transition: opacity 0.2s, transform 0.25s var(--ease);
 }
 .info.visible { opacity: 1; transform: translate(-50%, 0); }
 
-.code-erreur { font-size: 72px; font-weight: 700; color: var(--brand-doux); line-height: 1; letter-spacing: -0.04em; }
-.centre .btn-principal { max-width: 320px; margin-top: 8px; }
 
 @media (max-width: 359px) {
   .direct span { display: none; } /* très petits écrans : le point suffit */

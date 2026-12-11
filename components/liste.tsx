@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Commande, dateLongue, heureDakar, resumer, texteAPartager } from "@/lib/commande";
-import { IconeCroix, IconeImprimer, IconePartager } from "@/components/icones";
+import { AssietteScene, IconeCroix, IconeImprimer, IconePartager } from "@/components/icones";
 import { initiales } from "@/components/initiales";
 
 const INTERVALLE = 5_000;
@@ -205,17 +205,28 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
       </p>
 
       {etat === "hors-ligne" && !date ? (
-        <p className="erreur">Pas de connexion. La liste revient toute seule.</p>
+        <div className="etat-carte" role="status">
+          <AssietteScene etat="attente" className="etat-assiette" />
+          <div>
+            <p className="etat-titre">Pas de connexion</p>
+            <p className="discret">La liste revient toute seule.</p>
+          </div>
+        </div>
       ) : chargement ? (
         <div className="liste" aria-hidden="true">
-          <div className="ligne squelette" />
-          <div className="ligne squelette" />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="ligne squelette">
+              <span className="sq-rond" />
+              <span className="sq-lignes">
+                <span className="sq-barre" style={{ width: `${[46, 58, 38][i]}%` }} />
+                <span className="sq-barre sq-fine" style={{ width: `${[62, 44, 54][i]}%` }} />
+              </span>
+            </div>
+          ))}
         </div>
       ) : n === 0 ? (
         <div className="vide">
-          <div className="vide-assiette" aria-hidden="true">
-            <i />
-          </div>
+          <AssietteScene etat="vide" className="vide-assiette" />
           <p className="vide-titre">Personne pour l&apos;instant</p>
           <p className="discret">Sois le premier&nbsp;!</p>
         </div>

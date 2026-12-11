@@ -88,6 +88,32 @@ export function AssietteServie() {
   );
 }
 
+/**
+ * The plate tells the state, always with the same drawing:
+ * "vide" nobody has ordered yet · "attente" the mango hangs above, waiting for the network ·
+ * "glisse" the mango rolled off the plate (page not found).
+ */
+export function AssietteScene({ etat, className }: { etat: "vide" | "attente" | "glisse"; className?: string }) {
+  return (
+    <span className={`scene scene-${etat} ${className ?? ""}`} aria-hidden="true">
+      <svg viewBox="0 0 48 48" focusable="false">
+        <circle className="assiette-fond" cx="24" cy="24" r="23" />
+        <circle className="assiette-lisere" cx="24" cy="24" r="16.25" fill="none" strokeWidth="2.5" />
+        {etat === "attente" && <circle className="scene-mets" cx="24" cy="-6" r="9" />}
+        {etat === "glisse" && <circle className="scene-mets" cx="47" cy="41" r="9" />}
+      </svg>
+    </span>
+  );
+}
+
+export const IconeAlerte = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5" />
+    <path d="M12 16.5h.01" />
+  </Svg>
+);
+
 export function Logo() {
   return (
     <span className="logo">
