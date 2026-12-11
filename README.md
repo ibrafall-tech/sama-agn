@@ -75,7 +75,7 @@ Les tables se créent toutes seules au premier appel (`npm run db:migrate` le fa
 | Nom | Rôle |
 | --- | --- |
 | `DATABASE_URL` | connexion PostgreSQL |
-| `CHEF_CLE` | mot du chef, **au moins 8 caractères**, facile à retenir mais pas évident (ex. `baobab-77`). Majuscules ignorées. |
+| `CHEF_CLE` | mot du chef, **au moins 5 caractères**, facile à retenir. Majuscules ignorées. |
 
 Générer une clé : `node -e "console.log(require('crypto').randomBytes(12).toString('base64url'))"`
 

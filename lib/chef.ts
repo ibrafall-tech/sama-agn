@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-export const CLE_MIN = 8;
+export const CLE_MIN = 5;
 
 /** Capitals and spaces at the ends don't matter: a phone keyboard often adds them. */
 export const normaliserCle = (s: string) => s.trim().toLocaleLowerCase("fr");

@@ -20,17 +20,23 @@ describe("clé du chef", () => {
     expect(cleValide("baobab-78")).toBe(false);
   });
 
+  it("accepte un mot court de 5 caractères", () => {
+    process.env.CHEF_CLE = "Mafe5";
+    expect(cleValide("mafe5")).toBe(true);
+    expect(cleValide("mafe6")).toBe(false);
+  });
+
   it("refuse une mauvaise clé, vide ou absente", () => {
     process.env.CHEF_CLE = "s3cret-du-chef";
     for (const c of ["s3cret-du-che", "s3cret-du-chef!", "", null, undefined, 123]) expect(cleValide(c)).toBe(false);
   });
 
-  it("refuse tout si CHEF_CLE manque ou fait moins de 8 caractères", () => {
+  it("refuse tout si CHEF_CLE manque ou fait moins de 5 caractères", () => {
     delete process.env.CHEF_CLE;
     expect(cleChef()).toBeNull();
     expect(cleValide("")).toBe(false);
-    process.env.CHEF_CLE = "court";
+    process.env.CHEF_CLE = "abcd";
     expect(cleChef()).toBeNull();
-    expect(cleValide("court")).toBe(false);
+    expect(cleValide("abcd")).toBe(false);
   });
 });
