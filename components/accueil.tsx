@@ -160,15 +160,16 @@ export function Accueil() {
 
   return (
     <main className="page">
-      <header className="topbar no-print">
-        <Logo />
-        <span className={`date ${pret ? "visible" : ""}`}>{dateAffichee ? dateLongue(dateAffichee) : " "}</span>
-      </header>
-
-      <h1 className={`salut no-print ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
+      <div className="bandeau no-print">
+        <header className="topbar">
+          <Logo />
+          <span className={`date ${pret ? "visible" : ""}`}>{dateAffichee ? dateLongue(dateAffichee) : " "}</span>
+        </header>
+        <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
+      </div>
 
       {envoyee ? (
-        <section className="carte ok-carte no-print" aria-live="polite">
+        <section className="carte carte-flottante ok-carte no-print" aria-live="polite">
           <div className="ok-ligne">
             <span className="ok-rond" aria-hidden="true">
               <IconeCoche size={30} />
@@ -185,7 +186,7 @@ export function Accueil() {
           </button>
         </section>
       ) : (
-        <form className="carte no-print" onSubmit={envoyer} noValidate>
+        <form className="carte carte-flottante no-print" onSubmit={envoyer} noValidate>
           <label className="champ">
             <span className="etiquette">Ton nom</span>
             <input
@@ -249,6 +250,7 @@ export function Accueil() {
                   key={h}
                   type="button"
                   className="puce"
+                  aria-label={`Reprendre : ${h.replace(/\n+/g, ", ")}`}
                   onClick={() => {
                     changerCommande(h);
                     champCommande.current?.focus();

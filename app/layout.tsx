@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f1f8f8",
+  themeColor: "#168d97",
   colorScheme: "light",
   // Android: the page shrinks above the keyboard instead of being covered by it.
   interactiveWidget: "resizes-content",

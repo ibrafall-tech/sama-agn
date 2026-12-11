@@ -195,9 +195,9 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
           {!chargement && <span className="pastille num">{n}</span>}
         </h2>
         {!chargement && (
-          <span className={`direct ${etat} no-print`} role="status">
+          <span className={`direct ${etat} no-print`} role="status" title={etat === "direct" ? "Mise à jour toute seule" : "Pas de connexion"}>
             <i aria-hidden="true" />
-            {etat === "direct" ? "En direct" : "Hors ligne…"}
+            <span>{etat === "direct" ? "En direct" : "Hors ligne"}</span>
           </span>
         )}
       </div>
