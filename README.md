@@ -1,111 +1,109 @@
 # Sama Agn
 
-*« Mon déjeuner », en wolof.*
+Le déjeuner du bureau, sans prise de tête : chacun écrit son nom et sa commande,
+le chef les voit arriver en direct sur son téléphone.
 
-Sama Agn, c'est le déjeuner du bureau, sans papier ni liste à faire tourner.
-
-Chaque jour de la semaine, il y a **un plat sénégalais** et **un plat européen**. Chacun choisit l'un des deux, l'organisateur récupère **une seule commande** pour le restaurant.
-
-**Aucun code, aucun mot de passe, aucun lien** pour les collègues : c'est pensé pour des personnes qui ne sont pas à l'aise avec l'informatique.
-
-## Comment ça se passe
-
-### Pour un collègue
-
-- **La première fois**, il ouvre l'application et écrit son **prénom et son nom**. C'est tout : son téléphone s'en souvient.
-- **Les autres jours**, il ouvre l'application, **touche son plat** (sénégalais ou européen), puis **Valider**, **avant 12h**. À midi, les commandes se ferment toutes seules.
-
-Il peut changer d'avis tant que les commandes sont ouvertes, ou toucher « Je ne mange pas aujourd'hui ».
-
-### Pour l'organisateur
-
-C'est la seule personne qui a un code. Il l'entre une fois sur son téléphone.
-
-1. **Menu de la semaine** : pour chaque jour du lundi au vendredi, il écrit le plat sénégalais et le plat européen. Le menu revient tout seul chaque semaine ; il le modifie quand il veut.
-2. **Aujourd'hui** : il voit les commandes arriver en direct, avec les quantités **pour le restaurant** et la liste **par personne** (avec une case « servi » au moment de distribuer).
-3. À 12h les commandes se ferment toutes seules (il peut aussi les fermer plus tôt). Il touche **Imprimer** : la feuille du jour (quantités pour le restaurant, liste par personne avec une case à cocher) part à l'impression. Sur les téléphones qui ne savent pas imprimer une page depuis une app installée, la même feuille s'ouvre en PDF, prête à imprimer.
-
-Il peut aussi ajouter la commande de quelqu'un qui lui a répondu de vive voix, ou corriger une commande même après midi.
-
-## Pensé pour le téléphone
-
-- **Une seule chose à faire par écran**, de grands boutons (44 px minimum) et des textes courts.
-- **Installable** sur l'écran d'accueil : un bouton « Installer » sur Android ; sur iPhone, un guide « Partager → Sur l'écran d'accueil ».
-- **Aucun zoom involontaire** sur iPhone. Le clavier ne cache jamais le champ en cours.
-- Pensé de 320 px (iPhone SE) aux grands écrans, avec les encoches et la barre d'accueil des iPhone prises en compte.
-
-**Identité visuelle « Lagon »**, un seul thème clair : bleu lagon pour les actions, corail pour ce qu'on a choisi, mangue pour les touches de couleur, textes gris ardoise plutôt que noirs.
-
-## Sécurité
-
-- **Pas de code pour les collègues**, volontairement : l'application est faite pour un bureau, chacun donne seulement son nom. Seul l'**organisateur** a un code, pour le menu, les commandes et la feuille à imprimer.
-- **Seuls les plats du menu du jour sont acceptés** par le serveur. Personne ne peut modifier la commande d'un autre, et rien ne change après la fermeture, sauf par l'organisateur.
-- Session dans un cookie `httpOnly` signé en **HMAC-SHA256**, comparaison du code organisateur en temps constant, en-têtes de sécurité (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
-
-## Technique
-
-| | |
-| --- | --- |
-| **Interface et serveur** | Next.js 15 (App Router, route handlers), React 19, TypeScript strict |
-| **Base de données** | PostgreSQL via `postgres.js`. Les tables sont créées automatiquement au premier appel. |
-| **Validation** | Zod sur chaque requête |
-| **PDF** | Feuille du jour générée côté serveur avec pdf-lib |
-| **PWA** | Manifeste, icônes générées en code, service worker (pages disponibles hors ligne, données toujours en direct) |
-| **Tests** | Vitest : jours de la semaine, heure limite, comptes pour le restaurant, sessions, dates, validations |
-
-## Lancer le projet en local
-
-Prérequis : Node.js 20 ou plus récent, et Docker pour la base de données.
-
-```bash
-npm install
-cp .env.example .env.local      # puis choisissez le code organisateur
-npm run db:up                   # PostgreSQL dans Docker (port 5433)
-npm run dev                     # http://localhost:3000
-```
-
-Ouvrez ensuite `/organisateur`, entrez le code, et remplissez le menu de la semaine.
-
-### Variables d'environnement
-
-| Variable | Rôle |
-| --- | --- |
-| `DATABASE_URL` | Adresse de la base PostgreSQL |
-| `ADMIN_CODE` | Code de l'organisateur |
-| `SESSION_SECRET` | Au moins 32 caractères aléatoires, pour signer les sessions |
-| `HEURE_LIMITE` | Facultatif : heure limite pour choisir, `12:00` par défaut (heure de Dakar) |
-
-Pour générer un `SESSION_SECRET` :
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-```
-
-Changer `SESSION_SECRET` oublie tous les téléphones : chacun devra réécrire son nom.
-
-### Commandes utiles
-
-| Commande | Effet |
-| --- | --- |
-| `npm run dev` | Serveur de développement |
-| `npm test` | Tests unitaires |
-| `npm run typecheck` | Vérification TypeScript |
-| `npm run build` | Version de production |
-
-## Organisation du code
-
-```
-app/page.tsx           l'app des collègues : le nom la première fois, puis le plat du jour
-app/organisateur/      entrée de l'organisateur
-app/gestion/           organisateur : commandes du jour, menu de la semaine, feuille à imprimer
-app/api/               me, today (menu du jour, ma commande), gestion (organisateur)
-components/            écrans et composants de l'interface
-lib/                   logique métier : jours, heure limite, comptes, sessions, accès à la base
-db/schema.ts           schéma SQL
-public/sw.js           service worker (mode hors ligne)
-tests/                 tests Vitest
-```
+Pas de compte, pas de mot de passe, pas de code, pas de prix, pas de menu imposé.
 
 ---
 
-Réalisé par [Ibrahima Fall](https://github.com/ibrafall-tech).
+## Pour un collègue
+
+1. Ouvre le lien de l'app (le chef te l'envoie une fois).
+2. Écris **ton nom** et **ta commande**. Tu peux écrire sur plusieurs lignes.
+3. Appuie sur **Envoyer**. L'écran dit « C'est parti ! » : c'est fait.
+
+Bon à savoir :
+
+- Le téléphone **se souvient de ton nom** : demain, tu n'as plus qu'à écrire ta commande.
+- Tes **3 dernières commandes** s'affichent en boutons : un appui et c'est rempli.
+- En haut, un petit bandeau vert te rappelle si tu as **déjà commandé aujourd'hui**.
+- Si l'app se ferme pendant que tu écris, ton texte est gardé.
+- Astuce : ajoute l'app à l'écran d'accueil (menu du navigateur → « Ajouter à l'écran
+  d'accueil »). Elle s'ouvre alors comme une vraie application.
+
+## Pour le chef
+
+Ton écran est à une adresse privée : `https://<le-site>/chef/<CHEF_CLE>`.
+Rien à taper : **garde ce lien en favori** (ou sur l'écran d'accueil) et ne le donne à personne.
+
+- Tu vois les commandes du jour (heure de Dakar), de la plus ancienne à la plus récente :
+  le nom, l'heure et la commande. Le total est en haut, avec la date.
+- L'écran se met à jour **tout seul toutes les 5 secondes**. Une nouvelle commande
+  s'affiche avec un badge « Nouveau ». Si l'onglet est en arrière-plan, son titre
+  affiche le nombre de nouvelles commandes.
+- **À commander** : en bas, les plats identiques sont additionnés
+  (« 2 thieb » ou « thieb x2 » comptent pour deux). C'est ce qu'il faut dire au restaurant.
+- **×** supprime une commande en erreur (l'app demande de confirmer).
+- **Imprimer** sort une feuille propre, noir sur blanc, avec le résumé.
+- **Partager** envoie la liste en texte (WhatsApp, SMS…) ou la copie.
+- **Lien des collègues** copie l'adresse à envoyer aux collègues.
+- Chaque jour repart de zéro tout seul. Les anciennes commandes restent en base.
+
+Si l'adresse est fausse, la page affiche « Cette page n'existe pas ».
+
+---
+
+## Lancer le projet
+
+Il faut **Node.js 20+** et **PostgreSQL** (Docker suffit).
+
+```bash
+npm install
+cp .env.example .env.local   # puis choisir une vraie CHEF_CLE
+npm run db:up                # PostgreSQL dans Docker, port 5433
+npm run dev                  # http://localhost:3000
+```
+
+Les tables se créent toutes seules au premier appel (`npm run db:migrate` le fait à la main si besoin).
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | serveur de développement |
+| `npm test` | tests (Vitest) |
+| `npm run typecheck` | vérification TypeScript |
+| `npm run build` | build de production |
+
+### Variables d'environnement
+
+| Nom | Rôle |
+| --- | --- |
+| `DATABASE_URL` | connexion PostgreSQL |
+| `CHEF_CLE` | clé secrète du chef, **au moins 8 caractères** — l'écran du chef est à `/chef/<CHEF_CLE>` |
+
+Générer une clé : `node -e "console.log(require('crypto').randomBytes(12).toString('base64url'))"`
+
+### Mise en ligne (Vercel)
+
+Déployé sur Vercel, région `fra1`. Dans les réglages du projet Vercel, définir
+`DATABASE_URL` et `CHEF_CLE`, puis déployer. Les anciennes variables
+(`ADMIN_CODE`, `SESSION_SECRET`, `HEURE_LIMITE`, `OFFICE_CODE`) ne servent plus : on peut les supprimer.
+
+### Comment c'est fait
+
+- **Next.js 15** (App Router), **React 19**, **TypeScript strict**, **PostgreSQL** avec `postgres.js`.
+- Une seule table : `commandes (id, date, nom, commande, created_at)` + un index sur `(date, created_at)`.
+  Les tables des anciennes versions ne sont pas touchées (aucune perte de données).
+- Le serveur nettoie tout : nom sur une ligne (60 caractères max), commande de 500 caractères max
+  (retours à la ligne gardés). La date est calculée côté serveur, à l'heure de Dakar.
+- Le même nom avec la même commande dans les 2 minutes n'est enregistré qu'une fois
+  (double appui, réseau lent).
+- API :
+  - `POST /api/commandes` `{ nom, commande }` → enregistre
+  - `GET /api/chef` (en-tête `x-chef`) → commandes du jour (réponse `304` si rien n'a changé)
+  - `DELETE /api/chef?id=…` (en-tête `x-chef`) → supprime une commande
+- La clé du chef est vérifiée à chaque appel, en temps constant. La page du chef n'est
+  jamais mise en cache, jamais indexée, et son adresse n'est jamais transmise aux autres sites.
+- L'app s'installe sur le téléphone (PWA) ; sans réseau, elle s'ouvre quand même et le dit clairement.
+
+```
+app/page.tsx              écran des collègues
+app/chef/[cle]/page.tsx   écran du chef
+app/api/commandes         enregistrer une commande
+app/api/chef              lire / supprimer (chef)
+components/               les écrans (accueil, chef, icônes)
+lib/commande.ts           validation, nettoyage, dates, résumé
+lib/chef.ts               vérification de la clé
+lib/repo.ts, lib/db.ts    base de données
+tests/                    tests Vitest
+```

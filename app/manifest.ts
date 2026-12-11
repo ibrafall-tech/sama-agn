@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Sama Agn",
     short_name: "Sama Agn",
-    description: "Le déjeuner du bureau : chacun choisit son plat du jour, une seule commande au restaurant.",
+    description: "Le déjeuner du bureau : écris ton nom et ta commande, c'est envoyé.",
     lang: "fr",
     start_url: "/",
     scope: "/",
@@ -19,6 +19,5 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/512", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icons/maskable", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    shortcuts: [{ name: "Espace organisateur", url: "/gestion", icons: [{ src: "/icons/192", sizes: "192x192" }] }],
   };
 }
