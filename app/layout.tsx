@@ -12,13 +12,20 @@ const police = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sama-agn.vercel.app"),
   title: "Sama Agn",
   description: "Le déjeuner du bureau : écris ton nom et ta commande, c'est envoyé.",
   applicationName: "Sama Agn",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Sama Agn", statusBarStyle: "default" },
   formatDetection: { telephone: false, email: false, address: false },
-  icons: { icon: "/icons/192", apple: "/icons/apple" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/192", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icons/apple",
+  },
 };
 
 export const viewport: Viewport = {

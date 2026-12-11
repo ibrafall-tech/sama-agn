@@ -1,7 +1,7 @@
 /* Service worker: app shell available offline, API always live. */
-const VERSION = "sama-agn-v5";
+const VERSION = "sama-agn-v6";
 const OFFLINE_URL = "/offline";
-const PRECACHE = ["/", OFFLINE_URL, "/icons/192", "/icons/512"];
+const PRECACHE = ["/", OFFLINE_URL, "/icon.svg", "/icons/192", "/icons/512"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

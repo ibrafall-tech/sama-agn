@@ -14,7 +14,7 @@ export function GET() {
       display: "standalone",
       orientation: "portrait",
       background_color: "#f1f8f8",
-      theme_color: "#168d97",
+      theme_color: "#13808a",
       categories: ["food", "productivity"],
       icons: [
         { src: "/icons/192", sizes: "192x192", type: "image/png", purpose: "any" },
