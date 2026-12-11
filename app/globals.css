@@ -387,28 +387,31 @@ p, h1, h2 { margin: 0; }
 }
 
 /* ---------- impression : une feuille propre, noir sur blanc ---------- */
+/* Impression : une seule feuille A4, quel que soit le nombre de commandes.
+   components/impression.ts pose la classe « impression » juste avant d'imprimer,
+   mesure la feuille et choisit le nombre de colonnes et l'échelle. */
+@page { size: A4; margin: 12mm; }
 @media print {
-  @page { margin: 14mm; }
-  html, body { background: #fff; color: #000; font-size: 12pt; }
-  .no-print, .info, .dialogue { display: none !important; }
-  .print-only { display: block; }
-  .page { max-width: none; min-height: 0; padding: 0; gap: 10pt; }
-  .jour-tete { display: none; }
-  .jour { margin: 0; gap: 10pt; }
-  .print-titre { font-size: 16pt; font-weight: 700; border-bottom: 2pt solid #000; padding-bottom: 6pt; }
-  .liste { gap: 0; background: none; box-shadow: none; border-radius: 0; }
-  .ligne.mienne { background: none; }
-  .ligne.mienne::before { display: none; }
-  .ligne { box-shadow: none !important; border-radius: 0; padding: 6pt 0; border-bottom: 0.75pt solid #999; animation: none; break-inside: avoid; background: none; }
-  .initiales { display: none; }
-  .print-rang { display: inline; width: 22pt; flex: none; font-weight: 700; }
-  .ligne-nom { font-size: 12pt; }
-  .ligne-heure { color: #444; font-size: 10pt; }
-  .ligne-commande { font-size: 12pt; margin-top: 1pt; }
-  .resume { background: none; color: #000; box-shadow: none; border: 1.5pt solid #000; border-radius: 0; padding: 8pt 10pt; break-inside: avoid; margin-top: 6pt; }
-  .resume-titre { font-size: 13pt; margin-bottom: 4pt; }
-  .resume-total { color: #000; font-size: 11pt; }
-  .resume ul { gap: 2pt; padding: 0; }
-  .resume li, .resume li.plusieurs { font-size: 12pt; min-height: 0; }
-  .resume-qte, .resume li.plusieurs .resume-qte { width: auto; height: auto; min-width: 22pt; background: none; color: #000; border: 1pt solid #000; border-radius: 4pt; font-size: 12pt; }
+  html, body { background: #fff !important; }
+  .no-print, .info, .dialogue, .colonne { display: none !important; }
 }
+html.impression, html.impression body { background: #fff; color: #000; }
+html.impression .no-print, html.impression .info, html.impression .dialogue, html.impression .colonne { display: none !important; }
+html.impression .print-only { display: block; }
+html.impression .page { display: block; max-width: none; min-height: 0; padding: 0; margin: 0; }
+html.impression .jour { width: var(--feuille-largeur, 186mm); zoom: var(--feuille-echelle, 1); margin: 0; gap: 8pt; color: #000; }
+html.impression .jour-tete { display: none; }
+html.impression .print-titre { order: -3; font-size: 14pt; font-weight: 700; border-bottom: 1.5pt solid #000; padding-bottom: 4pt; }
+html.impression .resume { order: -2; background: none; color: #000; box-shadow: none; border: 1.2pt solid #000; border-radius: 0; padding: 6pt 8pt; break-inside: avoid; }
+html.impression .resume-titre { font-size: 12pt; margin-bottom: 4pt; }
+html.impression .resume-total { color: #000; font-size: 10.5pt; }
+html.impression .resume ul { display: block; column-width: 58mm; column-gap: 12pt; padding: 0; }
+html.impression .resume li, html.impression .resume li.plusieurs { font-size: 11pt; min-height: 0; padding: 1.5pt 0; break-inside: avoid; }
+html.impression .resume-qte, html.impression .resume li.plusieurs .resume-qte { width: auto; height: auto; min-width: 20pt; padding: 0 3pt; background: none; color: #000; border: 1pt solid #000; border-radius: 3pt; font-size: 10.5pt; }
+html.impression .liste { display: block; column-count: var(--feuille-colonnes, 1); column-gap: 14pt; column-rule: 0.5pt solid #bbb; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+html.impression .ligne, html.impression .ligne.mienne { gap: 6pt; padding: 3.5pt 0; border: 0; border-bottom: 0.5pt solid #bbb; border-radius: 0; background: none; box-shadow: none !important; animation: none; break-inside: avoid; }
+html.impression .ligne.mienne::before, html.impression .initiales { display: none; }
+html.impression .print-rang { display: inline; min-width: 18pt; flex: none; font-weight: 700; font-size: 10.5pt; }
+html.impression .ligne-nom { font-size: 10.5pt; }
+html.impression .ligne-heure { color: #444; font-size: 9pt; }
+html.impression .ligne-commande { font-size: 10.5pt; margin-top: 0; padding-right: 0; }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Commande, dateLongue, heureDakar, resumer, texteAPartager } from "@/lib/commande";
+import { finirImpression, preparerImpression } from "@/components/impression";
 import { AssietteScene, IconeCroix, IconeImprimer, IconePartager } from "@/components/icones";
 import { initiales } from "@/components/initiales";
 
@@ -130,6 +131,16 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
   const [aSupprimer, setASupprimer] = useState<Commande | null>(null);
   const [info, setInfo] = useState("");
   const dialogue = useRef<HTMLDialogElement>(null);
+
+  // Whether from the button or Ctrl+P: always one sheet.
+  useEffect(() => {
+    window.addEventListener("beforeprint", preparerImpression);
+    window.addEventListener("afterprint", finirImpression);
+    return () => {
+      window.removeEventListener("beforeprint", preparerImpression);
+      window.removeEventListener("afterprint", finirImpression);
+    };
+  }, []);
   const minuteurInfo = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const montrerInfo = useCallback((texte: string) => {
