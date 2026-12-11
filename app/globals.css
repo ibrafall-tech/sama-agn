@@ -227,7 +227,6 @@ p, h1, h2 { margin: 0; }
 .direct.hors-ligne i { background: var(--corail); animation: none; }
 @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgb(22 141 151 / 45%); } 70% { box-shadow: 0 0 0 7px rgb(22 141 151 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(22 141 151 / 0%); } }
 
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* Une seule carte, des lignes séparées par un filet : on lit la liste d'un coup d'œil. */
 .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); overflow: hidden; }
@@ -264,12 +263,23 @@ p, h1, h2 { margin: 0; }
 .vide-assiette i { width: 30px; height: 30px; border-radius: 50%; background: var(--mangue); }
 @keyframes flotte { 50% { transform: translateY(-5px); } }
 
-.resume { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(155deg, #22a9b2 0%, var(--brand) 55%, #11767f 100%); color: #fff; border-radius: var(--rayon); padding: 18px 18px 20px; box-shadow: var(--ombre); }
-.resume::after { content: ""; position: absolute; z-index: -1; width: 160px; height: 160px; right: -60px; top: -70px; border-radius: 50%; background: radial-gradient(circle, rgb(255 184 77 / 35%), rgb(255 184 77 / 0%) 70%); }
-.resume-titre { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; margin-bottom: 10px; }
-.resume ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.resume li { display: flex; align-items: baseline; gap: 12px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
-.resume-qte { flex: none; min-width: 36px; text-align: center; font-weight: 700; background: rgb(255 255 255 / 18%); border-radius: 10px; padding: 2px 8px; }
+/* À commander : ce qu'on lit au restaurant. Carte blanche, une ligne par plat, la quantité dans un rond.
+   Les plats pris plusieurs fois ressortent ; les « 1 » restent calmes. */
+.resume { background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 16px 18px 0; }
+.resume-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 10px; }
+.resume-total { font-size: 15px; font-weight: 600; color: var(--discret); letter-spacing: 0; }
+.resume ul { list-style: none; margin: 0; padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.resume li { display: flex; align-items: center; gap: 12px; min-height: 34px; font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.resume-qte { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 15.5px; font-weight: 700; background: var(--brand-doux); color: var(--brand-fort); }
+.resume li.plusieurs { font-weight: 700; font-size: 18px; }
+.resume li.plusieurs .resume-qte { font-size: 16.5px; background: var(--brand-fort); color: #fff; }
+.resume-actions { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -18px; border-top: 1px solid var(--creux); }
+.resume-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 0; background: none; color: var(--brand-fort); font-weight: 600; font-size: 16px; transition: background-color 0.15s; }
+.resume-action + .resume-action { border-left: 1px solid var(--creux); }
+.resume-action:hover { background: var(--brand-doux); }
+.resume-action:active { background: #c9eaec; }
+.resume-action:first-child { border-bottom-left-radius: var(--rayon); }
+.resume-action:last-child { border-bottom-right-radius: var(--rayon); }
 
 .pied { display: flex; justify-content: center; }
 
@@ -332,9 +342,10 @@ p, h1, h2 { margin: 0; }
   .ligne-nom { font-size: 12pt; }
   .ligne-heure { color: #444; font-size: 10pt; }
   .ligne-commande { font-size: 12pt; margin-top: 1pt; }
-  .resume::after { display: none; }
   .resume { background: none; color: #000; box-shadow: none; border: 1.5pt solid #000; border-radius: 0; padding: 8pt 10pt; break-inside: avoid; margin-top: 6pt; }
-  .resume-titre { opacity: 1; font-size: 11pt; }
-  .resume li { font-size: 12pt; }
-  .resume-qte { background: none; border: 1pt solid #000; border-radius: 4pt; }
+  .resume-titre { font-size: 13pt; margin-bottom: 4pt; }
+  .resume-total { color: #000; font-size: 11pt; }
+  .resume ul { gap: 2pt; padding: 0; }
+  .resume li, .resume li.plusieurs { font-size: 12pt; min-height: 0; }
+  .resume-qte, .resume li.plusieurs .resume-qte { width: auto; height: auto; min-width: 22pt; background: none; color: #000; border: 1pt solid #000; border-radius: 4pt; font-size: 12pt; }
 }

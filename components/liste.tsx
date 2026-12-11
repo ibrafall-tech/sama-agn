@@ -117,6 +117,7 @@ export function useJour() {
   return { date, commandes, etat, nouveaux, ajouterLocale, retirer, finSuppression };
 }
 
+const plats = (n: number) => (n === 1 ? "1 plat" : `${n} plats`);
 const compte = (n: number) => (n === 0 ? "aucune commande" : n === 1 ? "1 commande" : `${n} commandes`);
 
 type Props = ReturnType<typeof useJour> & { miennes: Record<string, string>; onOubli: (id: string) => void };
@@ -177,6 +178,7 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
   }
 
   const resume = useMemo(() => resumer(commandes), [commandes]);
+  const totalPlats = resume.reduce((t, r) => t + r.quantite, 0);
   const n = commandes.length;
   // Never loaded (no network since the page opened): say so, don't pretend nobody ordered.
   const chargement = etat === "chargement" || (etat === "hors-ligne" && !date);
@@ -200,7 +202,7 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
       </p>
 
       {etat === "hors-ligne" && !date ? (
-        <p className="erreur">Internet bi dafa dee. La liste revient toute seule.</p>
+        <p className="erreur">Pas de connexion. La liste revient toute seule.</p>
       ) : chargement ? (
         <div className="liste" aria-hidden="true">
           <div className="ligne squelette" />
@@ -211,8 +213,8 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
           <div className="vide-assiette" aria-hidden="true">
             <i />
           </div>
-          <p className="vide-titre">Kenn amul ba léegi.</p>
-          <p className="discret">Sois le premier à commander.</p>
+          <p className="vide-titre">Personne pour l&apos;instant</p>
+          <p className="discret">Sois le premier&nbsp;!</p>
         </div>
       ) : (
         <ol className="liste">
@@ -256,33 +258,31 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
         </ol>
       )}
 
-      {n > 1 && resume.length > 0 && (
+      {n > 0 && resume.length > 0 && (
         <section className="resume" aria-labelledby="resume-titre">
           <h3 id="resume-titre" className="resume-titre">
             À commander
+            <span className="resume-total num">{plats(totalPlats)}</span>
           </h3>
           <ul>
             {resume.map((r) => (
-              <li key={r.texte}>
+              <li key={r.texte} className={r.quantite > 1 ? "plusieurs" : undefined}>
                 <span className="resume-qte num">{r.quantite}</span>
-                <span>{r.texte}</span>
+                <span className="resume-plat">{r.texte}</span>
               </li>
             ))}
           </ul>
+          <div className="resume-actions no-print">
+            <button type="button" className="resume-action" onClick={() => window.print()}>
+              <IconeImprimer size={20} />
+              Imprimer
+            </button>
+            <button type="button" className="resume-action" onClick={partager}>
+              <IconePartager size={20} />
+              Partager
+            </button>
+          </div>
         </section>
-      )}
-
-      {n > 0 && (
-        <div className="actions no-print">
-          <button type="button" className="btn btn-clair" onClick={() => window.print()}>
-            <IconeImprimer />
-            Imprimer
-          </button>
-          <button type="button" className="btn btn-clair" onClick={partager}>
-            <IconePartager />
-            Partager
-          </button>
-        </div>
       )}
 
       <dialog ref={dialogue} className="dialogue" onClose={() => setASupprimer(null)} onClick={(e) => e.target === e.currentTarget && dialogue.current?.close()}>

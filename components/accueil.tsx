@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, heureDakar, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
+import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
 import { Assiette, IconeCoche, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
 import { initiales } from "@/components/initiales";
@@ -39,13 +39,8 @@ function lireHistorique(): string[] {
 
 const prenom = (nom: string) => nom.trim().split(" ")[0] ?? "";
 
-/** The Wolof greeting follows the time of day in Dakar: morning, midday, afternoon. */
-function salutation(nom: string, maintenant = new Date()): string {
-  if (!nom) return "Nanga def\u00a0? 👋";
-  const h = Number(heureDakar(maintenant).slice(0, 2));
-  const moment = h < 12 ? "suba si" : h < 15 ? "bëccëg bi" : "ngoon si";
-  return `Naka ${moment}, ${prenom(nom)}\u00a0? 👋`;
-}
+/** Short and clear: a Wolof hello the first time, then just the first name. */
+const salutation = (nom: string) => (nom ? `Salut ${prenom(nom)} 👋` : "Nanga def\u00a0? 👋");
 
 /** The one and only page: write your name and your order, then see what everyone ordered today. */
 export function Accueil() {
@@ -204,7 +199,7 @@ export function Accueil() {
             </span>
             <div>
               <p className="ok-titre" tabIndex={-1} ref={titreOk}>
-                C&apos;est parti&nbsp;!
+                Baax na&nbsp;!
               </p>
               <p className="ok-texte">Ta commande est envoyée.</p>
             </div>
