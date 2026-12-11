@@ -10,4 +10,6 @@ export const SCHEMA: string[] = [
     created_at timestamptz not null default now()
   )`,
   `create index if not exists commandes_date_created_at on commandes (date, created_at)`,
+  // Secret given back to the phone that sent the order: only that phone can remove it.
+  `alter table commandes add column if not exists jeton text`,
 ];

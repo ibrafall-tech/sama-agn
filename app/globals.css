@@ -99,8 +99,6 @@ p, h1, h2 { margin: 0; }
 .btn-lien:hover { background: var(--brand-doux); }
 
 .roue { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgb(255 255 255 / 40%); border-top-color: #fff; animation: tourne 0.7s linear infinite; }
-.roue-brand { width: 34px; height: 34px; border-color: var(--brand-doux); border-top-color: var(--brand); }
-.centre-texte { text-align: center; }
 @keyframes tourne { to { transform: rotate(360deg); } }
 
 /* ---------- formulaire ---------- */
@@ -140,54 +138,38 @@ p, h1, h2 { margin: 0; }
 }
 @keyframes secoue { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
-.deja {
-  display: flex; align-items: flex-start; gap: 10px;
-  padding: 12px 14px; border-radius: var(--rayon-sm);
-  background: #e1f4ea; color: #17633f; font-size: 15px; line-height: 1.4;
-  animation: apparait 0.35s var(--ease);
-}
-.deja b { font-weight: 700; overflow-wrap: anywhere; }
-.deja-icone { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; margin-top: -1px; }
-
-/* ---------- écran « C'est parti ! » ---------- */
-.page-ok { justify-content: space-between; }
-.ok { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; margin: auto 0; padding-top: 12px; }
+/* ---------- « C'est parti ! » ---------- */
+.ok-carte { animation: apparait 0.35s var(--ease); }
+.ok-ligne { display: flex; align-items: center; gap: 16px; }
 .ok-rond {
-  width: 104px; height: 104px; border-radius: 50%; margin-bottom: 10px;
+  flex: none; width: 60px; height: 60px; border-radius: 50%;
   display: grid; place-items: center; color: #fff;
   background: radial-gradient(circle at 30% 25%, #2fb0ba, var(--brand) 65%);
-  box-shadow: 0 0 0 12px rgb(22 141 151 / 12%), 0 18px 36px -12px rgb(22 141 151 / 60%);
+  box-shadow: 0 0 0 8px rgb(22 141 151 / 12%), 0 12px 24px -10px rgb(22 141 151 / 60%);
   animation: pop 0.5s var(--ease) both;
 }
 .ok-rond svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: trace 0.4s 0.25s var(--ease) forwards; }
-.ok-titre { font-size: clamp(32px, 10vw, 42px); font-weight: 800; letter-spacing: -0.03em; outline: none; animation: apparait 0.45s 0.1s var(--ease) both; }
-.ok-texte { font-size: 19px; color: var(--discret); font-weight: 600; animation: apparait 0.45s 0.18s var(--ease) both; }
-.ticket {
-  width: 100%; margin-top: 18px; padding: 18px; text-align: left;
-  background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre);
-  border-top: 4px dashed var(--brand-doux);
-  animation: apparait 0.45s 0.26s var(--ease) both;
-}
-.ticket-commande { font-size: 18px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ticket-pied { margin-top: 10px; font-size: 15px; color: var(--discret); font-weight: 600; }
-.bas { animation: apparait 0.45s 0.34s var(--ease) both; }
+.ok-titre { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; outline: none; }
+.ok-texte { font-size: 17px; color: var(--discret); font-weight: 600; margin-top: 2px; }
 
 @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes apparait { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* ---------- écran du chef ---------- */
-.chef { max-width: 720px; gap: 16px; }
+/* ---------- la liste du jour ---------- */
+.jour { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.jour-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 0 2px; }
+.jour-titre { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+.pastille { min-width: 32px; height: 32px; padding: 0 9px; border-radius: 999px; background: var(--brand); color: #fff; display: inline-grid; place-items: center; font-size: 16px; font-weight: 800; }
+.squelette { height: 76px; background: linear-gradient(90deg, #fff 0%, var(--creux) 50%, #fff 100%); background-size: 200% 100%; animation: brille 1.2s linear infinite !important; box-shadow: none; }
+@keyframes brille { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.ligne.mienne { box-shadow: 0 0 0 2px var(--brand-doux), var(--ombre); }
+.badge.badge-toi { background: var(--brand); }
 .direct { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ok); background: #e1f4ea; padding: 6px 12px; border-radius: 999px; }
 .direct i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: pouls 2s infinite; }
 .direct.hors-ligne { color: #9a5b00; background: #fff1dc; }
 .direct.hors-ligne i { animation: none; }
 @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgb(31 138 91 / 50%); } 70% { box-shadow: 0 0 0 8px rgb(31 138 91 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(31 138 91 / 0%); } }
-
-.chef-tete { padding: 4px 2px 0; }
-.chef-date { font-weight: 700; color: var(--discret); font-size: 16px; }
-.chef-total { display: flex; align-items: baseline; gap: 10px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-.chef-nombre { font-size: 64px; font-weight: 800; line-height: 1; color: var(--brand); letter-spacing: -0.04em; }
 
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -268,8 +250,9 @@ p, h1, h2 { margin: 0; }
   .no-print, .info, .dialogue { display: none !important; }
   .print-only { display: block; }
   .page { max-width: none; min-height: 0; padding: 0; gap: 10pt; }
-  .chef-date, .chef-total { display: none; }
-  .chef-tete .print-only { font-size: 16pt; font-weight: 800; border-bottom: 2pt solid #000; padding-bottom: 6pt; }
+  .jour-tete { display: none; }
+  .jour { margin: 0; gap: 10pt; }
+  .print-titre { font-size: 16pt; font-weight: 800; border-bottom: 2pt solid #000; padding-bottom: 6pt; }
   .liste { gap: 0; }
   .ligne { box-shadow: none !important; border-radius: 0; padding: 6pt 0; border-bottom: 0.75pt solid #999; animation: none; break-inside: avoid; background: none; }
   .avatar { display: none; }
