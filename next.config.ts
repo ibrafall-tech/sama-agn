@@ -10,6 +10,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  // Old chef links (bookmarks, home-screen icons) land on the one and only page.
+  async redirects() {
+    return [
+      { source: "/chef", destination: "/", permanent: false },
+      { source: "/chef/:path*", destination: "/", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -1,14 +1,20 @@
-export const dynamic = "force-static";
+import { Logo } from "@/components/icones";
 
-export default function Offline() {
+export const dynamic = "force-static";
+export const metadata = { title: "Pas de connexion · Sama Agn" };
+
+export default function HorsLigne() {
   return (
-    <main className="login">
-      <div className="login-hero">
-        <div className="logo-mark" aria-hidden><i /></div>
-        <h1 className="h1">Pas de connexion</h1>
-        <p className="muted">Les commandes ont besoin d&apos;internet pour arriver chez tout le monde. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.</p>
+    <main className="page centre">
+      <Logo />
+      <div className="vide-assiette" aria-hidden="true">
+        <i />
       </div>
-      <a className="btn btn-primary btn-lg btn-block" href="/">Réessayer</a>
+      <h1 className="h-moyen">Pas de connexion</h1>
+      <p className="discret">Vérifie le Wi-Fi ou les données mobiles.</p>
+      <a className="btn btn-principal" href="/">
+        Réessayer
+      </a>
     </main>
   );
 }
