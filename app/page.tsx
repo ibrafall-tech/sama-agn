@@ -1,5 +1,5 @@
-import { Home } from "@/components/home";
+import { Commander } from "@/components/commander";
 
 export default function Page() {
-  return <Home />;
+  return <Commander />;
 }

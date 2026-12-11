@@ -2,7 +2,7 @@
   "name": "sama-agn",
   "version": "1.0.0",
   "private": true,
-  "description": "PWA de commande des repas du midi pour le bureau : chacun choisit dans le menu du jour, la personne qui va au restaurant récupère la feuille.",
+  "description": "Commande du midi : chacun écrit son nom et sa commande, le chef reçoit tout.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,11 +14,9 @@
   },
   "dependencies": {
     "next": "^15.5.4",
-    "pdf-lib": "^1.17.1",
     "postgres": "^3.4.5",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "zod": "^3.25.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
