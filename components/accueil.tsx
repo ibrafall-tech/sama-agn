@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
-import { IconeCoche, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
+import { Assiette, AssietteServie, IconeAlerte, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
+import { initiales } from "@/components/initiales";
 
 /** What this phone remembers (never sent anywhere else). */
 const K = {
@@ -38,6 +39,9 @@ function lireHistorique(): string[] {
 
 const prenom = (nom: string) => nom.trim().split(" ")[0] ?? "";
 
+/** Short and clear: a Wolof hello the first time, then just the first name. */
+const salutation = (nom: string) => (nom ? `Salut ${prenom(nom)} 👋` : "Nanga def\u00a0? 👋");
+
 /** The one and only page: write your name and your order, then see what everyone ordered today. */
 export function Accueil() {
   const jour = useJour();
@@ -51,6 +55,9 @@ export function Accueil() {
   const [erreur, setErreur] = useState<Erreur>(null);
   const [envoyee, setEnvoyee] = useState<Commande | null>(null);
   const [aujourdhui, setAujourdhui] = useState("");
+  const [changerNom, setChangerNom] = useState(false);
+  // A field to focus once React has drawn it (the name field may not exist yet).
+  const [aFocaliser, setAFocaliser] = useState<{ champ: "nom" | "commande"; tout?: boolean } | null>(null);
 
   const champNom = useRef<HTMLInputElement>(null);
   const champCommande = useRef<HTMLTextAreaElement>(null);
@@ -69,6 +76,14 @@ export function Accueil() {
     // Straight to the right field: the order if the name is already known.
     (n ? champCommande : champNom).current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    if (!aFocaliser) return;
+    const el = (aFocaliser.champ === "nom" ? champNom : champCommande).current;
+    el?.focus();
+    if (aFocaliser.tout) el?.select();
+    setAFocaliser(null);
+  }, [aFocaliser]);
 
   // The textarea grows with its text: everything stays visible, no inner scroll.
   useEffect(() => {
@@ -99,7 +114,8 @@ export function Accueil() {
     const v = valider({ nom, commande });
     if (!v.ok) {
       setErreur({ champ: v.champ, message: v.erreur });
-      (v.champ === "nom" ? champNom : champCommande).current?.focus();
+      if (v.champ === "nom") setChangerNom(true);
+      setAFocaliser({ champ: v.champ ?? "commande" });
       return;
     }
     if (navigator.onLine === false) {
@@ -132,11 +148,13 @@ export function Accueil() {
       setMiennes(m);
       setNom(v.nom);
       setNomConnu(v.nom);
+      setChangerNom(false);
       setHistorique(hist);
       setCommande("");
       setEnvoyee(c);
       jour.ajouterLocale(c, jourDakar());
-      navigator.vibrate?.(35);
+      // Two small taps, in time with the animation: the mango lands, then the tick.
+      navigator.vibrate?.([18, 70, 26]);
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });
         titreOk.current?.focus({ preventScroll: true });
@@ -155,135 +173,177 @@ export function Accueil() {
   }
 
   const presqueTrop = commande.length > COMMANDE_MAX * 0.8;
-  const salut = nomConnu ? `Salut ${prenom(nomConnu)} 👋` : "Bonjour 👋";
+  // Name already known: it is not asked again, only recalled, with a way to change it.
+  const nomCache = !!nomConnu && !changerNom && erreur?.champ !== "nom";
+  const salut = salutation(nomConnu);
+  // The message sits right under what it is about: the name, the order, or the button (network).
+  const blocErreur = (champ: "nom" | "commande" | undefined) =>
+    erreur && erreur.champ === champ ? (
+      <p id="erreur" className="erreur" role="alert">
+        <IconeAlerte size={19} />
+        {erreur.message}
+      </p>
+    ) : null;
   const dateAffichee = jour.date || aujourdhui;
 
   return (
     <main className="page">
-      <div className="bandeau no-print">
-        <header className="topbar">
-          <Logo />
-          <span className={`date ${pret ? "visible" : ""}`}>{dateAffichee ? dateLongue(dateAffichee) : " "}</span>
-        </header>
-        <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
-      </div>
-
-      {envoyee ? (
-        <section className="carte carte-flottante ok-carte no-print" aria-live="polite">
-          <div className="ok-ligne">
-            <span className="ok-rond" aria-hidden="true">
-              <IconeCoche size={30} />
-            </span>
-            <div>
-              <p className="ok-titre" tabIndex={-1} ref={titreOk}>
-                C&apos;est parti&nbsp;!
-              </p>
-              <p className="ok-texte">Ta commande est envoyée.</p>
-            </div>
+      {/* Left on a computer (and it stays in view), on top on a phone. */}
+      <div className="colonne">
+        <div className={`bandeau no-print${pret && nomConnu ? " connu" : ""}`}>
+          <Assiette className="bandeau-assiette" />
+          <header className="topbar">
+            <Logo />
+          </header>
+          <div className="accueil-texte">
+            <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
+            <p className={`date ${pret ? "visible" : ""}`}>{dateAffichee ? dateLongue(dateAffichee) : " "}</p>
+            {pret && !nomConnu && <p className="consigne">Écris ton nom et ta commande.</p>}
           </div>
-          <button type="button" className="btn btn-principal" onClick={nouvelle}>
-            Nouvelle commande
-          </button>
-        </section>
-      ) : (
-        <form className="carte carte-flottante no-print" onSubmit={envoyer} noValidate>
-          <label className="champ">
-            <span className="etiquette">Ton nom</span>
-            <input
-              ref={champNom}
-              className="saisie"
-              name="nom"
-              value={nom}
-              onChange={(e) => {
-                setNom(e.target.value);
-                if (erreur?.champ === "nom") setErreur(null);
-              }}
-              maxLength={NOM_MAX}
-              autoComplete="name"
-              autoCapitalize="words"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="next"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  champCommande.current?.focus();
-                }
-              }}
-              aria-invalid={erreur?.champ === "nom" || undefined}
-              aria-describedby={erreur?.champ === "nom" ? "erreur" : undefined}
-            />
-          </label>
+        </div>
 
-          <label className="champ">
-            <span className="etiquette">Ta commande</span>
-            <textarea
-              ref={champCommande}
-              className="saisie zone"
-              name="commande"
-              value={commande}
-              onChange={(e) => changerCommande(e.target.value)}
-              onBlur={() => {
-                const propre = nettoyerCommande(commande);
-                if (propre !== commande && propre) changerCommande(propre);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) envoyer();
-              }}
-              rows={2}
-              maxLength={COMMANDE_MAX}
-              autoCapitalize="sentences"
-              aria-invalid={erreur?.champ === "commande" || undefined}
-              aria-describedby={erreur?.champ === "commande" ? "erreur" : presqueTrop ? "compteur" : undefined}
-            />
-            {presqueTrop && (
-              <span id="compteur" className="compteur num" aria-live="polite">
-                {commande.length} / {COMMANDE_MAX}
-              </span>
-            )}
-          </label>
-
-          {historique.length > 0 && !commande.trim() && (
-            <div className="reprendre">
-              {historique.map((h) => (
+        {envoyee ? (
+          <section className="carte carte-flottante ok-carte no-print" aria-live="polite">
+            <div className="ok-ligne">
+              <AssietteServie />
+              <div className="ok-mots">
+                <p className="ok-titre" tabIndex={-1} ref={titreOk}>
+                  Baax na&nbsp;!
+                </p>
+                <p className="ok-texte">Ta commande est envoyée.</p>
+              </div>
+            </div>
+            <p className="ok-recap">{envoyee.commande}</p>
+            <button type="button" className="btn btn-clair btn-large" onClick={nouvelle}>
+              <IconeRefaire size={20} />
+              Nouvelle commande
+            </button>
+          </section>
+        ) : (
+          <form className="carte carte-flottante no-print" onSubmit={envoyer} noValidate>
+            {nomCache ? (
+              <p className="qui">
+                <span className="initiales" aria-hidden="true">
+                  {initiales(nomConnu)}
+                </span>
+                <span className="qui-nom">
+                  <span className="sr">Commande au nom de </span>
+                  {nomConnu}
+                </span>
+                <span className="qui-point" aria-hidden="true">
+                  ·
+                </span>
                 <button
-                  key={h}
                   type="button"
-                  className="puce"
-                  aria-label={`Reprendre : ${h.replace(/\n+/g, ", ")}`}
+                  className="qui-changer"
                   onClick={() => {
-                    changerCommande(h);
-                    champCommande.current?.focus();
+                    setChangerNom(true);
+                    setAFocaliser({ champ: "nom", tout: true });
                   }}
                 >
-                  <IconeRefaire size={16} />
-                  <span>{h.replace(/\n+/g, ", ")}</span>
+                  Pas toi&nbsp;?
                 </button>
-              ))}
-            </div>
-          )}
-
-          {erreur && (
-            <p id="erreur" className="erreur" role="alert">
-              {erreur.message}
-            </p>
-          )}
-
-          <button type="submit" className="btn btn-principal" disabled={envoi} aria-busy={envoi || undefined}>
-            {envoi ? (
-              <>
-                <span className="roue" aria-hidden="true" />
-                Envoi…
-              </>
+              </p>
             ) : (
-              <>
-                Envoyer
-                <IconeEnvoyer />
-              </>
+              <label className="champ">
+                <span className="etiquette">Ton nom</span>
+                <input
+                  ref={champNom}
+                  className="saisie"
+                  name="nom"
+                  value={nom}
+                  onChange={(e) => {
+                    setNom(e.target.value);
+                    if (erreur?.champ === "nom") setErreur(null);
+                  }}
+                  maxLength={NOM_MAX}
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      champCommande.current?.focus();
+                    }
+                  }}
+                  aria-invalid={erreur?.champ === "nom" || undefined}
+                  aria-describedby={erreur?.champ === "nom" ? "erreur" : undefined}
+                />
+              </label>
             )}
-          </button>
-        </form>
-      )}
+            {blocErreur("nom")}
+
+            <label className="champ">
+              <span className={`etiquette${nomCache ? " etiquette-forte" : ""}`}>Ta commande</span>
+              <textarea
+                ref={champCommande}
+                className="saisie zone"
+                name="commande"
+                value={commande}
+                onChange={(e) => changerCommande(e.target.value)}
+                onBlur={() => {
+                  const propre = nettoyerCommande(commande);
+                  if (propre !== commande && propre) changerCommande(propre);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) envoyer();
+                }}
+                rows={2}
+                placeholder={"Ex.\u00a0: Thiéboudienne poulet"}
+                maxLength={COMMANDE_MAX}
+                autoCapitalize="sentences"
+                aria-invalid={erreur?.champ === "commande" || undefined}
+                aria-describedby={erreur?.champ === "commande" ? "erreur" : presqueTrop ? "compteur" : undefined}
+              />
+              {presqueTrop && (
+                <span id="compteur" className="compteur num" aria-live="polite">
+                  {commande.length} / {COMMANDE_MAX}
+                </span>
+              )}
+            </label>
+
+            {blocErreur("commande")}
+
+            {historique.length > 0 && !commande.trim() && (
+              <div className="reprendre">
+                {historique.map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    className="puce"
+                    aria-label={`Reprendre : ${h.replace(/\n+/g, ", ")}`}
+                    onClick={() => {
+                      changerCommande(h);
+                      champCommande.current?.focus();
+                    }}
+                  >
+                    <IconeRefaire size={16} />
+                    <span>{h.replace(/\n+/g, ", ")}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {blocErreur(undefined)}
+
+            <button type="submit" className="btn btn-principal" disabled={envoi} aria-busy={envoi || undefined}>
+              {envoi ? (
+                <>
+                  <span className="roue" aria-hidden="true" />
+                  Envoi…
+                </>
+              ) : (
+                <>
+                  Envoyer
+                  <IconeEnvoyer />
+                </>
+              )}
+            </button>
+          </form>
+        )}
+      </div>
 
       <Liste {...jour} miennes={miennes} onOubli={oublier} />
     </main>

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Commande, dateLongue, heureDakar, resumer, texteAPartager } from "@/lib/commande";
-import { IconeCroix, IconeImprimer, IconePartager } from "@/components/icones";
+import { finirImpression, preparerImpression } from "@/components/impression";
+import { AssietteScene, IconeCroix, IconeImprimer, IconePartager } from "@/components/icones";
+import { initiales } from "@/components/initiales";
 
 const INTERVALLE = 5_000;
 const NOUVEAU_PENDANT = 10_000;
@@ -99,6 +101,9 @@ export function useJour() {
     etag.current = null;
     if (jour !== jourRef.current) return void charger();
     setCommandes((l) => (l.some((x) => x.id === c.id) ? l : trier([...l, c])));
+    // It lights up in the list too, like any new arrival (without the "Nouveau" badge: it's yours).
+    setNouveaux((s) => new Set([...s, c.id]));
+    setTimeout(() => setNouveaux((s) => new Set([...s].filter((id) => id !== c.id))), NOUVEAU_PENDANT);
   }, [charger]);
 
   const retirer = useCallback((id: string) => {
@@ -116,13 +121,7 @@ export function useJour() {
   return { date, commandes, etat, nouveaux, ajouterLocale, retirer, finSuppression };
 }
 
-const COULEURS = ["#168d97", "#e4574a", "#d98a16", "#1f8a5b", "#6d5bd0", "#c2417a", "#2f7fc1", "#7a8a1d"];
-function couleur(nom: string): string {
-  let h = 0;
-  for (const ch of nom.toLocaleLowerCase("fr")) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return COULEURS[h % COULEURS.length];
-}
-const initiale = (nom: string) => (Array.from(nom.trim())[0] ?? "?").toLocaleUpperCase("fr");
+const plats = (n: number) => (n === 1 ? "1 plat" : `${n} plats`);
 const compte = (n: number) => (n === 0 ? "aucune commande" : n === 1 ? "1 commande" : `${n} commandes`);
 
 type Props = ReturnType<typeof useJour> & { miennes: Record<string, string>; onOubli: (id: string) => void };
@@ -132,6 +131,16 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
   const [aSupprimer, setASupprimer] = useState<Commande | null>(null);
   const [info, setInfo] = useState("");
   const dialogue = useRef<HTMLDialogElement>(null);
+
+  // Whether from the button or Ctrl+P: always one sheet.
+  useEffect(() => {
+    window.addEventListener("beforeprint", preparerImpression);
+    window.addEventListener("afterprint", finirImpression);
+    return () => {
+      window.removeEventListener("beforeprint", preparerImpression);
+      window.removeEventListener("afterprint", finirImpression);
+    };
+  }, []);
   const minuteurInfo = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const montrerInfo = useCallback((texte: string) => {
@@ -183,6 +192,7 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
   }
 
   const resume = useMemo(() => resumer(commandes), [commandes]);
+  const totalPlats = resume.reduce((t, r) => t + r.quantite, 0);
   const n = commandes.length;
   // Never loaded (no network since the page opened): say so, don't pretend nobody ordered.
   const chargement = etat === "chargement" || (etat === "hors-ligne" && !date);
@@ -192,7 +202,7 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
       <div className="jour-tete">
         <h2 id="jour-titre" className="jour-titre">
           Commandes du jour
-          {!chargement && <span className="pastille num">{n}</span>}
+          {!chargement && n > 0 && <span className="pastille num">{n}</span>}
         </h2>
         {!chargement && (
           <span className={`direct ${etat} no-print`} role="status" title={etat === "direct" ? "Mise à jour toute seule" : "Pas de connexion"}>
@@ -206,19 +216,30 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
       </p>
 
       {etat === "hors-ligne" && !date ? (
-        <p className="erreur">Pas de connexion. La liste revient toute seule.</p>
+        <div className="etat-carte" role="status">
+          <AssietteScene etat="attente" className="etat-assiette" />
+          <div>
+            <p className="etat-titre">Pas de connexion</p>
+            <p className="discret">La liste revient toute seule.</p>
+          </div>
+        </div>
       ) : chargement ? (
         <div className="liste" aria-hidden="true">
-          <div className="ligne squelette" />
-          <div className="ligne squelette" />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="ligne squelette">
+              <span className="sq-rond" />
+              <span className="sq-lignes">
+                <span className="sq-barre" style={{ width: `${[46, 58, 38][i]}%` }} />
+                <span className="sq-barre sq-fine" style={{ width: `${[62, 44, 54][i]}%` }} />
+              </span>
+            </div>
+          ))}
         </div>
       ) : n === 0 ? (
         <div className="vide">
-          <div className="vide-assiette" aria-hidden="true">
-            <i />
-          </div>
+          <AssietteScene etat="vide" className="vide-assiette" />
           <p className="vide-titre">Personne pour l&apos;instant</p>
-          <p className="discret">Les commandes s&apos;affichent ici, en direct.</p>
+          <p className="discret">Sois le premier&nbsp;!</p>
         </div>
       ) : (
         <ol className="liste">
@@ -226,18 +247,20 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
             const mienne = Boolean(miennes[c.id]);
             return (
               <li key={c.id} className={`ligne ${nouveaux.has(c.id) ? "nouvelle" : ""} ${mienne ? "mienne" : ""}`}>
-                <span className="avatar" style={{ background: couleur(c.nom) }} aria-hidden="true">
-                  {initiale(c.nom)}
+                <span className="initiales" aria-hidden="true">
+                  {initiales(c.nom)}
                 </span>
                 <span className="print-only num print-rang">{i + 1}.</span>
                 <div className="ligne-corps">
                   <p className="ligne-tete">
-                    <b className="ligne-nom">{c.nom}</b>
+                    <b className="ligne-nom">
+                      {c.nom}
+                      {mienne && <span className="badge badge-toi no-print">Toi</span>}
+                      {!mienne && nouveaux.has(c.id) && <span className="badge badge-nouveau no-print">Nouveau</span>}
+                    </b>
                     <time className="ligne-heure num" dateTime={c.heure}>
                       {heureDakar(c.heure)}
                     </time>
-                    {mienne && <span className="badge badge-toi no-print">Toi</span>}
-                    {!mienne && nouveaux.has(c.id) && <span className="badge no-print">Nouveau</span>}
                   </p>
                   <p className="ligne-commande">{c.commande}</p>
                 </div>
@@ -260,33 +283,31 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
         </ol>
       )}
 
-      {n > 1 && resume.length > 0 && (
+      {n > 0 && resume.length > 0 && (
         <section className="resume" aria-labelledby="resume-titre">
           <h3 id="resume-titre" className="resume-titre">
             À commander
+            <span className="resume-total num">{plats(totalPlats)}</span>
           </h3>
           <ul>
             {resume.map((r) => (
-              <li key={r.texte}>
+              <li key={r.texte} className={r.quantite > 1 ? "plusieurs" : undefined}>
                 <span className="resume-qte num">{r.quantite}</span>
-                <span>{r.texte}</span>
+                <span className="resume-plat">{r.texte}</span>
               </li>
             ))}
           </ul>
+          <div className="resume-actions no-print">
+            <button type="button" className="resume-action" onClick={() => window.print()}>
+              <IconeImprimer size={20} />
+              Imprimer
+            </button>
+            <button type="button" className="resume-action" onClick={partager}>
+              <IconePartager size={20} />
+              Partager
+            </button>
+          </div>
         </section>
-      )}
-
-      {n > 0 && (
-        <div className="actions no-print">
-          <button type="button" className="btn btn-clair" onClick={() => window.print()}>
-            <IconeImprimer />
-            Imprimer
-          </button>
-          <button type="button" className="btn btn-clair" onClick={partager}>
-            <IconePartager />
-            Partager
-          </button>
-        </div>
       )}
 
       <dialog ref={dialogue} className="dialogue" onClose={() => setASupprimer(null)} onClick={(e) => e.target === e.currentTarget && dialogue.current?.close()}>
