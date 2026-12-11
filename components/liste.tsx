@@ -100,6 +100,9 @@ export function useJour() {
     etag.current = null;
     if (jour !== jourRef.current) return void charger();
     setCommandes((l) => (l.some((x) => x.id === c.id) ? l : trier([...l, c])));
+    // It lights up in the list too, like any new arrival (without the "Nouveau" badge: it's yours).
+    setNouveaux((s) => new Set([...s, c.id]));
+    setTimeout(() => setNouveaux((s) => new Set([...s].filter((id) => id !== c.id))), NOUVEAU_PENDANT);
   }, [charger]);
 
   const retirer = useCallback((id: string) => {

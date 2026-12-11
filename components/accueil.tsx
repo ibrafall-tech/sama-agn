@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
-import { Assiette, IconeCoche, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
+import { Assiette, AssietteServie, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
 import { initiales } from "@/components/initiales";
 
@@ -153,7 +153,8 @@ export function Accueil() {
       setCommande("");
       setEnvoyee(c);
       jour.ajouterLocale(c, jourDakar());
-      navigator.vibrate?.(35);
+      // Two small taps, in time with the animation: the mango lands, then the tick.
+      navigator.vibrate?.([18, 70, 26]);
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });
         titreOk.current?.focus({ preventScroll: true });
@@ -194,17 +195,17 @@ export function Accueil() {
       {envoyee ? (
         <section className="carte carte-flottante ok-carte no-print" aria-live="polite">
           <div className="ok-ligne">
-            <span className="ok-rond" aria-hidden="true">
-              <IconeCoche size={30} />
-            </span>
-            <div>
+            <AssietteServie />
+            <div className="ok-mots">
               <p className="ok-titre" tabIndex={-1} ref={titreOk}>
                 Baax na&nbsp;!
               </p>
               <p className="ok-texte">Ta commande est envoyée.</p>
             </div>
           </div>
-          <button type="button" className="btn btn-principal" onClick={nouvelle}>
+          <p className="ok-recap">{envoyee.commande}</p>
+          <button type="button" className="btn btn-clair btn-large" onClick={nouvelle}>
+            <IconeRefaire size={20} />
             Nouvelle commande
           </button>
         </section>

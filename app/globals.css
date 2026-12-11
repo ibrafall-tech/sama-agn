@@ -13,6 +13,7 @@
   --brand-doux: #dbf1f2;
   --lagon: #13808a;       /* le bandeau : même turquoise, un cran plus profond pour le texte blanc (4.7:1) */
   --lagon-clair: #2a96a0; /* l'assiette du bandeau, nette, sans flou */
+  --brand-nuit: #0b5f67;  /* la coche sur la mangue : 4.5:1 */
   --corail: #e4574a;
   --mangue: #ffb84d;
   --ok: #1f8a5b;
@@ -192,22 +193,38 @@ p, h1, h2 { margin: 0; }
 }
 @keyframes secoue { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
-/* ---------- « C'est parti ! » ---------- */
-.ok-carte { animation: apparait 0.35s var(--ease); }
+/* ---------- « Baax na ! » : le rond mangue tombe dans l'assiette ---------- */
+.ok-carte { animation: apparait 0.3s var(--ease); }
 .ok-ligne { display: flex; align-items: center; gap: 16px; }
-.ok-rond {
-  flex: none; width: 60px; height: 60px; border-radius: 50%;
-  display: grid; place-items: center; color: #fff;
-  background: radial-gradient(circle at 30% 25%, #2fb0ba, var(--brand) 65%);
-  box-shadow: 0 0 0 8px rgb(22 141 151 / 12%), 0 12px 24px -10px rgb(22 141 151 / 60%);
-  animation: pop 0.5s var(--ease) both;
+.ok-mots { min-width: 0; }
+.ok-titre { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; outline: none; }
+.ok-texte { font-size: 17px; color: var(--discret); font-weight: 500; margin-top: 2px; }
+.ok-recap {
+  margin: -2px 0 0; padding: 12px 14px; border-radius: var(--rayon-sm); background: var(--bg);
+  font-size: 17px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
-.ok-rond svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: trace 0.4s 0.25s var(--ease) forwards; }
-.ok-titre { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; outline: none; }
-.ok-texte { font-size: 17px; color: var(--discret); font-weight: 600; margin-top: 2px; }
+.btn-large { width: 100%; min-height: 52px; }
 
-@keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.servie { position: relative; flex: none; width: 84px; height: 84px; }
+.servie svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.servie .assiette-fond { fill: #fff; stroke: #cfe8ea; stroke-width: 1.5; }
+.servie .assiette-lisere { stroke: var(--brand-doux); }
+.servie-mets { fill: var(--mangue); }
+.servie-coche { stroke: var(--brand-nuit); stroke-dasharray: 14; stroke-dashoffset: 14; }
+.servie-plat, .servie-chute, .servie-mets { transform-box: fill-box; transform-origin: center; }
+/* 0–300 ms : la chute (accélérée comme un vrai poids) · 300 ms : le choc · 360–580 ms : la coche */
+.servie-chute { animation: chute 0.3s cubic-bezier(0.55, 0, 0.9, 0.45) both; }
+.servie-mets { animation: ecrase 0.24s 0.3s var(--ease) both; }
+.servie-plat { animation: choc 0.28s 0.29s var(--ease) both; }
+.servie-coche { animation: trace 0.22s 0.36s var(--ease) forwards; }
+.servie-onde { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--brand-doux); opacity: 0; animation: onde 0.3s 0.3s ease-out both; }
+@keyframes chute { from { transform: translateY(-58px) scale(1.15); opacity: 0; } 25% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes ecrase { 0% { transform: scale(1.18, 0.82); } 55% { transform: scale(0.94, 1.06); } 100% { transform: none; } }
+@keyframes choc { 0% { transform: none; } 35% { transform: scale(0.93); } 100% { transform: none; } }
+@keyframes onde { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.32); } }
 @keyframes trace { to { stroke-dashoffset: 0; } }
+@keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes apparait { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* ---------- la liste du jour ---------- */
@@ -320,7 +337,9 @@ p, h1, h2 { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .ok-rond svg path { stroke-dashoffset: 0; }
+  /* Mouvement réduit : l'assiette arrive déjà servie, coche tracée. */
+  .servie *, .servie-onde { animation: none !important; }
+  .servie-coche { stroke-dashoffset: 0; }
 }
 
 /* ---------- impression : une feuille propre, noir sur blanc ---------- */

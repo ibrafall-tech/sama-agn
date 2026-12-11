@@ -66,6 +66,28 @@ export function Assiette({ size = 32, className }: P) {
   );
 }
 
+/**
+ * The "Baax na !" moment: the same plate, the mango drops in, the plate takes the blow,
+ * a ring echoes the rim, then the tick is drawn. Pure CSS, under 600 ms.
+ */
+export function AssietteServie() {
+  return (
+    <span className="servie" aria-hidden="true">
+      <span className="servie-onde" />
+      <svg viewBox="0 0 48 48" focusable="false">
+        <g className="servie-plat">
+          <circle className="assiette-fond" cx="24" cy="24" r="23" />
+          <circle className="assiette-lisere" cx="24" cy="24" r="16.25" fill="none" strokeWidth="2.5" />
+        </g>
+        <g className="servie-chute">
+          <circle className="servie-mets" cx="24" cy="24" r="9" />
+        </g>
+        <path className="servie-coche" d="M19.8 24.4l2.9 2.9 5.6-5.8" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function Logo() {
   return (
     <span className="logo">
