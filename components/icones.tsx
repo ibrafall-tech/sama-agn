@@ -51,12 +51,25 @@ export const IconePartager = (p: P) => (
   </Svg>
 );
 
+/**
+ * The plate seen from above: the one drawing of Sama Agn.
+ * Same geometry everywhere (logo, header, app icon): a white plate, a pale rim, a mango centre.
+ * Colours come from CSS variables so the plate can sit on turquoise, on white or in the dark.
+ */
+export function Assiette({ size = 32, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false" className={className}>
+      <circle className="assiette-fond" cx="24" cy="24" r="23" />
+      <circle className="assiette-lisere" cx="24" cy="24" r="16.25" fill="none" strokeWidth="2.5" />
+      <circle className="assiette-mets" cx="24" cy="24" r="9" />
+    </svg>
+  );
+}
+
 export function Logo() {
   return (
     <span className="logo">
-      <span className="logo-mark" aria-hidden="true">
-        <i />
-      </span>
+      <Assiette className="logo-assiette" />
       Sama Agn
     </span>
   );

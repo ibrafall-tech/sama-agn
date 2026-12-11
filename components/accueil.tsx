@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
-import { IconeCoche, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
+import { Assiette, IconeCoche, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
 
 /** What this phone remembers (never sent anywhere else). */
@@ -38,6 +38,15 @@ function lireHistorique(): string[] {
 
 const prenom = (nom: string) => nom.trim().split(" ")[0] ?? "";
 
+/** "Fatou Kiné Sarr" → "FK", "Cheikh 🍛" → "C": letters only, two at most. */
+export function initiales(nom: string): string {
+  const lettres = nom
+    .split(/\s+/)
+    .map((mot) => mot.match(/\p{L}/u)?.[0])
+    .filter((l): l is string => !!l);
+  return (lettres.slice(0, 2).join("") || Array.from(nom.trim())[0] || "?").toLocaleUpperCase("fr");
+}
+
 /** The one and only page: write your name and your order, then see what everyone ordered today. */
 export function Accueil() {
   const jour = useJour();
@@ -51,6 +60,9 @@ export function Accueil() {
   const [erreur, setErreur] = useState<Erreur>(null);
   const [envoyee, setEnvoyee] = useState<Commande | null>(null);
   const [aujourdhui, setAujourdhui] = useState("");
+  const [changerNom, setChangerNom] = useState(false);
+  // A field to focus once React has drawn it (the name field may not exist yet).
+  const [aFocaliser, setAFocaliser] = useState<{ champ: "nom" | "commande"; tout?: boolean } | null>(null);
 
   const champNom = useRef<HTMLInputElement>(null);
   const champCommande = useRef<HTMLTextAreaElement>(null);
@@ -69,6 +81,14 @@ export function Accueil() {
     // Straight to the right field: the order if the name is already known.
     (n ? champCommande : champNom).current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    if (!aFocaliser) return;
+    const el = (aFocaliser.champ === "nom" ? champNom : champCommande).current;
+    el?.focus();
+    if (aFocaliser.tout) el?.select();
+    setAFocaliser(null);
+  }, [aFocaliser]);
 
   // The textarea grows with its text: everything stays visible, no inner scroll.
   useEffect(() => {
@@ -99,7 +119,8 @@ export function Accueil() {
     const v = valider({ nom, commande });
     if (!v.ok) {
       setErreur({ champ: v.champ, message: v.erreur });
-      (v.champ === "nom" ? champNom : champCommande).current?.focus();
+      if (v.champ === "nom") setChangerNom(true);
+      setAFocaliser({ champ: v.champ ?? "commande" });
       return;
     }
     if (navigator.onLine === false) {
@@ -132,6 +153,7 @@ export function Accueil() {
       setMiennes(m);
       setNom(v.nom);
       setNomConnu(v.nom);
+      setChangerNom(false);
       setHistorique(hist);
       setCommande("");
       setEnvoyee(c);
@@ -155,17 +177,22 @@ export function Accueil() {
   }
 
   const presqueTrop = commande.length > COMMANDE_MAX * 0.8;
+  // Name already known: it is not asked again, only recalled, with a way to change it.
+  const nomCache = !!nomConnu && !changerNom && erreur?.champ !== "nom";
   const salut = nomConnu ? `Salut ${prenom(nomConnu)} 👋` : "Bonjour 👋";
   const dateAffichee = jour.date || aujourdhui;
 
   return (
     <main className="page">
-      <div className="bandeau no-print">
+      <div className={`bandeau no-print${pret && nomConnu ? " connu" : ""}`}>
+        <Assiette className="bandeau-assiette" />
         <header className="topbar">
           <Logo />
-          <span className={`date ${pret ? "visible" : ""}`}>{dateAffichee ? dateLongue(dateAffichee) : " "}</span>
         </header>
-        <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
+        <div className="accueil-texte">
+          <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
+          <p className={`date ${pret ? "visible" : ""}`}>{dateAffichee ? dateLongue(dateAffichee) : " "}</p>
+        </div>
       </div>
 
       {envoyee ? (
@@ -187,36 +214,61 @@ export function Accueil() {
         </section>
       ) : (
         <form className="carte carte-flottante no-print" onSubmit={envoyer} noValidate>
-          <label className="champ">
-            <span className="etiquette">Ton nom</span>
-            <input
-              ref={champNom}
-              className="saisie"
-              name="nom"
-              value={nom}
-              onChange={(e) => {
-                setNom(e.target.value);
-                if (erreur?.champ === "nom") setErreur(null);
-              }}
-              maxLength={NOM_MAX}
-              autoComplete="name"
-              autoCapitalize="words"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="next"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  champCommande.current?.focus();
-                }
-              }}
-              aria-invalid={erreur?.champ === "nom" || undefined}
-              aria-describedby={erreur?.champ === "nom" ? "erreur" : undefined}
-            />
-          </label>
+          {nomCache ? (
+            <p className="qui">
+              <span className="initiales" aria-hidden="true">
+                {initiales(nomConnu)}
+              </span>
+              <span className="qui-nom">
+                <span className="sr">Commande au nom de </span>
+                {nomConnu}
+              </span>
+              <span className="qui-point" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                className="qui-changer"
+                onClick={() => {
+                  setChangerNom(true);
+                  setAFocaliser({ champ: "nom", tout: true });
+                }}
+              >
+                Pas toi&nbsp;?
+              </button>
+            </p>
+          ) : (
+            <label className="champ">
+              <span className="etiquette">Ton nom</span>
+              <input
+                ref={champNom}
+                className="saisie"
+                name="nom"
+                value={nom}
+                onChange={(e) => {
+                  setNom(e.target.value);
+                  if (erreur?.champ === "nom") setErreur(null);
+                }}
+                maxLength={NOM_MAX}
+                autoComplete="name"
+                autoCapitalize="words"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    champCommande.current?.focus();
+                  }
+                }}
+                aria-invalid={erreur?.champ === "nom" || undefined}
+                aria-describedby={erreur?.champ === "nom" ? "erreur" : undefined}
+              />
+            </label>
+          )}
 
           <label className="champ">
-            <span className="etiquette">Ta commande</span>
+            <span className={`etiquette${nomCache ? " etiquette-forte" : ""}`}>Ta commande</span>
             <textarea
               ref={champCommande}
               className="saisie zone"
