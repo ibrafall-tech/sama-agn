@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Commande, dateLongue, heureDakar, resumer, texteAPartager } from "@/lib/commande";
 import { IconeCroix, IconeImprimer, IconePartager } from "@/components/icones";
+import { initiales } from "@/components/initiales";
 
 const INTERVALLE = 5_000;
 const NOUVEAU_PENDANT = 10_000;
@@ -116,13 +117,6 @@ export function useJour() {
   return { date, commandes, etat, nouveaux, ajouterLocale, retirer, finSuppression };
 }
 
-const COULEURS = ["#168d97", "#e4574a", "#d98a16", "#1f8a5b", "#6d5bd0", "#c2417a", "#2f7fc1", "#7a8a1d"];
-function couleur(nom: string): string {
-  let h = 0;
-  for (const ch of nom.toLocaleLowerCase("fr")) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return COULEURS[h % COULEURS.length];
-}
-const initiale = (nom: string) => (Array.from(nom.trim())[0] ?? "?").toLocaleUpperCase("fr");
 const compte = (n: number) => (n === 0 ? "aucune commande" : n === 1 ? "1 commande" : `${n} commandes`);
 
 type Props = ReturnType<typeof useJour> & { miennes: Record<string, string>; onOubli: (id: string) => void };
@@ -192,7 +186,7 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
       <div className="jour-tete">
         <h2 id="jour-titre" className="jour-titre">
           Commandes du jour
-          {!chargement && <span className="pastille num">{n}</span>}
+          {!chargement && n > 0 && <span className="pastille num">{n}</span>}
         </h2>
         {!chargement && (
           <span className={`direct ${etat} no-print`} role="status" title={etat === "direct" ? "Mise à jour toute seule" : "Pas de connexion"}>
@@ -206,7 +200,7 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
       </p>
 
       {etat === "hors-ligne" && !date ? (
-        <p className="erreur">Pas de connexion. La liste revient toute seule.</p>
+        <p className="erreur">Internet bi dafa dee. La liste revient toute seule.</p>
       ) : chargement ? (
         <div className="liste" aria-hidden="true">
           <div className="ligne squelette" />
@@ -217,8 +211,8 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
           <div className="vide-assiette" aria-hidden="true">
             <i />
           </div>
-          <p className="vide-titre">Personne pour l&apos;instant</p>
-          <p className="discret">Les commandes s&apos;affichent ici, en direct.</p>
+          <p className="vide-titre">Kenn amul ba léegi.</p>
+          <p className="discret">Sois le premier à commander.</p>
         </div>
       ) : (
         <ol className="liste">
@@ -226,18 +220,20 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
             const mienne = Boolean(miennes[c.id]);
             return (
               <li key={c.id} className={`ligne ${nouveaux.has(c.id) ? "nouvelle" : ""} ${mienne ? "mienne" : ""}`}>
-                <span className="avatar" style={{ background: couleur(c.nom) }} aria-hidden="true">
-                  {initiale(c.nom)}
+                <span className="initiales" aria-hidden="true">
+                  {initiales(c.nom)}
                 </span>
                 <span className="print-only num print-rang">{i + 1}.</span>
                 <div className="ligne-corps">
                   <p className="ligne-tete">
-                    <b className="ligne-nom">{c.nom}</b>
+                    <b className="ligne-nom">
+                      {c.nom}
+                      {mienne && <span className="badge badge-toi no-print">Toi</span>}
+                      {!mienne && nouveaux.has(c.id) && <span className="badge badge-nouveau no-print">Nouveau</span>}
+                    </b>
                     <time className="ligne-heure num" dateTime={c.heure}>
                       {heureDakar(c.heure)}
                     </time>
-                    {mienne && <span className="badge badge-toi no-print">Toi</span>}
-                    {!mienne && nouveaux.has(c.id) && <span className="badge no-print">Nouveau</span>}
                   </p>
                   <p className="ligne-commande">{c.commande}</p>
                 </div>

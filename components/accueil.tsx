@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
+import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, heureDakar, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
 import { Assiette, IconeCoche, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
+import { initiales } from "@/components/initiales";
 
 /** What this phone remembers (never sent anywhere else). */
 const K = {
@@ -38,13 +39,12 @@ function lireHistorique(): string[] {
 
 const prenom = (nom: string) => nom.trim().split(" ")[0] ?? "";
 
-/** "Fatou Kiné Sarr" → "FK", "Cheikh 🍛" → "C": letters only, two at most. */
-export function initiales(nom: string): string {
-  const lettres = nom
-    .split(/\s+/)
-    .map((mot) => mot.match(/\p{L}/u)?.[0])
-    .filter((l): l is string => !!l);
-  return (lettres.slice(0, 2).join("") || Array.from(nom.trim())[0] || "?").toLocaleUpperCase("fr");
+/** The Wolof greeting follows the time of day in Dakar: morning, midday, afternoon. */
+function salutation(nom: string, maintenant = new Date()): string {
+  if (!nom) return "Nanga def\u00a0? 👋";
+  const h = Number(heureDakar(maintenant).slice(0, 2));
+  const moment = h < 12 ? "suba si" : h < 15 ? "bëccëg bi" : "ngoon si";
+  return `Naka ${moment}, ${prenom(nom)}\u00a0? 👋`;
 }
 
 /** The one and only page: write your name and your order, then see what everyone ordered today. */
@@ -179,7 +179,7 @@ export function Accueil() {
   const presqueTrop = commande.length > COMMANDE_MAX * 0.8;
   // Name already known: it is not asked again, only recalled, with a way to change it.
   const nomCache = !!nomConnu && !changerNom && erreur?.champ !== "nom";
-  const salut = nomConnu ? `Salut ${prenom(nomConnu)} 👋` : "Bonjour 👋";
+  const salut = salutation(nomConnu);
   const dateAffichee = jour.date || aujourdhui;
 
   return (
@@ -192,6 +192,7 @@ export function Accueil() {
         <div className="accueil-texte">
           <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
           <p className={`date ${pret ? "visible" : ""}`}>{dateAffichee ? dateLongue(dateAffichee) : " "}</p>
+          {pret && !nomConnu && <p className="consigne">Écris ton nom et ta commande.</p>}
         </div>
       </div>
 
@@ -283,6 +284,7 @@ export function Accueil() {
                 if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) envoyer();
               }}
               rows={2}
+              placeholder={"Ex.\u00a0: Thiéboudienne poulet"}
               maxLength={COMMANDE_MAX}
               autoCapitalize="sentences"
               aria-invalid={erreur?.champ === "commande" || undefined}
