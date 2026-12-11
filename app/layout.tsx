@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "Sama Agn",
   description: "Le déjeuner du bureau : écris ton nom et ta commande, c'est envoyé.",
   applicationName: "Sama Agn",
+  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Sama Agn", statusBarStyle: "default" },
   formatDetection: { telephone: false, email: false, address: false },
   icons: { icon: "/icons/192", apple: "/icons/apple" },

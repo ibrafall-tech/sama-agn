@@ -13,9 +13,16 @@ describe("clé du chef", () => {
     expect(cleValide("s3cret-du-chef")).toBe(true);
   });
 
+  it("ne tient pas compte des majuscules ni des espaces autour", () => {
+    process.env.CHEF_CLE = "Baobab-77";
+    expect(cleValide("baobab-77")).toBe(true);
+    expect(cleValide("  BAOBAB-77 ")).toBe(true);
+    expect(cleValide("baobab-78")).toBe(false);
+  });
+
   it("refuse une mauvaise clé, vide ou absente", () => {
     process.env.CHEF_CLE = "s3cret-du-chef";
-    for (const c of ["s3cret-du-che", "s3cret-du-chef ", "", null, undefined, 123]) expect(cleValide(c)).toBe(false);
+    for (const c of ["s3cret-du-che", "s3cret-du-chef!", "", null, undefined, 123]) expect(cleValide(c)).toBe(false);
   });
 
   it("refuse tout si CHEF_CLE manque ou fait moins de 8 caractères", () => {

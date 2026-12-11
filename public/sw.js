@@ -1,5 +1,5 @@
 /* Service worker: app shell available offline, API always live. */
-const VERSION = "sama-agn-v3";
+const VERSION = "sama-agn-v4";
 const OFFLINE_URL = "/offline";
 const PRECACHE = ["/", OFFLINE_URL, "/icons/192", "/icons/512"];
 
@@ -19,7 +19,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return; // orders must always be live
-  if (url.pathname.startsWith("/chef/")) return; // the chef's page is private and live: never stored
+  if (url.pathname === "/chef" || url.pathname.startsWith("/chef/")) return; // the chef's page is private and live: never stored
 
   // Built assets are content-hashed: cache first.
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Commande, dateLongue, heureDakar, resumer, texteAPartager } from "@/lib/commande";
+import { CLE_STOCKAGE } from "@/components/entree-chef";
 import { IconeCroix, IconeImprimer, IconeLien, IconePartager, Logo } from "@/components/icones";
 
 const INTERVALLE = 5_000;
@@ -41,14 +42,28 @@ export function Chef({ cle, dateInitiale, initiales }: { cle: string; dateInitia
     minuteurInfo.current = setTimeout(() => setInfo(""), 2600);
   }, []);
 
+  // This phone remembers the word: next time, sama-agn.vercel.app/chef opens this screen directly.
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLE_STOCKAGE, cle);
+    } catch {}
+  }, [cle]);
+
+  const devenirInvalide = useCallback(() => {
+    try {
+      localStorage.removeItem(CLE_STOCKAGE);
+    } catch {}
+    setEtat("invalide");
+  }, []);
+
   const charger = useCallback(async () => {
     try {
       const res = await fetch("/api/chef", {
-        headers: { "x-chef": cle, ...(etag.current ? { "If-None-Match": etag.current } : {}) },
+        headers: { "x-chef": encodeURIComponent(cle), ...(etag.current ? { "If-None-Match": etag.current } : {}) },
         cache: "no-store",
         signal: AbortSignal.timeout?.(8_000),
       });
-      if (res.status === 401) return setEtat("invalide");
+      if (res.status === 401) return devenirInvalide();
       if (res.status === 304) return setEtat("direct");
       if (!res.ok) throw new Error(String(res.status));
       etag.current = res.headers.get("ETag");
@@ -75,7 +90,7 @@ export function Chef({ cle, dateInitiale, initiales }: { cle: string; dateInitia
     } catch {
       setEtat((e) => (e === "invalide" ? e : "hors-ligne"));
     }
-  }, [cle]);
+  }, [cle, devenirInvalide]);
 
   // Every 5 seconds while the page is on screen; at once when it comes back.
   useEffect(() => {
@@ -118,8 +133,8 @@ export function Chef({ cle, dateInitiale, initiales }: { cle: string; dateInitia
     enSuppression.current.add(c.id);
     setCommandes((l) => l.filter((x) => x.id !== c.id));
     try {
-      const res = await fetch(`/api/chef?id=${encodeURIComponent(c.id)}`, { method: "DELETE", headers: { "x-chef": cle } });
-      if (res.status === 401) setEtat("invalide");
+      const res = await fetch(`/api/chef?id=${encodeURIComponent(c.id)}`, { method: "DELETE", headers: { "x-chef": encodeURIComponent(cle) } });
+      if (res.status === 401) devenirInvalide();
       if (!res.ok) throw new Error(String(res.status));
       connus.current.delete(c.id);
       etag.current = null;
@@ -163,8 +178,12 @@ export function Chef({ cle, dateInitiale, initiales }: { cle: string; dateInitia
   if (etat === "invalide") {
     return (
       <main className="page centre">
-        <h1 className="h-moyen">Lien expiré</h1>
-        <p className="discret">Ce lien de chef n&apos;est plus valable. Demande le nouveau lien.</p>
+        <Logo />
+        <h1 className="h-moyen">Le mot du chef a changé</h1>
+        <p className="discret">Entre le nouveau mot pour revoir les commandes.</p>
+        <a className="btn btn-principal" href="/chef">
+          Entrer le mot du chef
+        </a>
       </main>
     );
   }

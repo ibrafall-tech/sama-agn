@@ -99,6 +99,8 @@ p, h1, h2 { margin: 0; }
 .btn-lien:hover { background: var(--brand-doux); }
 
 .roue { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgb(255 255 255 / 40%); border-top-color: #fff; animation: tourne 0.7s linear infinite; }
+.roue-brand { width: 34px; height: 34px; border-color: var(--brand-doux); border-top-color: var(--brand); }
+.centre-texte { text-align: center; }
 @keyframes tourne { to { transform: rotate(360deg); } }
 
 /* ---------- formulaire ---------- */

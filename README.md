@@ -24,8 +24,16 @@ Bon à savoir :
 
 ## Pour le chef
 
-Ton écran est à une adresse privée : `https://<le-site>/chef/<CHEF_CLE>`.
-Rien à taper : **garde ce lien en favori** (ou sur l'écran d'accueil) et ne le donne à personne.
+Ton écran est à l'adresse **`https://<le-site>/chef`**.
+
+1. La première fois, écris le **mot du chef** (la valeur de `CHEF_CLE`), puis **Entrer**.
+   Majuscules ou minuscules : peu importe.
+2. Ensuite, ce téléphone s'en souvient : `/chef` ouvre directement tes commandes.
+3. Astuce : depuis ton écran, « Ajouter à l'écran d'accueil » crée une icône **Chef**
+   qui ouvre directement tes commandes (et non la page des collègues).
+
+L'adresse complète `/chef/<mot>` marche aussi (pratique en favori). Un mauvais mot
+affiche « Ce n'est pas le bon mot ». Si le mot change, l'écran le dit et redemande le nouveau.
 
 - Tu vois les commandes du jour (heure de Dakar), de la plus ancienne à la plus récente :
   le nom, l'heure et la commande. Le total est en haut, avec la date.
@@ -39,8 +47,6 @@ Rien à taper : **garde ce lien en favori** (ou sur l'écran d'accueil) et ne le
 - **Partager** envoie la liste en texte (WhatsApp, SMS…) ou la copie.
 - **Lien des collègues** copie l'adresse à envoyer aux collègues.
 - Chaque jour repart de zéro tout seul. Les anciennes commandes restent en base.
-
-Si l'adresse est fausse, la page affiche « Cette page n'existe pas ».
 
 ---
 
@@ -69,7 +75,7 @@ Les tables se créent toutes seules au premier appel (`npm run db:migrate` le fa
 | Nom | Rôle |
 | --- | --- |
 | `DATABASE_URL` | connexion PostgreSQL |
-| `CHEF_CLE` | clé secrète du chef, **au moins 8 caractères** — l'écran du chef est à `/chef/<CHEF_CLE>` |
+| `CHEF_CLE` | mot du chef, **au moins 8 caractères**, facile à retenir mais pas évident (ex. `baobab-77`). Majuscules ignorées. |
 
 Générer une clé : `node -e "console.log(require('crypto').randomBytes(12).toString('base64url'))"`
 
@@ -92,12 +98,13 @@ Déployé sur Vercel, région `fra1`. Dans les réglages du projet Vercel, défi
   - `POST /api/commandes` `{ nom, commande }` → enregistre
   - `GET /api/chef` (en-tête `x-chef`) → commandes du jour (réponse `304` si rien n'a changé)
   - `DELETE /api/chef?id=…` (en-tête `x-chef`) → supprime une commande
-- La clé du chef est vérifiée à chaque appel, en temps constant. La page du chef n'est
+- Le mot du chef est vérifié à chaque appel, en temps constant ; un mauvais mot coûte une demi-seconde (deviner devient très lent). La page du chef n'est
   jamais mise en cache, jamais indexée, et son adresse n'est jamais transmise aux autres sites.
 - L'app s'installe sur le téléphone (PWA) ; sans réseau, elle s'ouvre quand même et le dit clairement.
 
 ```
 app/page.tsx              écran des collègues
+app/chef/page.tsx         entrée du chef (mot à taper une fois)
 app/chef/[cle]/page.tsx   écran du chef
 app/api/commandes         enregistrer une commande
 app/api/chef              lire / supprimer (chef)
