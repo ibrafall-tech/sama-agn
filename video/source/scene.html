@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Jakarta"; src: url("assets/jakarta.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Main"; src: url("file:///C:/Windows/Fonts/Inkfree.ttf"); }
+:root {
+  --encre: #1f3a43; --discret: #55717a; --brand: #168d97; --brand-fort: #0f737c; --lagon: #13808a;
+  --lagon-clair: #2a96a0; --mangue: #ffb84d; --corail: #e4574a; --fond: #f1f8f8; --doux: #dbf1f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--fond); }
+body { font-family: "Jakarta", "Segoe UI", sans-serif; color: var(--encre); -webkit-font-smoothing: antialiased; }
+#scene { position: absolute; inset: 0; overflow: hidden; background: var(--fond); }
+.abs { position: absolute; }
+.cache { display: none !important; }
+
+/* Décor : les anneaux de l'assiette, nets */
+.anneaux { position: absolute; border-radius: 50%; }
+
+/* Légendes */
+#legendes { position: absolute; left: 0; right: 0; top: 120px; height: 420px; }
+.leg { position: absolute; left: 70px; right: 70px; top: 0; height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.leg .titre { font-size: 80px; font-weight: 750; line-height: 1.1; letter-spacing: -0.025em; }
+.leg .titre .m { display: inline-block; white-space: pre; }
+.leg .titre .acc { color: var(--brand-fort); }
+.leg .titre .mg { color: #e08a00; }
+.leg .sous { margin-top: 26px; font-size: 42px; font-weight: 550; color: var(--discret); line-height: 1.3; }
+.leg.clair .titre { color: #fff; } .leg.clair .sous { color: #d4eef0; } .leg.clair .titre .acc { color: var(--mangue); }
+.pastille { display: inline-flex; align-items: center; justify-content: center; width: 86px; height: 86px; border-radius: 50%; background: var(--mangue); color: var(--encre); font-size: 52px; font-weight: 800; margin-right: 22px; vertical-align: 6px; }
+
+/* Téléphone */
+.tel { position: absolute; width: 592px; height: 1301px; left: 244px; top: 560px; border-radius: 92px; background: #1b2b30; padding: 16px; box-shadow: 0 40px 80px -30px rgb(10 50 56 / 45%), 0 10px 24px -12px rgb(10 50 56 / 30%), inset 0 0 0 3px #3a4f55; transform-origin: 50% 50%; }
+.tel.android { border-radius: 60px; padding: 12px; background: #20262a; box-shadow: 0 40px 80px -30px rgb(10 50 56 / 45%), inset 0 0 0 2px #444d52; }
+.ecran { position: relative; width: 100%; height: 100%; border-radius: 76px; overflow: hidden; background: #fff; }
+.tel.android .ecran { border-radius: 48px; }
+.barre { position: absolute; left: 0; right: 0; top: 0; height: 57px; background: var(--lagon); color: #fff; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 0 44px 0 52px; font-weight: 700; font-size: 23px; }
+.tel.android .barre { padding: 0 30px 0 34px; font-size: 21px; }
+.barre .icones { display: flex; gap: 8px; align-items: center; }
+.ilot { position: absolute; top: 12px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 20px; background: #0c1214; z-index: 6; }
+.tel.android .ilot { width: 26px; height: 26px; margin-left: -13px; top: 15px; border-radius: 50%; }
+.indicateur { position: absolute; bottom: 12px; left: 50%; width: 190px; height: 7px; margin-left: -95px; border-radius: 4px; background: rgb(31 58 67 / 55%); z-index: 6; }
+.contenu { position: absolute; left: 0; right: 0; top: 57px; bottom: 0; overflow: hidden; background: #f1f8f8; }
+.contenu > img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.vue { position: absolute; inset: 0; }
+
+/* Le doigt */
+.doigt { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; background: rgb(255 255 255 / 55%); border: 4px solid rgb(31 58 67 / 55%); box-shadow: 0 6px 18px rgb(0 0 0 / 25%); z-index: 20; pointer-events: none; }
+.onde { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 5px solid var(--mangue); z-index: 19; }
+.surligne { position: absolute; border: 6px solid var(--mangue); border-radius: 22px; z-index: 18; }
+
+/* Messagerie (générique) */
+.chat { background: #e9efed; }
+.chat-tete { height: 96px; background: #fff; display: flex; align-items: center; gap: 18px; padding: 0 26px; border-bottom: 1px solid #dde5e3; }
+.chat-tete .av { width: 60px; height: 60px; border-radius: 50%; background: var(--doux); display: grid; place-items: center; font-size: 30px; }
+.chat-tete b { font-size: 28px; display: block; } .chat-tete span { font-size: 21px; color: var(--discret); }
+.msg { position: absolute; max-width: 430px; padding: 16px 22px 14px; border-radius: 26px; background: #fff; font-size: 25px; line-height: 1.35; box-shadow: 0 1px 1px rgb(0 0 0 / 8%); }
+.msg .qui { font-size: 21px; font-weight: 700; color: #b5651d; margin-bottom: 4px; }
+.msg .h { font-size: 17px; color: #8aa3aa; text-align: right; margin-top: 4px; }
+.msg.moi { background: #d9f2e9; right: 22px; border-bottom-right-radius: 8px; }
+.msg.lui { left: 22px; border-bottom-left-radius: 8px; }
+.lien { margin: 8px 0 4px; border-radius: 16px; overflow: hidden; background: #f3f6f5; }
+.lien img { width: 100%; display: block; }
+.lien div { padding: 10px 14px; font-size: 21px; color: var(--discret); }
+.lien a { color: #1a73b8; font-size: 24px; text-decoration: underline; }
+.chat-saisie { position: absolute; left: 16px; right: 16px; bottom: 28px; height: 70px; border-radius: 35px; background: #fff; }
+
+/* Écran verrouillé */
+.verrou { background: #0f5f66; color: #fff; text-align: center; }
+.verrou .heure { margin-top: 120px; font-size: 150px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.verrou .jour { font-size: 30px; font-weight: 600; opacity: .9; }
+.notif { position: absolute; left: 22px; right: 22px; top: 470px; padding: 22px 24px; border-radius: 30px; background: rgb(255 255 255 / 93%); color: var(--encre); text-align: left; display: flex; gap: 18px; align-items: center; box-shadow: 0 12px 30px rgb(0 0 0 / 25%); }
+.notif img { width: 70px; height: 70px; border-radius: 18px; flex: none; }
+.notif b { font-size: 26px; } .notif .q { float: right; font-size: 20px; color: var(--discret); font-weight: 500; }
+.notif p { font-size: 26px; margin-top: 4px; }
+
+/* Écran d'accueil du téléphone */
+.maison { background: #1d5e6b; }
+.grille { position: absolute; left: 34px; right: 34px; top: 70px; display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 40px; justify-items: center; }
+.app { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #fff; font-size: 18px; font-weight: 600; }
+.app i { display: block; width: 100px; height: 100px; border-radius: 26px; position: relative; }
+.tel.android .app i { border-radius: 50%; }
+.app i::after { content: ""; position: absolute; inset: 30px; border-radius: 50%; background: rgb(255 255 255 / 75%); }
+.app img { width: 100px; height: 100px; border-radius: 26px; display: block; }
+.tel.android .app img { border-radius: 50%; }
+
+/* Intro */
+.bulle { position: absolute; max-width: 760px; padding: 26px 36px; border-radius: 44px; font-size: 46px; font-weight: 600; background: #fff; box-shadow: 0 8px 24px -10px rgb(10 50 56 / 25%); white-space: nowrap; }
+.bulle small { display: block; font-size: 28px; font-weight: 700; color: var(--brand-fort); margin-bottom: 4px; }
+.bulle.g { left: 70px; border-bottom-left-radius: 12px; }
+.bulle.d { right: 70px; border-bottom-right-radius: 12px; background: #e3f4f2; }
+.papier { position: absolute; width: 600px; height: 720px; background: #fffdf6; border-radius: 10px; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 35%); padding: 60px 56px; font-family: "Main", cursive; color: #233a78; font-size: 54px; line-height: 1.5; background-image: repeating-linear-gradient(transparent 0 79px, #cfe0f0 79px 81px); background-position: 0 50px; }
+.papier p { position: relative; white-space: nowrap; }
+.papier .barre-rouge { position: absolute; left: -10px; top: 50%; height: 7px; background: #d3412f; border-radius: 4px; transform-origin: left center; }
+
+/* Logo */
+.logo { position: absolute; left: 540px; top: 860px; }
+.assiette { position: absolute; border-radius: 50%; }
+
+/* Fiche */
+#fiche { position: absolute; left: 90px; width: 900px; transform-origin: 50% 0; }
+#fiche img { width: 100%; display: block; border-radius: 6px; box-shadow: 0 30px 70px -25px rgb(0 0 0 / 40%); }
+.coche { position: absolute; border-radius: 50%; background: var(--brand-fort); }
+.coche svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zone { position: absolute; left: -12px; right: -12px; border: 7px solid var(--mangue); border-radius: 20px; }
+
+/* Récap */
+.point { display: flex; align-items: center; gap: 34px; font-size: 76px; font-weight: 750; letter-spacing: -0.02em; position: absolute; left: 150px; }
+.point i { flex: none; width: 112px; height: 112px; border-radius: 50%; background: var(--mangue); display: grid; place-items: center; font-style: normal; font-size: 62px; font-weight: 800; }
+.fini { position: absolute; left: 0; right: 0; text-align: center; font-size: 50px; font-weight: 650; color: var(--discret); }
+.url { display: inline-block; padding: 22px 46px; border-radius: 999px; background: #fff; color: var(--brand-fort); font-size: 50px; font-weight: 750; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<script>
+// ───────────────────────── Outils ─────────────────────────
+const D = () => window.DONNEES;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lin = (t, a, b) => cl((t - a) / (b - a));
+const E = {
+  out: (x) => 1 - Math.pow(1 - x, 3),
+  inOut: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  in: (x) => x * x * x,
+  back: (x) => { const c1 = 1.55, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  outQuint: (x) => 1 - Math.pow(1 - x, 5),
+};
+const p = (t, a, b, e = E.out) => e(lin(t, a, b));
+const mix = (a, b, k) => a + (b - a) * k;
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (parent || S).appendChild(e); return e; };
+const st = (e, o) => { for (const k in o) e.style[k] = o[k]; };
+let S;
+const SONS = []; // { t, type }
+const son = (t, type) => SONS.push({ t, type });
+
+// ───────────────────────── Légendes ─────────────────────────
+const LEG = [];
+function legende(t, titre, sous = "", opts = {}) { LEG.push({ t, titre, sous, ...opts }); }
+function construireLegendes() {
+  const box = el("div", "", S); box.id = "legendes";
+  LEG.sort((a, b) => a.t - b.t);
+  LEG.forEach((l, i) => {
+    l.fin = l.fin ?? (LEG[i + 1] ? LEG[i + 1].t : 1e9);
+    const d = el("div", "leg" + (l.clair ? " clair" : ""), box);
+    const ti = el("div", "titre", d);
+    // *mot* = accent turquoise, _mot_ = mangue, #n = pastille
+    const mots = l.titre.split(" ");
+    l.mots = mots.map((m) => {
+      let cls = "m", txt = m;
+      if (/^#\d$/.test(m)) { const s = el("span", "m", ti); const pa = el("span", "pastille", s, m[1]); return s; }
+      if (m.startsWith("*")) { cls += " acc"; txt = m.replace(/\*/g, ""); }
+      if (m.startsWith("_")) { cls += " mg"; txt = m.replace(/_/g, ""); }
+      const s = el("span", cls, ti, txt.replace(/~/g, " "));
+      ti.appendChild(document.createTextNode(" "));
+      return s;
+    });
+    if (l.sous) l.sousEl = el("div", "sous", d, l.sous);
+    l.el = d;
+  });
+}
+function rendreLegendes(t) {
+  for (const l of LEG) {
+    const vis = t >= l.t - 0.01 && t < l.fin;
+    l.el.style.display = vis ? "flex" : "none";
+    if (!vis) continue;
+    const sortie = p(t, l.fin - 0.28, l.fin, E.in);
+    l.el.style.opacity = 1 - sortie;
+    l.el.style.transform = `translateY(${-30 * sortie}px)`;
+    l.mots.forEach((m, i) => {
+      const k = p(t, l.t + i * 0.055, l.t + i * 0.055 + 0.5, E.outQuint);
+      m.style.opacity = k;
+      m.style.transform = `translateY(${(1 - k) * 46}px)`;
+    });
+    if (l.sousEl) {
+      const k = p(t, l.t + 0.25 + l.mots.length * 0.04, l.t + 0.75 + l.mots.length * 0.04);
+      l.sousEl.style.opacity = k;
+      l.sousEl.style.transform = `translateY(${(1 - k) * 24}px)`;
+    }
+  }
+}
+
+// ───────────────────────── Téléphone ─────────────────────────
+const K = 560 / 390; // pixels d'écran par pixel de l'app
+function telephone(android = false) {
+  const tel = el("div", "tel" + (android ? " android" : ""), S);
+  const ecran = el("div", "ecran", tel);
+  const barre = el("div", "barre", ecran, `<span class="hh">11:42</span><span class="icones">${icones()}</span>`);
+  el("div", "ilot", ecran);
+  const contenu = el("div", "contenu", ecran);
+  const arr = el("img", "", contenu), av = el("img", "", contenu);
+  const ind = el("div", "indicateur", ecran);
+  const doigt = el("div", "doigt cache", contenu), onde = el("div", "onde cache", contenu);
+  const surl = el("div", "surligne cache", contenu);
+  return { tel, ecran, barre, hh: barre.querySelector(".hh"), contenu, arr, av, doigt, onde, surl, pistes: [], taps: [], zones: [], vues: {} };
+}
+function icones() {
+  return `<svg width="34" height="20" viewBox="0 0 34 20"><rect x="0" y="13" width="5" height="7" rx="1.5" fill="currentColor"/><rect x="8" y="9" width="5" height="11" rx="1.5" fill="currentColor"/><rect x="16" y="5" width="5" height="15" rx="1.5" fill="currentColor"/><rect x="24" y="1" width="5" height="19" rx="1.5" fill="currentColor"/></svg>
+  <svg width="26" height="20" viewBox="0 0 26 20"><path d="M13 18l3-3.6a4.6 4.6 0 0 0-6 0zM5.2 10.3a11 11 0 0 1 15.6 0l-2.3 2.6a7.6 7.6 0 0 0-11 0zM1 6a17 17 0 0 1 24 0l-2.3 2.6a13.6 13.6 0 0 0-19.4 0z" fill="currentColor"/></svg>
+  <svg width="42" height="20" viewBox="0 0 42 20"><rect x="1" y="2" width="35" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><rect x="4" y="5" width="25" height="10" rx="2.5" fill="currentColor"/><rect x="38" y="7" width="3" height="6" rx="1.5" fill="currentColor" opacity=".6"/></svg>`;
+}
+// Une piste d'écran : à partir de t, on montre src (image) ou une vue HTML, avec un fondu.
+function ecranA(tel, t, src, o = {}) { tel.pistes.push({ t, src, fondu: o.fondu ?? 0, glisse: o.glisse ?? false, defile: o.defile, vue: o.vue, barre: o.barre }); }
+function tap(tel, t, x, y, o = {}) { tel.taps.push({ t, x, y, sonore: o.sonore ?? true }); if (o.sonore ?? true) son(t, "tap"); }
+function zone(tel, t0, t1, x, y, w, h) { tel.zones.push({ t0, t1, x, y, w, h }); }
+
+async function rendreTel(tel, t) {
+  const ps = tel.pistes;
+  let i = -1;
+  for (let k = 0; k < ps.length; k++) if (ps[k].t <= t) i = k;
+  const cur = ps[i], prev = ps[i - 1];
+  const montrer = [];
+  // vues HTML : cachées par défaut
+  for (const v of Object.values(tel.vues)) v.style.display = "none";
+  const poser = (piste, img, opacite, dx) => {
+    if (!piste) { img.style.display = "none"; return; }
+    if (piste.vue) {
+      img.style.display = "none";
+      const v = tel.vues[piste.vue];
+      v.style.display = "block"; v.style.opacity = opacite; v.style.transform = `translateX(${dx}px)`; v.style.zIndex = img === tel.av ? 3 : 2;
+      return;
+    }
+    img.style.display = "block";
+    if (img.getAttribute("src") !== piste.src) { img.setAttribute("src", piste.src); montrer.push(img); }
+    const y = piste.defile ? piste.defile(t) * K : 0;
+    img.style.opacity = opacite;
+    img.style.transform = `translate(${dx}px, ${-y}px)`;
+    img.style.zIndex = img === tel.av ? 3 : 2;
+  };
+  if (cur) {
+    const k = cur.fondu ? p(t, cur.t, cur.t + cur.fondu, E.inOut) : 1;
+    if (cur.glisse && k < 1) {
+      poser(prev, tel.arr, 1, -560 * 0.3 * k);
+      poser(cur, tel.av, 1, 560 * (1 - k));
+    } else {
+      poser(k < 1 ? prev : null, tel.arr, 1, 0);
+      poser(cur, tel.av, k, 0);
+    }
+    if (cur.barre) tel.barre.style.background = cur.barre;
+    else tel.barre.style.background = "var(--lagon)";
+  }
+  // doigt
+  let td = null;
+  for (const tp of tel.taps) if (t > tp.t - 0.6 && t < tp.t + 0.6) td = tp;
+  if (td) {
+    const a = p(t, td.t - 0.6, td.t - 0.12, E.inOut), presse = t > td.t - 0.1 && t < td.t + 0.1;
+    const sortie = p(t, td.t + 0.2, td.t + 0.6, E.in);
+    const x = mix(td.x + 70, td.x, a) * K, y = mix(td.y + 120, td.y, a) * K;
+    st(tel.doigt, { left: x + "px", top: y + "px", opacity: Math.min(a * 1.3, 1) * (1 - sortie), transform: `scale(${presse ? 0.82 : mix(1.25, 1, a)})` });
+    tel.doigt.classList.remove("cache");
+    const o = lin(t, td.t, td.t + 0.5);
+    if (o > 0 && o < 1) { tel.onde.classList.remove("cache"); st(tel.onde, { left: td.x * K + "px", top: td.y * K + "px", opacity: 1 - o, transform: `scale(${1 + o * 1.6})` }); }
+    else tel.onde.classList.add("cache");
+  } else { tel.doigt.classList.add("cache"); tel.onde.classList.add("cache"); }
+  // surlignage
+  let z = null;
+  for (const zz of tel.zones) if (t >= zz.t0 && t < zz.t1) z = zz;
+  if (z) {
+    const k = p(t, z.t0, z.t0 + 0.4, E.back) * (1 - p(t, z.t1 - 0.25, z.t1));
+    const pulse = 1 + 0.015 * Math.sin((t - z.t0) * 6);
+    st(tel.surl, { left: z.x * K - 10 + "px", top: z.y * K - 10 + "px", width: z.w * K + 20 + "px", height: z.h * K + 20 + "px", opacity: k, transform: `scale(${mix(1.12, 1, k) * pulse})` });
+    tel.surl.classList.remove("cache");
+  } else tel.surl.classList.add("cache");
+  return montrer;
+}
+
+// ───────────────────────── Construction ─────────────────────────
+let T1, T2, FIN = 0;
+const PARTIES = []; // fonctions de rendu par élément
+const quand = (f) => PARTIES.push(f);
+
+function seqImages(dossier, entrees, notes) {
+  return entrees.filter((e) => !notes || notes.includes(e.note)).map((e) => ({ ...e, src: `ecrans/${dossier}/${e.f}` }));
+}
+
+window.init = function () {
+  S = document.getElementById("scene");
+  const M = D().manifeste, MS = D().mesures, FI = D().fiche;
+  const c = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+  // ── Fond : anneaux décoratifs (clairs) ──
+  const deco = el("div", "abs", S); st(deco, { left: "640px", top: "-260px", width: "900px", height: "900px" });
+  const a1 = el("div", "anneaux", deco); st(a1, { inset: "0", border: "70px solid #e2f1f2" });
+  const a2 = el("div", "anneaux", deco); st(a2, { inset: "190px", border: "26px solid #e8f4f4" });
+  quand((t) => { deco.style.transform = `rotate(${t * 2}deg)`; deco.style.opacity = t < 8.6 ? 1 : t < 13.8 ? 0 : t < 97.5 ? 1 : 0; });
+
+  // ═════ S1 — Le problème (0 → 8.6) ═════
+  legende(0.3, "Chaque midi, c'est la *même~chose.*", "", { fin: 4.5 });
+  legende(4.5, "On demande. On note. On recopie. On _oublie._", "", { fin: 8.0 });
+  const bulles = [
+    ["g", "Khady", "Qui veut quoi ce midi ?"], ["d", "Moussa", "Un thieb pour moi !"], ["g", "Fatou", "2 yassa stp"],
+    ["d", "Aliou", "Pareil que Moussa"], ["g", "Khady", "C'était quoi pour Fatou ?"], ["d", "Mamadou", "Quelqu'un m'a noté ?"],
+    ["g", "Awa", "Il manque un bissap"], ["d", "Cheikh", "Je n'ai rien reçu…"],
+  ];
+  const tb = [0.9, 1.45, 1.95, 2.4, 2.9, 3.35, 3.8, 4.2];
+  const bel = bulles.map(([cote, qui, txt], i) => { const b = el("div", "bulle " + cote, S, `<small>${qui}</small>${txt}`); son(tb[i], "pop"); return b; });
+  quand((t) => {
+    const vis = t < 8.6;
+    bel.forEach((b, i) => {
+      b.style.display = vis ? "block" : "none"; if (!vis) return;
+      const k = p(t, tb[i], tb[i] + 0.45, E.back);
+      let monte = 0; for (let j = i + 1; j < tb.length; j++) monte += p(t, tb[j], tb[j] + 0.4, E.out) * 168;
+      const flou = p(t, 5.0, 5.8);
+      st(b, { top: 1540 - monte + "px", opacity: cl(k * 1.5) * (1 - 0.55 * flou), transform: `scale(${mix(0.6, 1, k)}) rotate(${(i % 2 ? 1 : -1) * flou * 2}deg)`, transformOrigin: b.classList.contains("g") ? "0 100%" : "100% 100%" });
+    });
+  });
+  const papier = el("div", "papier", S, `<p>Moussa - yassa</p><p>Fatou - thieb ??<span class="barre-rouge"></span></p><p>Aliou - ?</p><p>2 bissap<span class="barre-rouge"></span></p><p>Awa - mafé ??</p><p>Cheikh -<span class="barre-rouge"></span></p>`);
+  const rouges = [...papier.querySelectorAll(".barre-rouge")];
+  son(5.0, "glisse");
+  quand((t) => {
+    const vis = t > 4.9 && t < 8.6; papier.style.display = vis ? "block" : "none"; if (!vis) return;
+    const k = p(t, 5.0, 5.7, E.out);
+    st(papier, { left: "250px", top: mix(1950, 820, k) + "px", transform: `rotate(${mix(14, -5, k)}deg)` });
+    rouges.forEach((r, i) => { const kk = p(t, 6.0 + i * 0.35, 6.3 + i * 0.35); r.style.width = kk * 470 + "px"; });
+  });
+  [6.0, 6.35, 6.7].forEach((tt) => son(tt, "rature"));
+
+  // Transition vers le logo : le turquoise grandit depuis le centre
+  const rond = el("div", "abs", S); st(rond, { left: "540px", top: "1060px", width: "10px", height: "10px", borderRadius: "50%", background: "var(--lagon)" });
+  son(7.75, "whoosh");
+  quand((t) => {
+    const vis = t > 7.7 && t < 14.0; rond.style.display = vis ? "block" : "none"; if (!vis) return;
+    const k = p(t, 7.75, 8.6, E.inOut);
+    const sortie = p(t, 13.2, 13.95, E.inOut);
+    st(rond, { transform: `translate(-50%,-50%) scale(${k * 480})`, top: 1060 - sortie * 1920 * 1.0 + "px" });
+  });
+
+  // ═════ S2 — Logo (8.6 → 13.8) ═════
+  const logo = el("div", "logo", S);
+  const pl = el("div", "assiette", logo); st(pl, { width: "440px", height: "440px", left: "-220px", top: "-220px", background: "#fff" });
+  const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg"); logo.appendChild(ring);
+  ring.setAttribute("viewBox", "-220 -220 440 440"); st(ring, { position: "absolute", left: "-220px", top: "-220px", width: "440px", height: "440px" });
+  ring.innerHTML = `<circle r="149" fill="none" stroke="#cdeaec" stroke-width="22" stroke-dasharray="936" stroke-dashoffset="936" transform="rotate(-90)"/>`;
+  const ringC = ring.querySelector("circle");
+  const mg = el("div", "assiette", logo); st(mg, { width: "164px", height: "164px", left: "-82px", top: "-82px", background: "var(--mangue)" });
+  const ondeL = el("div", "assiette", logo); st(ondeL, { width: "440px", height: "440px", left: "-220px", top: "-220px", border: "8px solid #ffffff" });
+  const nomL = el("div", "abs", S, "Sama Agn"); st(nomL, { left: "0", right: "0", top: "1180px", textAlign: "center", color: "#fff", fontSize: "128px", fontWeight: "800", letterSpacing: "-0.03em" });
+  const sousL = el("div", "abs", S, "Le déjeuner du bureau,<br>sur ton téléphone."); st(sousL, { left: "0", right: "0", top: "1370px", textAlign: "center", color: "#d4eef0", fontSize: "54px", fontWeight: "600", lineHeight: "1.3" });
+  son(10.25, "plop"); son(8.95, "pop");
+  quand((t) => {
+    const vis = t > 8.6 && t < 14.0;
+    [logo, nomL, sousL].forEach((e) => (e.style.display = vis ? "block" : "none")); if (!vis) return;
+    const sortie = p(t, 13.2, 13.95, E.inOut) * -1920;
+    const k = p(t, 8.9, 9.45, E.back);
+    st(logo, { transform: `translateY(${sortie}px) scale(${k})` });
+    ringC.setAttribute("stroke-dashoffset", 936 * (1 - p(t, 9.2, 9.8, E.inOut)));
+    const chute = p(t, 9.75, 10.25, E.in);
+    const rebond = lin(t, 10.25, 10.65);
+    const sq = rebond > 0 && rebond < 1 ? Math.sin(rebond * Math.PI) * 0.18 * (1 - rebond) : 0;
+    st(mg, { opacity: t > 9.75 ? 1 : 0, transform: `translateY(${(1 - chute) * -900}px) scale(${1 + sq}, ${1 - sq})` });
+    const o = lin(t, 10.25, 11.0);
+    st(ondeL, { opacity: o > 0 && o < 1 ? (1 - o) * 0.9 : 0, transform: `scale(${1 + o * 0.6})` });
+    const kn = p(t, 10.55, 11.2, E.outQuint), ks = p(t, 10.95, 11.6, E.outQuint);
+    st(nomL, { opacity: kn, transform: `translateY(${(1 - kn) * 60 + sortie}px)` });
+    st(sousL, { opacity: ks, transform: `translateY(${(1 - ks) * 40 + sortie}px)` });
+  });
+
+  // ═════ Téléphone principal ═════
+  T1 = telephone(false);
+  // Messagerie
+  const chat = el("div", "vue chat", T1.contenu); T1.vues.chat = chat;
+  chat.innerHTML = `<div class="chat-tete"><div class="av">🍽️</div><div><b>Le bureau</b><span>Khady, Moussa, Fatou, Abdou…</span></div></div>`;
+  const m1 = el("div", "msg lui", chat, `<div class="qui">Moussa</div>Je vais au resto à 12h. Commandez ici :<div class="lien"><img src="assets/apercu-lien.png"><div><a>sama-agn.vercel.app</a></div></div><div class="h">11:38</div>`);
+  st(m1, { top: "130px" });
+  const m2 = el("div", "msg moi", chat, `Commandes du lundi 14 décembre (17)<br><br><b>À commander :</b><br>6 × Thiéboudienne poulet<br>5 × Yassa poulet<br>3 × Bissap<br>3 × Mafé bœuf<br>2 × Jus de bouye<br>…<div class="h">11:52</div>`);
+  st(m2, { top: "600px", fontSize: "23px" });
+  el("div", "chat-saisie", chat);
+  // Écran verrouillé
+  const verrou = el("div", "vue verrou", T1.contenu); T1.vues.verrou = verrou;
+  verrou.innerHTML = `<div class="jour">lundi 14 décembre</div><div class="heure">10:59</div><div class="notif"><img src="assets/icone.png"><div style="flex:1"><b>Sama Agn</b><span class="q">maintenant</span><p>Tu n'as pas encore commandé.</p></div></div>`;
+  st(verrou.querySelector(".jour"), { marginTop: "90px" }); st(verrou.querySelector(".heure"), { marginTop: "0" });
+  const heureV = verrou.querySelector(".heure"), notif = verrou.querySelector(".notif");
+
+  // Mouvement du téléphone principal (entrée, sorties, échelle)
+  const telMvt = [];
+  const mvt = (t0, t1, de, a, e = E.inOut) => telMvt.push({ t0, t1, de, a, e });
+  const POS0 = { x: 0, y: 0, s: 1, o: 1 };
+  quand((t) => {
+    let etat = { x: 0, y: 1500, s: 1, o: 1 };
+    for (const m of telMvt) {
+      if (t >= m.t0) { const k = m.e(lin(t, m.t0, m.t1)); etat = { x: mix(m.de.x, m.a.x, k), y: mix(m.de.y, m.a.y, k), s: mix(m.de.s, m.a.s, k), o: mix(m.de.o ?? 1, m.a.o ?? 1, k), r: mix(m.de.r ?? 0, m.a.r ?? 0, k) }; }
+    }
+    const vis = t > 13.6 && t < 97.6 && etat.o > 0.001;
+    T1.tel.style.display = vis ? "block" : "none";
+    st(T1.tel, { transform: `translate(${etat.x}px, ${etat.y}px) scale(${etat.s}) rotate(${etat.r || 0}deg)`, opacity: etat.o });
+  });
+
+  // ═════ S3 — Le lien (13.8 → 20) ═════
+  legende(14.1, "Tout commence par *un~lien.*", "Envoyé dans le groupe du bureau.");
+  mvt(13.6, 14.6, { x: 0, y: 1500, s: 1 }, POS0, E.out);
+  son(13.7, "whoosh");
+  ecranA(T1, 13.6, null, { vue: "chat", barre: "#f6f8f7" });
+  const barreSombre = (t0, t1) => quand((t) => { if (t >= t0 && t < t1) T1.barre.style.color = "#1f3a43"; });
+  quand((t) => { T1.barre.style.color = "#fff"; });
+  quand((t) => {
+    const k1 = p(t, 14.7, 15.15, E.back);
+    st(m1, { opacity: cl(k1 * 1.4), transform: `scale(${mix(0.7, 1, k1)})`, transformOrigin: "0 0" });
+    const k2 = p(t, 75.0, 75.45, E.back);
+    st(m2, { opacity: cl(k2 * 1.4), transform: `scale(${mix(0.7, 1, k2)})`, transformOrigin: "100% 0" });
+    T1.hh.textContent = t < 20 ? "11:38" : t < 39.5 ? "11:45" : t < 49 ? "11:50" : t < 74 ? "11:52" : t < 79 ? "11:52" : "11:00";
+  });
+  son(14.7, "pop");
+  barreSombre(13.6, 17.6);
+  tap(T1, 16.9, 195, 330);
+  ecranA(T1, 17.25, "ecrans/a-commande/000.png", { glisse: true, fondu: 0.45 });
+  legende(17.9, "Pas de compte. Pas de *mot~de~passe.*", "Rien à installer pour commencer.");
+
+  // Zoom : pendant qu'on écrit, le téléphone s'approche (le texte de l'app se lit mieux).
+  const ZOOM = { x: 0, y: 185, s: 1.3 };
+  mvt(20.0, 20.8, POS0, ZOOM);
+  mvt(38.9, 39.6, ZOOM, POS0);
+  mvt(40.2, 40.7, POS0, ZOOM);
+  mvt(48.3, 48.95, ZOOM, POS0);
+  // ═════ S4 — Le nom (20 → 23.4) ═════
+  const A = seqImages("a-commande", M["a-commande"]);
+  const ia = (note) => A.filter((e) => e.note === note);
+  legende(20.2, "#1 Écris *ton~nom.*", "Une seule fois : ton téléphone s'en souvient.");
+  tap(T1, 20.7, c(MS.nom).x, c(MS.nom).y);
+  ecranA(T1, 20.75, ia("focus nom")[0].src);
+  ia("nom").forEach((e, i) => { ecranA(T1, 21.0 + i * 0.13, e.src); son(21.0 + i * 0.13, "touche"); });
+  tap(T1, 22.75, c(MS.commande).x, c(MS.commande).y);
+  ecranA(T1, 22.8, ia("focus commande")[0].src);
+
+  // ═════ S5 — Le plat et les propositions (23.4 → 33.6) ═════
+  legende(23.4, "#2 Écris *ce~que~tu~veux.*", "Comme tu l'écris d'habitude.");
+  ia("thiep").forEach((e, i) => { ecranA(T1, 23.7 + i * 0.16, e.src); son(23.7 + i * 0.16, "touche"); });
+  ecranA(T1, 24.6, ia("suggestions thiep")[0].src, { fondu: 0.15 });
+  legende(25.0, "Tu tapes *«~thiep~»…*", "…et l'app te propose le bon plat.");
+  zone(T1, 25.1, 26.6, 34, 466, 322, 196);
+  ia("thiep pou").forEach((e, i) => { ecranA(T1, 26.7 + i * 0.15, e.src); son(26.7 + i * 0.15, "touche"); });
+  ecranA(T1, 27.35, ia("suggestions thiep pou")[0].src);
+  tap(T1, 27.95, c(MS.suggestion1).x, c(MS.suggestion1).y);
+  ecranA(T1, 28.0, ia("choisi Thiéboudienne poulet")[0].src, { fondu: 0.12 });
+  legende(28.5, "Même *en~wolof.*", "« yassa guinar » devient Yassa poulet.");
+  ia("yasa gui").forEach((e, i) => { ecranA(T1, 28.75 + i * 0.13, e.src); son(28.75 + i * 0.13, "touche"); });
+  ecranA(T1, 30.0, ia("suggestion Yassa poulet")[0].src);
+  zone(T1, 30.05, 30.7, 34, 466, 322, 48);
+  tap(T1, 30.75, c(MS.suggestion1).x, c(MS.suggestion1).y);
+  ecranA(T1, 30.8, ia("choisi Yassa poulet")[0].src, { fondu: 0.12 });
+  legende(31.1, "Avec *les~quantités.*", "« 2 biss » devient 2 Bissap.");
+  ia("2 biss").forEach((e, i) => { ecranA(T1, 31.35 + i * 0.14, e.src); son(31.35 + i * 0.14, "touche"); });
+  ecranA(T1, 32.3, ia("suggestion Bissap")[0].src);
+  tap(T1, 32.95, c(MS.suggestion1).x, c(MS.suggestion1).y);
+  ecranA(T1, 33.0, ia("choisi 2 Bissap")[0].src, { fondu: 0.12 });
+  ecranA(T1, 33.45, ia("pret")[0].src, { fondu: 0.2 });
+
+  // ═════ S6 — Envoyer (33.6 → 39.5) ═════
+  legende(33.7, "#3 *Envoie.*", "Un toucher, et c'est parti.");
+  const B = seqImages("b-envoi", M["b-envoi"]);
+  const t0b = B.find((e) => e.note === "baax na").t;
+  tap(T1, 34.5, 195, 505);
+  ecranA(T1, 34.45, B[0].src);
+  B.filter((e) => e.note === "baax na").forEach((e) => ecranA(T1, 34.55 + ((e.t - t0b) / 1000) * 0.1 / 0.55, e.src));
+  const finB = 34.55 + ((B[B.length - 2].t - t0b) / 1000) * 0.1 / 0.55;
+  ecranA(T1, finB + 0.05, B[B.length - 1].src);
+  son(35.3, "ding");
+  legende(36.3, "_Baax~na~!_ C'est envoyé.", "Tout le monde voit ta commande, en direct.");
+  quand((t) => { /* petit élan du téléphone au moment du succès */ });
+  mvt(35.25, 35.55, ZOOM, { x: 0, y: 185, s: 1.34 }, E.out);
+  mvt(35.55, 36.0, { x: 0, y: 185, s: 1.34 }, ZOOM, E.inOut);
+
+  // ═════ S7 — Changer d'avis (39.5 → 49) ═════
+  const C = seqImages("c-modifier", M["c-modifier"]);
+  const ic = (note) => C.filter((e) => e.note === note);
+  legende(39.6, "Tu changes *d'avis~?*", "Touche ta commande.");
+  ecranA(T1, 39.5, ic("ta commande")[0].src, { fondu: 0.35 });
+  tap(T1, 40.7, c(MS.maCommande).x, c(MS.maCommande).y);
+  ecranA(T1, 40.8, ic("modifier")[0].src, { fondu: 0.15 });
+  ic("efface").forEach((e, i) => { ecranA(T1, 41.5 + i * 0.085, e.src); son(41.5 + i * 0.085, "touche"); });
+  legende(42.3, "Corrige ce que *tu~veux.*", "Un jus de bouye plutôt qu'un bissap.");
+  ic("bouy").forEach((e, i) => { ecranA(T1, 42.45 + i * 0.16, e.src); son(42.45 + i * 0.16, "touche"); });
+  ecranA(T1, 43.2, ic("suggestion Jus de bouye")[0].src);
+  tap(T1, 43.85, 195, 401);
+  ecranA(T1, 43.9, ic("choisi Jus de bouye")[0].src, { fondu: 0.12 });
+  ecranA(T1, 44.3, ic("pret a enregistrer")[0].src, { fondu: 0.15 });
+  tap(T1, 44.95, c(MS.enregistrer).x, c(MS.enregistrer).y);
+  const Cm = C.filter((e) => e.note === "modifie"); const t0c = Cm[0].t;
+  Cm.forEach((e) => ecranA(T1, 45.05 + ((e.t - t0c) / 1000) * 0.1 / 0.55, e.src));
+  ecranA(T1, 45.05 + ((Cm[Cm.length - 1].t - t0c) / 1000) * 0.1 / 0.55 + 0.05, ic("fin")[0].src);
+  son(45.8, "ding");
+  legende(46.2, "C'est *modifié.*", "Tu peux aussi l'annuler, au même endroit.");
+
+  // ═════ S8 — Celui qui va au restaurant (49 → 62.6) ═════
+  legende(49.2, "Et celui qui va *au~restaurant~?*", "Il ouvre l'app, comme tout le monde.");
+  mvt(49.0, 49.45, POS0, { x: -1100, y: 0, s: 1, r: -6 }, E.in);
+  mvt(49.45, 50.0, { x: 1100, y: 0, s: 1, r: 6 }, POS0, E.out);
+  son(49.1, "whoosh");
+  ecranA(T1, 49.45, "ecrans/e-liste/000.png");
+  tap(T1, 50.9, 330, c(MS.voir).y);
+  ecranA(T1, 51.0, "ecrans/f-direct/000.png", { fondu: 0.3 });
+  legende(51.6, "Tout est *déjà~compté.*", "Plus besoin de recopier quoi que ce soit.");
+  zone(T1, 52.0, 54.2, 26, 575, 338, 269);
+  legende(54.4, "*En~direct.*", "Ibou commande : la liste se met à jour toute seule.");
+  ecranA(T1, 55.0, "ecrans/f-direct/001.png", { fondu: 0.35 });
+  son(55.0, "pop");
+  zone(T1, 55.2, 56.8, 26, 494, 338, 62);
+  // défilement sur la page entière (17 commandes)
+  const H = MS.hauteurPage - 844;
+  const yPers = Math.min(MS.parPersonne.y - 20, H);
+  const defil = (t) => mix(0, yPers, p(t, 57.4, 58.9, E.inOut)) + mix(0, H - yPers, p(t, 60.2, 61.8, E.inOut));
+  ecranA(T1, 57.2, "ecrans/f-direct/002.png", { defile: defil });
+  legende(57.4, "Qui a pris *quoi.*", "Avec l'heure de chaque commande.");
+  legende(60.2, "Et pour *le~papier…*", "Un bouton : Imprimer.");
+  tap(T1, 62.25, c(MS.imprimer).x, MS.imprimer.y + MS.imprimer.h / 2 - H);
+
+  // ═════ S9 — La fiche (62.6 → 74) ═════
+  const fiche = el("div", "", S); fiche.id = "fiche";
+  const fimg = el("img", "", fiche); fimg.src = "ecrans/fiche.png";
+  const hF = 900 * FI.ratio;
+  const zone1 = el("div", "zone", fiche); st(zone1, { top: 0.165 * hF + "px", height: 0.255 * hF + "px" });
+  const zone2 = el("div", "zone", fiche); st(zone2, { top: 0.435 * hF + "px", height: 0.415 * hF + "px" });
+  const col1 = FI.cases.filter((cc) => cc.x < 0.15 && cc.y > 0.4).sort((a, b) => a.y - b.y); // les cases de la 1re colonne (pas le logo de l'en-tête)
+  const coches = col1.map((cc, i) => {
+    const d = el("div", "coche", fiche);
+    st(d, { left: cc.x * 900 - 2 + "px", top: cc.y * hF - 2 + "px", width: cc.w * 900 + 4 + "px", height: cc.w * 900 + 4 + "px" });
+    d.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20"/></svg>`;
+    son(68.6 + i * 0.3, "coche");
+    return d;
+  });
+  mvt(62.6, 63.4, POS0, { x: -250, y: 520, s: 0.5, o: 0 }, E.inOut);
+  son(62.8, "imprime");
+  legende(63.0, "Une seule page. *Toujours.*", "Que vous soyez 3 ou 100.");
+  legende(65.0, "#1 *Au~restaurant*", "Ce qu'il faut demander, déjà compté.");
+  legende(67.3, "#2 *À~la~livraison*", "On coche chaque nom quand le plat est remis.");
+  legende(71.5, "Plus personne *n'est~oublié.*", "");
+  quand((t) => {
+    const vis = t > 62.7 && t < 74.2; fiche.style.display = vis ? "block" : "none"; if (!vis) return;
+    const k = p(t, 62.8, 63.8, E.outQuint), sortie = p(t, 73.4, 74.1, E.in);
+    // la feuille sort vers le haut, puis se pose ; à la fin elle s'envole
+    st(fiche, { top: mix(1900, 580, k) - sortie * 1400 + "px", transform: `scale(${mix(0.55, 1, k)}) rotate(${mix(-8, 0, k) + sortie * 8}deg)`, opacity: cl(k * 2) * (1 - sortie) });
+    const z1 = p(t, 65.1, 65.5, E.back) * (1 - p(t, 67.0, 67.3));
+    st(zone1, { opacity: z1, transform: `scale(${mix(1.06, 1, z1)})` });
+    const z2 = p(t, 67.4, 67.8, E.back) * (1 - p(t, 71.2, 71.5));
+    st(zone2, { opacity: z2, transform: `scale(${mix(1.06, 1, z2)})` });
+    coches.forEach((d, i) => {
+      const kk = p(t, 68.6 + i * 0.3, 68.85 + i * 0.3, E.back);
+      d.style.opacity = cl(kk * 2); d.style.transform = `scale(${kk})`;
+      d.querySelector("path").setAttribute("stroke-dashoffset", 20 * (1 - p(t, 68.7 + i * 0.3, 68.95 + i * 0.3)));
+    });
+  });
+
+  // ═════ S10 — Partager (74 → 79) ═════
+  legende(74.2, "Ou envoie la liste *dans~le~groupe.*", "Avec le bouton Partager.");
+  mvt(73.9, 74.6, { x: 0, y: 900, s: 1, o: 1 }, POS0, E.out);
+  ecranA(T1, 73.9, null, { vue: "chat", barre: "#f6f8f7" });
+  barreSombre(73.9, 79.0);
+  son(75.0, "pop");
+
+  // ═════ S11 — Le rappel (79 → 89.5) ═════
+  legende(79.2, "Oublié de *commander~?*", "");
+  ecranA(T1, 79.0, null, { vue: "verrou", barre: "#0f5f66", fondu: 0.4 });
+  quand((t) => {
+    heureV.textContent = t < 80.4 ? "10:59" : "11:00";
+    const k = p(t, 80.9, 81.35, E.back);
+    st(notif, { opacity: cl(k * 1.5), transform: `translateY(${(1 - k) * -120}px) scale(${mix(0.9, 1, k)})` });
+  });
+  son(80.95, "notif");
+  quand((t) => { const v = lin(t, 81.0, 81.5); if (v > 0 && v < 1) T1.tel.style.transform += ` translateX(${Math.sin(v * 50) * 7 * (1 - v)}px)`; });
+  legende(81.6, "À 11h, ton téléphone *te~le~rappelle.*", "Seulement les jours de travail, et seulement si tu n'as rien commandé.");
+  legende(84.9, "Pour l'activer : *la~cloche.*", "Un toucher, une seule fois.");
+  ecranA(T1, 84.8, "ecrans/d-cloche/000.png", { fondu: 0.4 });
+  zone(T1, 85.3, 86.5, MS.cloche.x, MS.cloche.y, MS.cloche.w, MS.cloche.h);
+  tap(T1, 86.6, c(MS.cloche).x, c(MS.cloche).y);
+  ecranA(T1, 86.75, "ecrans/d-cloche/001.png", { fondu: 0.2 });
+  son(86.8, "ding2");
+  legende(87.6, "Pour l'arrêter, *on~la~retouche.*", "");
+  mvt(85.0, 85.6, POS0, { x: -270, y: 420, s: 1.55 }, E.inOut);
+  mvt(88.6, 89.3, { x: -270, y: 420, s: 1.55 }, POS0, E.inOut);
+
+  // ═════ S12 — Tous les téléphones (89.5 → 97.5) ═════
+  legende(89.6, "Sur *tous~les~téléphones.*", "iPhone ou Android : il suffit du lien.");
+  mvt(89.3, 90.1, POS0, { x: -245, y: 120, s: 0.74 }, E.inOut);
+  T2 = telephone(true);
+  const maison = (tel, android) => {
+    const v = el("div", "vue maison", tel.contenu); tel.vues.maison = v;
+    const g = el("div", "grille", v);
+    const couleurs = ["#f2a65a", "#6cc1b3", "#7aa6e8", "#e8829a", "#b39ae8", "#8fcf7a", "#f0c94f", "#7fd0e6", "#e89a6c", "#9fb3bd", "#6fbf8f"];
+    const noms = ["Appareil", "Messages", "Photos", "Horloge", "Météo", "Notes", "Agenda", "Plans", "Musique", "Réglages", "Calculs"];
+    couleurs.forEach((cc, i) => { const a = el("div", "app", g, `<i style="background:${cc}"></i>${noms[i]}`); });
+    const sa = el("div", "app", g, `<img src="assets/icone.png">Sama Agn`);
+    return { v, sa };
+  };
+  const h1 = maison(T1, false), h2 = maison(T2, true);
+  ecranA(T1, 89.4, null, { vue: "maison", barre: "#1d5e6b", fondu: 0.35 });
+  ecranA(T2, 0, null, { vue: "maison", barre: "#1d5e6b" });
+  quand((t) => {
+    const vis = t > 89.5 && t < 97.6; T2.tel.style.display = vis ? "block" : "none";
+    const k = p(t, 89.6, 90.4, E.out), sortie = p(t, 96.9, 97.5, E.in);
+    st(T2.tel, { transform: `translate(${mix(1200, 245, k) + sortie * 900}px, 120px) scale(0.74) rotate(${(1 - k) * 8}deg)` });
+    T2.hh.textContent = "11:42";
+    [h1, h2].forEach((h, j) => {
+      const pulse = t > 91.8 && t < 93.4 ? 1 + 0.08 * Math.sin((t - 91.8) * 9) * Math.max(0, 1 - (t - 91.8) / 1.6) : 1;
+      h.sa.style.transform = `scale(${pulse})`;
+    });
+  });
+  son(89.7, "whoosh");
+  const etiq = [["iPhone", 295], ["Android", 785]].map(([txt, x]) => { const d = el("div", "abs", S, txt); st(d, { left: x - 200 + "px", width: "400px", top: "1830px", textAlign: "center", fontSize: "40px", fontWeight: "700", color: "var(--discret)" }); return d; });
+  quand((t) => etiq.forEach((d) => { const k = p(t, 90.3, 90.8) * (1 - p(t, 96.7, 97.1)); d.style.display = t > 90 && t < 97.2 ? "block" : "none"; d.style.opacity = k; }));
+  legende(91.8, "Ajoute-la à *l'écran~d'accueil.*", "Elle s'ouvre comme une vraie appli.");
+  // position de l'icône Sama Agn (12e = 3e ligne, 4e colonne)
+  const iconeXY = { x: (34 + (560 - 68) * (3.5 / 4)) / K, y: (70 + 2 * 168 + 50) / K };
+  tap(T2, 93.7, iconeXY.x, iconeXY.y);
+  ecranA(T2, 93.85, "ecrans/e-liste/000.png", { fondu: 0.35 });
+  tap(T1, 94.4, iconeXY.x, iconeXY.y);
+  ecranA(T1, 94.55, "ecrans/c-modifier/000.png", { fondu: 0.35 });
+  mvt(96.9, 97.5, { x: -245, y: 120, s: 0.74 }, { x: -1100, y: 120, s: 0.74 }, E.in);
+  son(96.95, "whoosh");
+
+  // ═════ S13 — En résumé (97.5 → 104.4) ═════
+  const pts = [["1", "Ouvre le lien."], ["2", "Écris ton plat."], ["3", "Envoie."]].map(([n, txt], i) => { const d = el("div", "point", S, `<i>${n}</i>${txt}`); st(d, { top: 640 + i * 200 + "px" }); son(97.9 + i * 0.55, "pop"); return d; });
+  const fin1 = el("div", "fini", S, "Fini les feuilles volantes."), fin2 = el("div", "fini", S, "Fini les commandes oubliées.");
+  st(fin1, { top: "1360px" }); st(fin2, { top: "1450px" });
+  legende(97.8, "C'est *tout.*", "", { fin: 104.2 });
+  quand((t) => {
+    const vis = t > 97.6 && t < 104.6;
+    [...pts, fin1, fin2].forEach((e) => (e.style.display = vis ? "flex" : "none")); fin1.style.display = fin2.style.display = vis ? "block" : "none";
+    if (!vis) return;
+    const sortie = p(t, 104.0, 104.5, E.in);
+    pts.forEach((d, i) => { const k = p(t, 97.9 + i * 0.55, 98.5 + i * 0.55, E.back); st(d, { opacity: cl(k * 1.4) * (1 - sortie), transform: `translateX(${(1 - k) * -120}px)` }); });
+    [fin1, fin2].forEach((d, i) => { const k = p(t, 100.2 + i * 0.7, 100.8 + i * 0.7); st(d, { opacity: k * (1 - sortie), transform: `translateY(${(1 - k) * 30}px)` }); });
+  });
+
+  // ═════ S14 — Fin (104.4 → 110.5) ═════
+  const rond2 = el("div", "abs", S); st(rond2, { left: "540px", top: "960px", width: "10px", height: "10px", borderRadius: "50%", background: "var(--lagon)" });
+  const logo2 = el("div", "logo", S); st(logo2, { top: "820px" });
+  const pl2 = el("div", "assiette", logo2); st(pl2, { width: "360px", height: "360px", left: "-180px", top: "-180px", background: "#fff" });
+  const ri2 = el("div", "assiette", logo2); st(ri2, { width: "250px", height: "250px", left: "-125px", top: "-125px", border: "18px solid #cdeaec" });
+  const mg2 = el("div", "assiette", logo2); st(mg2, { width: "136px", height: "136px", left: "-68px", top: "-68px", background: "var(--mangue)" });
+  const nom2 = el("div", "abs", S, "Sama Agn"); st(nom2, { left: "0", right: "0", top: "1080px", textAlign: "center", color: "#fff", fontSize: "120px", fontWeight: "800", letterSpacing: "-0.03em" });
+  const url2 = el("div", "abs", S, `<span class="url">sama-agn.vercel.app</span>`); st(url2, { left: "0", right: "0", top: "1290px", textAlign: "center" });
+  const bx2 = el("div", "abs", S, "Baax na !"); st(bx2, { left: "0", right: "0", top: "1480px", textAlign: "center", color: "var(--mangue)", fontSize: "64px", fontWeight: "800" });
+  son(104.45, "whoosh"); son(105.55, "plop");
+  quand((t) => {
+    const vis = t > 104.3; [rond2, logo2, nom2, url2, bx2].forEach((e) => (e.style.display = vis ? "block" : "none")); if (!vis) return;
+    st(rond2, { transform: `translate(-50%,-50%) scale(${p(t, 104.4, 105.2, E.inOut) * 480})` });
+    const k = p(t, 105.0, 105.5, E.back);
+    st(logo2, { transform: `scale(${k})` });
+    const ch = p(t, 105.2, 105.55, E.in);
+    st(mg2, { transform: `translateY(${(1 - ch) * -700}px)`, opacity: t > 105.2 ? 1 : 0 });
+    const k1 = p(t, 105.6, 106.2, E.outQuint), k2 = p(t, 106.0, 106.6, E.outQuint), k3 = p(t, 106.6, 107.2, E.back);
+    st(nom2, { opacity: k1, transform: `translateY(${(1 - k1) * 50}px)` });
+    st(url2, { opacity: k2, transform: `translateY(${(1 - k2) * 40}px)` });
+    st(bx2, { opacity: cl(k3 * 1.3), transform: `scale(${mix(0.6, 1, k3)})` });
+  });
+  FIN = 110.5;
+
+  construireLegendes();
+  window.DUREE = FIN;
+  window.SONS = SONS.sort((a, b) => a.t - b.t);
+  return { duree: FIN, sons: SONS.length };
+};
+
+window.render = async function (t) {
+  for (const f of PARTIES) f(t);
+  rendreLegendes(t);
+  const imgs = [...(await rendreTel(T1, t)), ...(await rendreTel(T2, t))];
+  await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+};
+</script>
+</body>
+</html>

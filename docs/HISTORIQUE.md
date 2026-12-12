@@ -157,9 +157,20 @@ Fait : `presentation/SCRIPT.md` (déroulé de 5 minutes, démo en direct, questi
 `presentation/captures/` (une trentaine d'images, la fiche en PDF). Les captures sont faites sur la base **locale**
 avec des commandes d'exemple datées entre 10h et 11h45. Le dossier n'est pas envoyé sur Vercel.
 
+## Phase 12 — La vidéo (12–13 décembre 2026)
+
+**Demande** : une vidéo animée « très fluide », pour le grand public, qui montre toute l'app de A à Z avec des exemples réels,
+**uniquement sur téléphone** (iPhone et Android), compréhensible par quelqu'un qui ne connaît rien à l'informatique.
+
+Fait : `video/sama-agn.mp4` (1080 × 1920, 60 images/s, 1 min 50) et une version légère pour WhatsApp.
+- Les écrans sont les vrais écrans de l'app, filmés touche par touche sur la base locale (données d'exemple, jour affiché : lundi 14 décembre).
+- Animation calculée image par image dans une page HTML (`video/source/scene.html`), musique et bruitages synthétisés (`son.py`), assemblage ffmpeg.
+- Pas de voix off : tout est écrit à l'écran (la vidéo se regarde souvent sans le son). Un texte de voix off est prêt dans `video/voix-off.md`.
+- En préparant la fiche pour la vidéo, un défaut a été trouvé et corrigé : avec 4 colonnes, le nombre de plats était coupé à côté d'un nom long.
+
 ---
 
-## État actuel (fin de la phase 11)
+## État actuel (fin de la phase 12)
 
 - En ligne et utilisé par les collègues.
 - Écran : bandeau (logo, cloche, salutation, date) → carte commande (nom, champ avec suggestions, Envoyer)

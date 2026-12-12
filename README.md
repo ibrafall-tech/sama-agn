@@ -21,6 +21,7 @@ Pas de compte, pas de mot de passe, pas de code, pas de prix.
 > 7. [`docs/A-FAIRE.md`](docs/A-FAIRE.md) : ce qui reste, les idées, les points ouverts.
 >
 > **Tu présentes l'app ?** Tout est dans [`presentation/`](presentation/) : le script à dire ([`SCRIPT.md`](presentation/SCRIPT.md)) et une trentaine de captures.
+> Et une vidéo de 1 min 50, au format téléphone, qui montre tout : [`video/`](video/LISEZMOI.md).
 
 ---
 
@@ -118,6 +119,7 @@ db/schema.ts                    le schéma (appliqué tout seul)
 tests/                          tests Vitest
 design/                         captures avant/après de chaque étape (non envoyées sur Vercel)
 presentation/                   script de présentation et captures (non envoyés sur Vercel)
+video/                          la vidéo de l'app et de quoi la refaire (non envoyée sur Vercel)
 docs/                           toute la documentation du projet
 ```
 
