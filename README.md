@@ -1,34 +1,56 @@
 # Sama Agn
 
-Le déjeuner du bureau, sur **une seule page** : chacun écrit son nom et sa commande,
-et tout le monde voit la liste du jour, en direct.
+**Le déjeuner du bureau, sur une seule page.** Chacun écrit son nom et ce qu'il veut manger.
+La personne qui va au restaurant voit tout, en direct, et imprime une fiche d'une page.
 
-Pas de compte, pas de mot de passe, pas de code, pas de prix, pas de menu imposé.
+« Sama agn » veut dire « mon déjeuner » en wolof. L'app sert un bureau à Dakar.
 
-**Le lien : https://sama-agn.vercel.app**
+**En ligne : https://sama-agn.vercel.app**
+
+![Les écrans](design/epure/planche.png)
+
+Pas de compte, pas de mot de passe, pas de code, pas de prix.
+
+> **Tu reprends le projet ?** Lis dans cet ordre :
+> 1. ce README ;
+> 2. [`CLAUDE.md`](CLAUDE.md) : les règles à respecter (aussi pour un assistant IA) ;
+> 3. [`docs/HISTORIQUE.md`](docs/HISTORIQUE.md) : toute l'histoire du projet et des demandes, étape par étape ;
+> 4. [`docs/DECISIONS.md`](docs/DECISIONS.md) : pourquoi l'app est comme elle est, et ce qu'il ne faut pas refaire ;
+> 5. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) : comment le code est fait ;
+> 6. [`docs/EXPLOITATION.md`](docs/EXPLOITATION.md) : lancer, tester, mettre en ligne, dépanner ;
+> 7. [`docs/A-FAIRE.md`](docs/A-FAIRE.md) : ce qui reste, les idées, les points ouverts.
 
 ---
 
-## Comment ça marche
+## Comment ça marche (pour les collègues)
 
-1. Ouvre le lien.
-2. Écris **ton nom** et **ta commande** (plusieurs lignes possibles).
-3. Appuie sur **Envoyer** : « C'est parti ! Ta commande est envoyée. »
-4. Juste en dessous, **la liste du jour** : qui a commandé quoi, et à quelle heure.
-   Elle se met à jour toute seule toutes les 5 secondes.
+1. Ouvre le lien (ou l'icône sur l'écran d'accueil du téléphone).
+2. La première fois, écris **ton nom**. Le téléphone s'en souvient.
+3. Écris **ta commande**. Des suggestions apparaissent pendant que tu tapes
+   (« thiep » → Thiéboudienne, « yasa gui » → Yassa poulet, fautes comprises). Touche-en une pour la remplir.
+   Plusieurs lignes possibles, avec des quantités (« 2 Bissap »).
+4. **Envoyer** → « Baax na ! C'est envoyé. »
+5. Ta commande reste affichée en une ligne. **Touche-la pour la modifier**, ou pour l'annuler.
+6. En dessous, une ligne : « 7 commandes aujourd'hui · **Voir** ». Elle déplie :
+   - **À commander** : chaque plat avec sa quantité, à lire au restaurant ;
+   - **Par personne** : qui a commandé quoi, et à quelle heure ;
+   - **Imprimer** (la fiche d'une page) et **Partager** (WhatsApp, SMS…).
+7. La **cloche** en haut à droite (app installée seulement) : un rappel à 11h, du lundi au vendredi,
+   si tu n'as pas encore commandé.
 
 Bon à savoir :
+- La liste se met à jour toute seule toutes les 5 secondes.
+- Chaque jour repart de zéro, à l'heure de Dakar. Les anciennes commandes restent en base.
+- On ne peut modifier ou annuler **que sa propre commande**, depuis le téléphone qui l'a envoyée, et seulement le jour même.
+- Installer l'app : « Ajouter à l'écran d'accueil » dans le menu du navigateur (Safari : bouton Partager).
 
-- Le téléphone **se souvient de ton nom** : demain, tu n'as plus qu'à écrire ta commande.
-- Tes **3 dernières commandes** s'affichent en boutons : un appui et c'est rempli.
-- Ta commande porte le badge **Toi**. Le **×** permet de la supprimer (avec confirmation).
-  Chacun ne peut supprimer que la sienne, depuis le téléphone qui l'a envoyée.
-- **À commander** additionne les plats identiques (« 2 thieb » ou « thieb x2 » comptent
-  pour deux) : c'est ce qu'il faut dire au restaurant.
-- **Imprimer** sort une feuille propre ; **Partager** envoie la liste par WhatsApp, SMS…
-- Chaque jour repart de zéro tout seul (heure de Dakar). Les anciennes commandes restent en base.
-- Astuce : « Ajouter à l'écran d'accueil » dans le menu du navigateur, et l'app s'ouvre
-  comme une vraie application.
+## La fiche imprimée
+
+Toujours **une seule page A4**, en couleur (lisible aussi en noir et blanc), de 1 à plus de 160 commandes :
+1. **Au restaurant** : chaque plat et sa quantité, le plus demandé en avant, le total ;
+2. **À la livraison** : une carte par plat, les noms avec une case à cocher quand le plat est remis.
+
+![Fiches](design/fiche/planche-fiche.png)
 
 ---
 
@@ -38,53 +60,62 @@ Il faut **Node.js 20+** et **PostgreSQL** (Docker suffit).
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run db:up                # PostgreSQL dans Docker, port 5433
-npm run dev                  # http://localhost:3000
+cp .env.example .env.local      # puis ajuster DATABASE_URL
+npm run db:up                   # PostgreSQL dans Docker (port 5433 par défaut)
+npm run dev                     # http://localhost:3000
 ```
 
-Les tables se créent toutes seules au premier appel (`npm run db:migrate` le fait à la main si besoin).
+Les tables se créent toutes seules au premier appel (`npm run db:migrate` le fait à la main).
 
 | Commande | Rôle |
 | --- | --- |
 | `npm run dev` | serveur de développement |
-| `npm test` | tests (Vitest) |
+| `npm test` | tests Vitest (44 tests) |
 | `npm run typecheck` | vérification TypeScript |
-| `npm run build` | build de production |
+| `npm run build` | build de production (la page `/` doit rester statique `○`) |
+| `npm run db:up` | base PostgreSQL dans Docker |
+| `npm run db:migrate` | appliquer le schéma à la main |
 
-Une seule variable d'environnement : **`DATABASE_URL`** (connexion PostgreSQL).
+Variables d'environnement (voir [`.env.example`](.env.example)) :
 
-### Mise en ligne (Vercel)
+| Variable | Rôle |
+| --- | --- |
+| `DATABASE_URL` | connexion PostgreSQL (obligatoire) |
+| `NEXT_PUBLIC_VAPID_CLE` | clé publique des notifications (rappel à 11h) |
+| `VAPID_CLE_PRIVEE` | clé privée des notifications |
+| `CRON_SECRET` | secret que Vercel envoie à `/api/rappels/envoyer` |
 
-Projet Vercel `sama-agn`, région `fra1`. `DATABASE_URL` est réglée dans les réglages du projet.
-Déployer : `npx vercel deploy --prod`. Les anciennes variables (`CHEF_CLE`, `ADMIN_CODE`,
-`SESSION_SECRET`) ne servent plus.
+Sans les trois dernières, tout marche sauf la cloche du rappel.
 
-### Comment c'est fait
+Mise en ligne : `npx vercel deploy --prod --yes` depuis `main` (détails et précautions dans
+[`docs/EXPLOITATION.md`](docs/EXPLOITATION.md)).
 
-- **Next.js 15** (App Router), **React 19**, **TypeScript strict**, **PostgreSQL** avec `postgres.js`.
-- La page est statique (servie directement par le CDN) ; la liste arrive par l'API.
-- Une seule table : `commandes (id, date, nom, commande, created_at, jeton)` + un index sur
-  `(date, created_at)`. `jeton` est un secret rendu au téléphone qui a envoyé la commande :
-  lui seul peut la supprimer. Il ne sort jamais dans la liste.
-  Les tables des anciennes versions ne sont pas touchées (aucune perte de données).
-- Le serveur nettoie tout : nom sur une ligne (60 caractères max), commande de 500 caractères
-  max (retours à la ligne gardés). La date est calculée côté serveur, à l'heure de Dakar.
-- Le même nom avec la même commande dans les 2 minutes n'est enregistré qu'une fois
-  (double appui, réseau lent).
-- API :
-  - `GET /api/commandes` → commandes du jour (`304` si rien n'a changé)
-  - `POST /api/commandes` `{ nom, commande }` → enregistre, renvoie la commande et son `jeton`
-  - `DELETE /api/commandes?id=…` (en-tête `x-jeton`) → supprime sa propre commande
-- Les anciens liens `/chef/...` renvoient vers la page unique.
-- L'app s'installe sur le téléphone (PWA) ; sans réseau, elle s'ouvre quand même et le dit clairement.
+## Technique, en bref
+
+- **Next.js 15** (App Router), **React 19**, **TypeScript strict**, **PostgreSQL** via `postgres.js`, **web-push**.
+  Aucune librairie d'interface, pas de Tailwind, pas de librairie d'animation : du CSS à la main.
+- La page est **statique** (servie par le CDN). Les données arrivent par l'API, toutes les 5 s, avec ETag (`304` si rien n'a changé).
+- **PWA** installable, qui s'ouvre aussi sans réseau.
+- Hébergement **Vercel** (région `fra1`, Francfort, la plus proche de Dakar), base PostgreSQL (Neon).
 
 ```
-app/page.tsx              la page unique
-app/api/commandes         lire, envoyer, supprimer
-components/accueil.tsx    le formulaire
-components/liste.tsx      la liste du jour, en direct
-lib/commande.ts           validation, nettoyage, dates, résumé
-lib/repo.ts, lib/db.ts    base de données
-tests/                    tests Vitest
+app/page.tsx                    la page unique
+app/api/commandes               lire, envoyer, modifier, annuler
+app/api/menu                    le menu (prêt mais masqué)
+app/api/rappels                 s'abonner / se désabonner au rappel
+app/api/rappels/envoyer         envoyé par la tâche planifiée Vercel à 11h
+components/accueil.tsx          bandeau, formulaire, « Baax na ! », ma commande
+components/champ-commande.tsx   le champ commande et ses suggestions
+components/liste.tsx            la liste du jour et la fiche imprimée
+components/impression.ts        fait tenir la fiche sur une page A4
+components/rappel.tsx           la cloche
+lib/plats.ts                    le dictionnaire des plats et toutes leurs orthographes
+lib/commande.ts                 validation, nettoyage, dates de Dakar, regroupement par plat
+lib/repo.ts, lib/db.ts          base de données
+db/schema.ts                    le schéma (appliqué tout seul)
+tests/                          tests Vitest
+design/                         captures avant/après de chaque étape (non envoyées sur Vercel)
+docs/                           toute la documentation du projet
 ```
+
+Le détail est dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
