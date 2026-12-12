@@ -142,29 +142,8 @@ const CLE_OUVERTE = "sama-agn:liste-ouverte";
 
 type Props = ReturnType<typeof useJour> & { miennes: Record<string, string>; montrerInfo: (t: string) => void };
 
-/** The last orders, one after the other, in a single line: the day is alive without showing everything. */
-function Defile({ commandes }: { commandes: Commande[] }) {
-  const recentes = useMemo(() => [...commandes].reverse().slice(0, 6), [commandes]);
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    setI(0);
-    if (recentes.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => setI((x) => (x + 1) % recentes.length), 3200);
-    return () => clearInterval(t);
-  }, [recentes]);
-  const c = recentes[i];
-  if (!c) return null;
-  return (
-    <span className="defile" aria-hidden="true">
-      <span key={c.id} className="defile-ligne">
-        <b>{c.nom.split(" ")[0]}</b> · {c.commande.replace(/\n+/g, ", ")}
-      </span>
-    </span>
-  );
-}
-
 /**
- * Today, folded: how many orders and the last ones passing by. Unfolded: what to ask the restaurant,
+ * Today, folded: one line, how many orders. Unfolded: what to ask the restaurant,
  * who ordered what, print and share. Folded by default on a phone: nobody needs everyone's lunch.
  */
 export function Liste({ date, commandes, etat, nouveaux, miennes, montrerInfo }: Props) {
@@ -223,31 +202,20 @@ export function Liste({ date, commandes, etat, nouveaux, miennes, montrerInfo }:
   return (
     <section className="jour" aria-label="Les commandes du jour">
       <div className={`journal no-print${ouverte && n > 0 ? " ouvert" : ""}`}>
-        {chargement ? (
-          <div className="journal-tete" aria-busy="true">
-            <span className={`point ${horsLigne ? "hors-ligne" : ""}`} aria-hidden="true" />
-            <span className="journal-mots">
-              <span className="journal-compte">{horsLigne ? "Pas de connexion" : "Chargement…"}</span>
-              {horsLigne && <span className="defile">La liste revient toute seule.</span>}
-            </span>
-          </div>
-        ) : n === 0 ? (
+        {chargement || n === 0 ? (
           <div className="journal-tete">
             <span className={`point ${horsLigne ? "hors-ligne" : ""}`} aria-hidden="true" />
-            <span className="journal-mots">
-              <span className="journal-compte">Personne pour l&apos;instant</span>
-              <span className="defile">{horsLigne ? "Hors ligne" : "Sois le premier\u00a0!"}</span>
+            <span className="journal-compte">
+              {chargement ? (horsLigne ? "Pas de connexion" : "Chargement…") : "Personne n'a encore commandé"}
+              {horsLigne && !chargement && <span className="journal-etat"> · hors ligne</span>}
             </span>
           </div>
         ) : (
           <button type="button" className="journal-tete" aria-expanded={ouverte} aria-controls="journal-detail" onClick={basculer}>
             <span className={`point ${horsLigne ? "hors-ligne" : ""}`} aria-hidden="true" />
-            <span className="journal-mots">
-              <span className="journal-compte">
-                <b className="num">{n}</b> {n === 1 ? "commande" : "commandes"}
-                {horsLigne && <span className="journal-etat"> · hors ligne</span>}
-              </span>
-              {!ouverte && <Defile commandes={commandes} />}
+            <span className="journal-compte">
+              <b className="num">{n}</b> {n === 1 ? "commande" : "commandes"} aujourd&apos;hui
+              {horsLigne && <span className="journal-etat"> · hors ligne</span>}
             </span>
             <span className="journal-voir">
               {ouverte ? "Masquer" : "Voir"}

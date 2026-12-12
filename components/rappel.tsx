@@ -24,11 +24,12 @@ const envoyer = (methode: "PUT" | "DELETE", corps: unknown) =>
     if (!r.ok) throw new Error(String(r.status));
   });
 
-/** "Rappel à 11h": a notification on weekdays if this phone has not ordered yet. */
-export function Rappel({ nom, commandeAujourdhui, pret }: { nom: string; commandeAujourdhui: boolean; pret: boolean }) {
+type Props = { nom: string; commandeAujourdhui: boolean; pret: boolean; onInfo: (texte: string) => void };
+
+/** A bell in the header: on, a notification at 11 on weekdays if this phone has not ordered yet. One tap, no text. */
+export function Rappel({ nom, commandeAujourdhui, pret, onInfo }: Props) {
   const [etat, setEtat] = useState<Etat>("cache");
   const [occupe, setOccupe] = useState(false);
-  const [rate, setRate] = useState(false);
   const abo = useRef<PushSubscription | null>(null);
 
   useEffect(() => {
@@ -52,20 +53,22 @@ export function Rappel({ nom, commandeAujourdhui, pret }: { nom: string; command
 
   async function basculer() {
     if (occupe) return;
+    if (etat === "bloque") return onInfo("Notifications bloquées dans les réglages du téléphone");
     setOccupe(true);
-    setRate(false);
     try {
       if (etat === "on" && abo.current) {
         const endpoint = abo.current.endpoint;
         await abo.current.unsubscribe();
         abo.current = null;
         setEtat("off");
+        onInfo("Rappel désactivé");
         await envoyer("DELETE", { endpoint }).catch(() => {});
         return;
       }
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setEtat(permission === "denied" ? "bloque" : "off");
+        if (permission === "denied") onInfo("Notifications bloquées dans les réglages du téléphone");
         return;
       }
       const r = await navigator.serviceWorker.ready;
@@ -73,45 +76,26 @@ export function Rappel({ nom, commandeAujourdhui, pret }: { nom: string; command
       await envoyer("PUT", { abonnement: s.toJSON(), nom, commandeAujourdhui });
       abo.current = s;
       setEtat("on");
+      onInfo("Rappel à 11h si tu n'as pas commandé");
     } catch {
-      setRate(true);
+      onInfo("Ça n'a pas marché. Réessaie.");
     } finally {
       setOccupe(false);
     }
   }
 
-  const sous = rate
-    ? "Ça n'a pas marché. Réessaie."
-    : etat === "bloque"
-      ? "Notifications bloquées dans les réglages."
-      : "Si tu n'as pas commandé";
-
+  const active = etat === "on";
   return (
-    <div className="rappel no-print">
-      <span className="rappel-icone" aria-hidden="true">
-        <IconeCloche size={20} />
-      </span>
-      <div className="rappel-texte">
-        <p id="rappel-titre" className="rappel-titre">
-          Rappel à 11h
-        </p>
-        <p id="rappel-sous" className={`rappel-sous${rate ? " rappel-rate" : ""}`}>
-          {sous}
-        </p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        className="interrupteur"
-        aria-checked={etat === "on"}
-        aria-labelledby="rappel-titre"
-        aria-describedby="rappel-sous"
-        aria-busy={occupe || undefined}
-        disabled={etat === "bloque" || occupe}
-        onClick={basculer}
-      >
-        <span aria-hidden="true" />
-      </button>
-    </div>
+    <button
+      type="button"
+      className={`cloche${active ? " active" : ""}`}
+      aria-pressed={active}
+      aria-label="Rappel à 11h si tu n'as pas commandé"
+      title={active ? "Rappel à 11h activé" : "Me rappeler à 11h"}
+      aria-busy={occupe || undefined}
+      onClick={basculer}
+    >
+      <IconeCloche size={22} />
+    </button>
   );
 }
