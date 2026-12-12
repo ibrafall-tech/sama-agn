@@ -37,7 +37,10 @@ const prenom = (nom: string) => nom.trim().split(" ")[0] ?? "";
 const salutation = (nom: string) => (nom ? `Salut ${prenom(nom)} 👋` : "Nanga def ? 👋");
 
 /** What the card shows: the form, or the order already sent today. */
-type Mode = { type: "auto" } | { type: "nouvelle" } | { type: "changer"; commande: Commande };
+type Mode = { type: "auto" } | { type: "changer"; commande: Commande };
+
+/** The menu (day / week / month, where we buy) is ready but hidden for now: true brings it back everywhere. */
+const MENU_VISIBLE = false;
 
 /** The one and only page: say what you want, done. Everyone else's lunch stays folded below. */
 export function Accueil() {
@@ -117,7 +120,7 @@ export function Accueil() {
     if (erreur?.champ === "commande") setErreur(null);
   }
 
-  const menu = jour.menu;
+  const menu = MENU_VISIBLE ? jour.menu : null;
   const duJour = useMemo(() => resumer(jour.commandes), [jour.commandes]);
   const lignes = useMemo(() => new Set(commande.split("\n").map(cleLigneCommande).filter(Boolean)), [commande]);
 
@@ -176,13 +179,9 @@ export function Accueil() {
         ecrireMiennes(m);
         setMiennes(m);
         setChangerNom(false);
-        // Ordering for a colleague does not make the phone forget whose it is.
-        if (mode.type === "nouvelle" && nomConnu) setNom(nomConnu);
-        else {
-          ecrire(K.nom, v.nom);
-          setNom(v.nom);
-          setNomConnu(v.nom);
-        }
+        ecrire(K.nom, v.nom);
+        setNom(v.nom);
+        setNomConnu(v.nom);
         jour.ajouterLocale(c, jourDakar());
       }
       ecrire(K.brouillon, null);
@@ -207,14 +206,6 @@ export function Accueil() {
     setServie(null);
     setMode({ type: "changer", commande: c });
     setCommande(c.commande);
-    setAFocaliser({ champ: "commande" });
-  }
-
-  function nouvelle() {
-    setErreur(null);
-    setServie(null);
-    setMode({ type: "nouvelle" });
-    setCommande(lire(K.brouillon) ?? "");
     setAFocaliser({ champ: "commande" });
   }
 
@@ -279,9 +270,11 @@ export function Accueil() {
           <Assiette className="bandeau-assiette" />
           <header className="topbar">
             <Logo />
-            <button type="button" className="bouton-menu" onClick={() => menuDialogue.current?.ouvrir()}>
-              Menu
-            </button>
+            {MENU_VISIBLE && (
+              <button type="button" className="bouton-menu" onClick={() => menuDialogue.current?.ouvrir()}>
+                Menu
+              </button>
+            )}
           </header>
           <div className="accueil-texte">
             <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
@@ -325,9 +318,6 @@ export function Accueil() {
                 </div>
               </div>
             ))}
-            <button type="button" className="btn btn-lien autre" onClick={nouvelle}>
-              + Commander pour quelqu&apos;un d&apos;autre
-            </button>
           </section>
         ) : (
           <form className="carte carte-flottante no-print" onSubmit={envoyer} noValidate>
@@ -358,12 +348,12 @@ export function Accueil() {
                     setAFocaliser({ champ: "nom", tout: true });
                   }}
                 >
-                  {mode.type === "nouvelle" ? "Autre nom ?" : "Pas toi ?"}
+                  Pas toi&nbsp;?
                 </button>
               </p>
             ) : (
               <label className="champ">
-                <span className="etiquette">{mode.type === "nouvelle" ? "Son nom" : "Ton nom"}</span>
+                <span className="etiquette">Ton nom</span>
                 <input
                   ref={champNom}
                   className="saisie"
@@ -474,13 +464,15 @@ export function Accueil() {
         </div>
       </dialog>
 
-      <MenuDialogue
-        ref={menuDialogue}
-        onEnregistre={(t) => {
-          montrerInfo(t);
-          jour.rafraichir();
-        }}
-      />
+      {MENU_VISIBLE && (
+        <MenuDialogue
+          ref={menuDialogue}
+          onEnregistre={(t) => {
+            montrerInfo(t);
+            jour.rafraichir();
+          }}
+        />
+      )}
 
       <div className={`info ${info ? "visible" : ""}`} role="status" aria-live="polite">
         {info}

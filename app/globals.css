@@ -210,7 +210,7 @@ p, h1, h2 { margin: 0; }
 .mienne-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btn-annuler { color: var(--danger); }
 .btn-annuler:hover:not(:disabled) { background: var(--danger-doux); }
-.autre, .retour { align-self: center; margin-top: -6px; }
+.retour { align-self: center; margin-top: -6px; }
 
 /* La fenêtre du menu. */
 .menu-dialogue form { display: flex; flex-direction: column; gap: 14px; }
