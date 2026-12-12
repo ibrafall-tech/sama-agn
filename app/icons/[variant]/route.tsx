@@ -10,6 +10,8 @@ const VARIANTS = {
   "512": { size: 512, radius: 0.22, plate: 0.68 },
   maskable: { size: 512, radius: 0, plate: 0.56 },
   apple: { size: 180, radius: 0, plate: 0.66 },
+  // Android's small status-bar icon: only its shape counts, so a white plate on transparent.
+  badge: { size: 96, radius: 0, plate: 0.9 },
 } as const;
 
 type Variant = keyof typeof VARIANTS;
@@ -25,6 +27,18 @@ export async function GET(_req: Request, { params }: { params: Promise<{ variant
   const v = VARIANTS[(variant in VARIANTS ? variant : "512") as Variant];
   const s = v.size;
   const d = Math.round(s * v.plate);
+  if (variant === "badge")
+    return new ImageResponse(
+      (
+        <div style={{ width: s, height: s, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <svg width={d} height={d} viewBox="1 1 46 46">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="#ffffff" strokeWidth="4" />
+            <circle cx="24" cy="24" r="10" fill="#ffffff" />
+          </svg>
+        </div>
+      ),
+      { width: s, height: s },
+    );
   return new ImageResponse(
     (
       <div style={{ width: s, height: s, display: "flex", alignItems: "center", justifyContent: "center", background: "#13808a", borderRadius: Math.round(s * v.radius) }}>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { type Commande, COMMANDE_MAX, NOM_MAX, dateLongue, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
 import { Assiette, AssietteServie, IconeAlerte, IconeEnvoyer, IconeRefaire, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
+import { Rappel } from "@/components/rappel";
 import { initiales } from "@/components/initiales";
 
 /** What this phone remembers (never sent anywhere else). */
@@ -343,6 +344,8 @@ export function Accueil() {
             </button>
           </form>
         )}
+
+        <Rappel nom={nomConnu} commandeAujourdhui={jour.commandes.some((c) => Boolean(miennes[c.id]))} pret={Boolean(jour.date)} />
       </div>
 
       <Liste {...jour} miennes={miennes} onOubli={oublier} />
