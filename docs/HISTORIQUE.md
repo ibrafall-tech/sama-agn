@@ -148,9 +148,18 @@ Fait dans `a4ae47a` (PR #7) :
 **Demande** : mettre tout le contexte du projet dans des fichiers Markdown, pour qu'une autre personne ou un autre Claude puisse
 continuer : README, `CLAUDE.md`, et ce dossier `docs/`.
 
+## Phase 11 — Dossier de présentation (12 décembre 2026)
+
+**Demande** : un dossier `presentation/` avec « plein de captures » des fonctionnalités et un seul document avec le script
+de ce qu'il faut dire, « des mots clairs, simples, qui ne sonnent pas IA, avec un ton naturel », pour que les gens comprennent vite.
+
+Fait : `presentation/SCRIPT.md` (déroulé de 5 minutes, démo en direct, questions-réponses, index des images) et
+`presentation/captures/` (une trentaine d'images, la fiche en PDF). Les captures sont faites sur la base **locale**
+avec des commandes d'exemple datées entre 10h et 11h45. Le dossier n'est pas envoyé sur Vercel.
+
 ---
 
-## État actuel (fin de la phase 10)
+## État actuel (fin de la phase 11)
 
 - En ligne et utilisé par les collègues.
 - Écran : bandeau (logo, cloche, salutation, date) → carte commande (nom, champ avec suggestions, Envoyer)
