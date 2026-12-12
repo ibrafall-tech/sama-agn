@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { jourDakar, valider } from "@/lib/commande";
-import { ajouter, duJour, supprimer } from "@/lib/repo";
+import { COMMANDE_MAX, ERREURS, jourDakar, nettoyerCommande, valider } from "@/lib/commande";
+import { menuDuJour } from "@/lib/menu";
+import { ajouter, duJour, modifier, supprimer } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
 
@@ -9,11 +10,12 @@ const TAILLE_MAX = 8_000; // bytes: a name and 500 characters fit many times ove
 const json = (corps: unknown, status = 200) =>
   Response.json(corps, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Today's orders, for everyone. Answers 304 when nothing changed since the last look (ETag). */
+/** Today's orders and menu, for everyone. Answers 304 when nothing changed since the last look (ETag). */
 export async function GET(req: Request) {
   try {
     const date = jourDakar();
-    const corps = JSON.stringify({ date, commandes: await duJour(date) });
+    const [commandes, menu] = await Promise.all([duJour(date), menuDuJour(date)]);
+    const corps = JSON.stringify({ date, commandes, menu });
     const etag = `"${createHash("sha1").update(corps).digest("base64url")}"`;
     const entetes = { "Cache-Control": "no-store", ETag: etag };
     if (req.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: entetes });
@@ -59,5 +61,29 @@ export async function DELETE(req: Request) {
   } catch (e) {
     console.error("DELETE /api/commandes", e);
     return json({ erreur: "Ça n'a pas marché." }, 500);
+  }
+}
+
+/** Changes one's own order (today's only): /api/commandes?id=123, secret in x-jeton, body { commande }. */
+export async function PATCH(req: Request) {
+  const id = new URL(req.url).searchParams.get("id") ?? "";
+  const jeton = req.headers.get("x-jeton") ?? "";
+  if (!/^\d{1,18}$/.test(id) || !/^[\w-]{10,64}$/.test(jeton)) return json({ erreur: "Commande inconnue." }, 400);
+  const brut = await req.text().catch(() => "");
+  if (brut.length > TAILLE_MAX) return json({ erreur: ERREURS.commandeLongue }, 413);
+  let commande = "";
+  try {
+    commande = nettoyerCommande((JSON.parse(brut) as { commande?: unknown })?.commande);
+  } catch {
+    return json({ erreur: "Requête invalide." }, 400);
+  }
+  if (!commande) return json({ erreur: ERREURS.commandeVide, champ: "commande" }, 422);
+  if (commande.length > COMMANDE_MAX) return json({ erreur: ERREURS.commandeLongue, champ: "commande" }, 422);
+  try {
+    const c = await modifier(jourDakar(), id, jeton, commande);
+    return c ? json(c) : json({ erreur: "Tu ne peux changer que ta commande du jour." }, 403);
+  } catch (e) {
+    console.error("PATCH /api/commandes", e);
+    return json({ erreur: "Ça n'a pas marché. Réessaie." }, 500);
   }
 }

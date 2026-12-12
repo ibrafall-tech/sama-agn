@@ -1,4 +1,5 @@
 /** Pure helpers shared by the server and the screens: no database, no browser API. */
+import { nomUsuel } from "@/lib/plats";
 
 export const NOM_MAX = 60;
 export const COMMANDE_MAX = 500;
@@ -92,33 +93,52 @@ function cle(s: string): string {
     .trim();
 }
 
-/** What to ask the restaurant: identical lines added up, the most ordered first.
- *  "2 thieb" or "thieb x2" count for two; case, accents and punctuation are ignored. */
-export function resumer(commandes: Pick<Commande, "commande">[]): LigneResume[] {
-  const total = new Map<string, LigneResume>();
+/** One line of an order, read: how many, and which dish (its usual name when we recognise it). */
+export function lireLigne(brut: string): { texte: string; quantite: number; cle: string } | null {
+  let ligne = brut.replace(/^[-•·*]\s*/, "").trim();
+  if (!ligne) return null;
+  let quantite = 1;
+  const avant = QTE_AVANT.exec(ligne);
+  const apres = avant ? null : QTE_APRES.exec(ligne);
+  if (avant) {
+    quantite = Number(avant[1]);
+    ligne = avant[2].trim();
+  } else if (apres) {
+    quantite = Number(apres[2]);
+    ligne = apres[1].trim();
+  }
+  if (quantite < 1) return null;
+  ligne = nomUsuel(ligne) ?? ligne;
+  const k = cle(ligne);
+  if (!k) return null;
+  return { texte: ligne.charAt(0).toLocaleUpperCase("fr") + ligne.slice(1), quantite, cle: k };
+}
+
+export type PlatDuJour = LigneResume & { personnes: { nom: string; quantite: number }[] };
+
+/** Each dish with who ordered it: what the restaurant must bring, and who gets what at delivery.
+ *  Same dish however it is written ("thiep poulet" = "Thiéboudienne poulet"), the most ordered first. */
+export function parPlat(commandes: Pick<Commande, "nom" | "commande">[]): PlatDuJour[] {
+  const total = new Map<string, PlatDuJour>();
   for (const c of commandes) {
     for (const brut of c.commande.split("\n")) {
-      let ligne = brut.replace(/^[-•·*]\s*/, "").trim();
-      if (!ligne) continue;
-      let quantite = 1;
-      const avant = QTE_AVANT.exec(ligne);
-      const apres = avant ? null : QTE_APRES.exec(ligne);
-      if (avant) {
-        quantite = Number(avant[1]);
-        ligne = avant[2].trim();
-      } else if (apres) {
-        quantite = Number(apres[2]);
-        ligne = apres[1].trim();
-      }
-      if (quantite < 1) continue;
-      const k = cle(ligne);
-      if (!k) continue;
-      const deja = total.get(k);
-      if (deja) deja.quantite += quantite;
-      else total.set(k, { texte: ligne.charAt(0).toLocaleUpperCase("fr") + ligne.slice(1), quantite });
+      const l = lireLigne(brut);
+      if (!l) continue;
+      const p = total.get(l.cle) ?? { texte: l.texte, quantite: 0, personnes: [] };
+      p.quantite += l.quantite;
+      const deja = p.personnes.find((x) => x.nom === c.nom);
+      if (deja) deja.quantite += l.quantite;
+      else p.personnes.push({ nom: c.nom, quantite: l.quantite });
+      total.set(l.cle, p);
     }
   }
   return [...total.values()].sort((a, b) => b.quantite - a.quantite || a.texte.localeCompare(b.texte, "fr"));
+}
+
+/** What to ask the restaurant: identical lines added up, the most ordered first.
+ *  "2 thieb" or "thieb x2" count for two; case, accents, punctuation and spelling ("thiep", "ceeb") are ignored. */
+export function resumer(commandes: Pick<Commande, "commande">[]): LigneResume[] {
+  return parPlat(commandes.map((c) => ({ nom: "", commande: c.commande }))).map(({ texte, quantite }) => ({ texte, quantite }));
 }
 
 /** Plain text for WhatsApp / SMS / copy. */
@@ -131,4 +151,9 @@ export function texteAPartager(jour: string, commandes: Commande[]): string {
   lignes.push("Par personne :");
   for (const c of commandes) lignes.push(`• ${c.nom} (${heureDakar(c.heure)}) : ${c.commande.replace(/\n+/g, ", ")}`);
   return lignes.join("\n");
+}
+
+/** The same key for the same dish however it is written (used to tick the menu's dishes already in the field). */
+export function cleLigneCommande(ligne: string): string {
+  return lireLigne(ligne)?.cle ?? "";
 }

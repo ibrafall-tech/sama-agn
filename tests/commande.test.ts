@@ -8,6 +8,7 @@ import {
   jourDakar,
   nettoyerCommande,
   nettoyerNom,
+  parPlat,
   resumer,
   texteAPartager,
   valider,
@@ -115,7 +116,7 @@ describe("resumer", () => {
     const r = resumer([{ commande: "Thieb poulet" }, { commande: "thieb  POULET" }, { commande: "Yassa\nCafé" }, { commande: "cafe" }]);
     expect(r).toEqual([
       { texte: "Café", quantite: 2 },
-      { texte: "Thieb poulet", quantite: 2 },
+      { texte: "Thiéboudienne poulet", quantite: 2 },
       { texte: "Yassa", quantite: 1 },
     ]);
   });
@@ -123,7 +124,7 @@ describe("resumer", () => {
   it("comprend les quantités : « 2 thieb », « 2x thieb », « thieb x3 »", () => {
     const r = resumer([{ commande: "2 Thieb" }, { commande: "2x thieb" }, { commande: "Thieb x3" }, { commande: "- 7up" }]);
     expect(r).toEqual([
-      { texte: "Thieb", quantite: 7 },
+      { texte: "Thiéboudienne", quantite: 7 },
       { texte: "7up", quantite: 1 },
     ]);
   });
@@ -134,7 +135,43 @@ describe("resumer", () => {
       { id: "2", nom: "Moussa", commande: "Thieb", heure: "2026-12-11T11:05:00Z" },
     ]);
     expect(t).toContain("Commandes du vendredi 11 décembre (2)");
-    expect(t).toContain("2 × Thieb");
+    expect(t).toContain("2 × Thiéboudienne");
     expect(t).toContain("• Awa (11:00) : Thieb, Bissap");
+  });
+
+  it("reconnaît le même plat écrit de mille façons", () => {
+    const r = resumer([
+      { commande: "thiep poulet" },
+      { commande: "Ceebu jën guinar" },
+      { commande: "Thiéboudienne au poulet" },
+      { commande: "tieb poulet" },
+      { commande: "yassa guinar\nbissap" },
+      { commande: "Yasa poulet" },
+      { commande: "Bisap" },
+    ]);
+    expect(r).toEqual([
+      { texte: "Thiéboudienne poulet", quantite: 4 },
+      { texte: "Bissap", quantite: 2 },
+      { texte: "Yassa poulet", quantite: 2 },
+    ]);
+  });
+
+  it("laisse tel quel ce qu'il ne reconnaît pas sûrement", () => {
+    expect(resumer([{ commande: "Thieb poulet sans piment" }, { commande: "Plat du chef" }])).toEqual([
+      { texte: "Plat du chef", quantite: 1 },
+      { texte: "Thieb poulet sans piment", quantite: 1 },
+    ]);
+  });
+});
+
+describe("parPlat", () => {
+  it("dit qui a pris chaque plat, pour la distribution", () => {
+    const p = parPlat([
+      { nom: "Awa", commande: "Thiep poulet\nBissap" },
+      { nom: "Moussa", commande: "2 thieb poulet" },
+      { nom: "Fatou", commande: "bissap" },
+    ]);
+    expect(p[0]).toEqual({ texte: "Thiéboudienne poulet", quantite: 3, personnes: [{ nom: "Awa", quantite: 1 }, { nom: "Moussa", quantite: 2 }] });
+    expect(p[1]).toEqual({ texte: "Bissap", quantite: 2, personnes: [{ nom: "Awa", quantite: 1 }, { nom: "Fatou", quantite: 1 }] });
   });
 });

@@ -19,7 +19,7 @@ function mesurer(feuille: HTMLElement, colonnes: number, echelle: number) {
 }
 
 export function preparerImpression() {
-  const feuille = document.querySelector<HTMLElement>(".jour");
+  const feuille = document.querySelector<HTMLElement>(".fiche");
   if (!feuille) return;
   document.documentElement.classList.add("impression");
   let choix = { colonnes: 1, echelle: 0 };
@@ -40,6 +40,6 @@ export function preparerImpression() {
 
 export function finirImpression() {
   document.documentElement.classList.remove("impression");
-  const feuille = document.querySelector<HTMLElement>(".jour");
+  const feuille = document.querySelector<HTMLElement>(".fiche");
   for (const p of ["--feuille-colonnes", "--feuille-largeur", "--feuille-echelle"]) feuille?.style.removeProperty(p);
 }
