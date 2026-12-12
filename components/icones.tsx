@@ -16,25 +16,6 @@ export const IconeEnvoyer = (p: P) => (
   </Svg>
 );
 
-export const IconeCoche = (p: P) => (
-  <Svg {...p}>
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </Svg>
-);
-
-export const IconeRefaire = (p: P) => (
-  <Svg {...p}>
-    <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
-    <path d="M3 4v4.5h4.5" />
-  </Svg>
-);
-
-export const IconeCroix = (p: P) => (
-  <Svg {...p}>
-    <path d="M6 6l12 12M18 6 6 18" />
-  </Svg>
-);
-
 export const IconeCloche = (p: P) => (
   <Svg {...p}>
     <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" />

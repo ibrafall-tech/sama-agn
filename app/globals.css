@@ -172,12 +172,15 @@ p, h1, h2 { margin: 0; }
 .saisie[aria-invalid] { border-color: var(--danger); background: #fff; }
 .saisie[aria-invalid]:focus { box-shadow: 0 0 0 4px rgb(200 55 46 / 14%); }
 .zone { resize: none; min-height: 112px; line-height: 1.45; overflow: hidden; background: #fff; border-color: #c4e2e5; }
-.compteur { position: absolute; right: 12px; bottom: 8px; font-size: 13px; font-weight: 600; color: var(--discret); background: rgb(255 255 255 / 85%); padding: 0 4px; border-radius: 6px; }
 
 /* Le bouton Menu, en haut à droite du bandeau. */
 .bouton-menu { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: #fff; color: var(--brand-fort); box-shadow: 0 2px 8px -2px rgb(0 40 45 / 30%); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; position: relative; z-index: 1; }
 .bouton-menu:hover { background: var(--brand-doux); }
 .bouton-menu:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.carte-attente { min-height: 300px; animation: respire 1.4s ease-in-out infinite; }
+@keyframes respire { 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .carte-attente { animation: none; } }
 
 /* Le menu du jour : un toucher = ajouté, un autre = retiré. */
 .menu-du-jour { display: flex; flex-direction: column; gap: 10px; }
@@ -216,16 +219,6 @@ p, h1, h2 { margin: 0; }
 .portee[aria-checked="true"] { background: #fff; color: var(--brand-fort); box-shadow: 0 1px 3px rgb(31 58 67 / 15%); }
 .menu-aide { font-size: 14px; margin-top: -6px; }
 .menu-vider { align-self: center; color: var(--danger); }
-.puce {
-  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
-  min-height: 44px; padding: 8px 16px 8px 13px; border: 0; border-radius: 999px;
-  background: var(--brand-doux); color: var(--brand-fort); font-weight: 600; font-size: 15px;
-  transition: transform 0.12s var(--ease), background-color 0.15s;
-}
-.puce span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.puce svg { flex: none; opacity: 0.8; }
-.puce:active { transform: scale(0.96); }
-.puce:hover { background: #c9eaec; }
 
 /* L'erreur : sous le champ concerné, une icône et une phrase. Ferme sans crier. */
 .erreur {
@@ -406,8 +399,6 @@ button.journal-tete:hover { background: #f6fbfb; }
   }
   .colonne { position: sticky; top: 32px; }
   .jour { margin-top: 0; gap: 14px; }
-  .jour-tete { min-height: 44px; padding-top: 4px; }
-  .jour-titre { font-size: 24px; }
   .bandeau-assiette { width: 220px; height: 220px; right: -64px; top: -70px; }
 }
 @media screen and (min-width: 1024px) and (max-height: 640px) {

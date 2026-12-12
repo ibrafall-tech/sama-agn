@@ -173,12 +173,16 @@ export function Accueil() {
       } else {
         const c: Commande = { id: corps.id, nom: v.nom, commande: v.commande, heure: corps.heure ?? new Date().toISOString() };
         const m = corps.jeton ? { ...miennes, [c.id]: corps.jeton } : miennes;
-        ecrire(K.nom, v.nom);
         ecrireMiennes(m);
         setMiennes(m);
-        setNom(v.nom);
-        setNomConnu(v.nom);
         setChangerNom(false);
+        // Ordering for a colleague does not make the phone forget whose it is.
+        if (mode.type === "nouvelle" && nomConnu) setNom(nomConnu);
+        else {
+          ecrire(K.nom, v.nom);
+          setNom(v.nom);
+          setNomConnu(v.nom);
+        }
         jour.ajouterLocale(c, jourDakar());
       }
       ecrire(K.brouillon, null);
@@ -251,6 +255,7 @@ export function Accueil() {
     }
   }
 
+  const charge = pret && jour.etat !== "chargement";
   const edition = mode.type === "changer" ? mode.commande : null;
   // Name already known: it is not asked again, only recalled, with a way to change it.
   const nomCache = (!!nomConnu && !changerNom && erreur?.champ !== "nom") || !!edition;
@@ -285,7 +290,10 @@ export function Accueil() {
           </div>
         </div>
 
-        {!montrerForm ? (
+        {!charge ? (
+          // The first answer (orders, menu) takes a blink: keep the place, so nothing jumps when it arrives.
+          <div className="carte carte-flottante carte-attente no-print" aria-busy="true" aria-label="Chargement" />
+        ) : !montrerForm ? (
           <section className="carte carte-flottante ok-carte no-print" aria-live="polite">
             <div className="ok-ligne">
               {servie ? <AssietteServie /> : <Assiette size={52} className="ok-assiette" />}
@@ -448,10 +456,10 @@ export function Accueil() {
           </form>
         )}
 
-        <Rappel nom={nomConnu} commandeAujourdhui={mesCommandes.length > 0} pret={Boolean(jour.date)} />
+        {charge && <Rappel nom={nomConnu} commandeAujourdhui={mesCommandes.length > 0} pret={Boolean(jour.date)} />}
       </div>
 
-      <Liste {...jour} miennes={miennes} montrerInfo={montrerInfo} />
+      {charge && <Liste {...jour} miennes={miennes} montrerInfo={montrerInfo} />}
 
       <dialog ref={dialogue} className="dialogue" onClose={() => setASupprimer(null)} onClick={(e) => e.target === e.currentTarget && dialogue.current?.close()}>
         <p className="dialogue-titre">Annuler ta commande&nbsp;?</p>
