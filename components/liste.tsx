@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type Commande, dateLongue, heureDakar, resumer, texteAPartager } from "@/lib/commande";
+import { type Commande, dateLongue, heureDakar, parPlat, resumer, texteAPartager } from "@/lib/commande";
+import type { Menu } from "@/lib/menu";
 import { finirImpression, preparerImpression } from "@/components/impression";
-import { AssietteScene, IconeCroix, IconeImprimer, IconePartager } from "@/components/icones";
+import { IconeImprimer, IconePartager } from "@/components/icones";
 import { initiales } from "@/components/initiales";
 
 const INTERVALLE = 5_000;
@@ -35,6 +36,7 @@ const trier = (l: Commande[]) => [...l].sort((a, b) => a.heure.localeCompare(b.h
 export function useJour() {
   const [date, setDate] = useState("");
   const [commandes, setCommandes] = useState<Commande[]>([]);
+  const [menu, setMenu] = useState<Menu | null>(null);
   const [etat, setEtat] = useState<Etat>("chargement");
   const [nouveaux, setNouveaux] = useState<Set<string>>(() => new Set());
 
@@ -53,7 +55,7 @@ export function useJour() {
       if (res.status === 304) return setEtat("direct");
       if (!res.ok) throw new Error(String(res.status));
       etag.current = res.headers.get("ETag");
-      const corps = (await res.json()) as { date: string; commandes: Commande[] };
+      const corps = (await res.json()) as { date: string; commandes: Commande[]; menu?: Menu | null };
 
       const liste = corps.commandes.filter((c) => !enSuppression.current.has(c.id));
       const premierChargement = connus.current === null || corps.date !== jourRef.current;
@@ -63,6 +65,7 @@ export function useJour() {
 
       setDate(corps.date);
       setCommandes(liste);
+      setMenu(corps.menu ?? null);
       setEtat("direct");
       if (arrivees.length) {
         setNouveaux((s) => new Set([...s, ...arrivees]));
@@ -118,19 +121,54 @@ export function useJour() {
     else setCommandes((l) => trier([...l, c]));
   }, []);
 
-  return { date, commandes, etat, nouveaux, ajouterLocale, retirer, finSuppression };
+  /** One's own order changed: shown at once. */
+  const remplacerLocale = useCallback((c: Commande) => {
+    etag.current = null;
+    setCommandes((l) => l.map((x) => (x.id === c.id ? { ...x, commande: c.commande } : x)));
+  }, []);
+
+  /** Something changed elsewhere (the menu): ask again now. */
+  const rafraichir = useCallback(() => {
+    etag.current = null;
+    return charger();
+  }, [charger]);
+
+  return { date, commandes, menu, etat, nouveaux, ajouterLocale, remplacerLocale, retirer, finSuppression, rafraichir };
 }
 
 const plats = (n: number) => (n === 1 ? "1 plat" : `${n} plats`);
 const compte = (n: number) => (n === 0 ? "aucune commande" : n === 1 ? "1 commande" : `${n} commandes`);
+const CLE_OUVERTE = "sama-agn:liste-ouverte";
 
-type Props = ReturnType<typeof useJour> & { miennes: Record<string, string>; onOubli: (id: string) => void };
+type Props = ReturnType<typeof useJour> & { miennes: Record<string, string>; montrerInfo: (t: string) => void };
 
-/** The list everybody sees: who ordered what, the total to ask the restaurant, print and share. */
-export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression, miennes, onOubli }: Props) {
-  const [aSupprimer, setASupprimer] = useState<Commande | null>(null);
-  const [info, setInfo] = useState("");
-  const dialogue = useRef<HTMLDialogElement>(null);
+/** The last orders, one after the other, in a single line: the day is alive without showing everything. */
+function Defile({ commandes }: { commandes: Commande[] }) {
+  const recentes = useMemo(() => [...commandes].reverse().slice(0, 6), [commandes]);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    setI(0);
+    if (recentes.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setI((x) => (x + 1) % recentes.length), 3200);
+    return () => clearInterval(t);
+  }, [recentes]);
+  const c = recentes[i];
+  if (!c) return null;
+  return (
+    <span className="defile" aria-hidden="true">
+      <span key={c.id} className="defile-ligne">
+        <b>{c.nom.split(" ")[0]}</b> · {c.commande.replace(/\n+/g, ", ")}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Today, folded: how many orders and the last ones passing by. Unfolded: what to ask the restaurant,
+ * who ordered what, print and share. Folded by default on a phone: nobody needs everyone's lunch.
+ */
+export function Liste({ date, commandes, etat, nouveaux, miennes, montrerInfo }: Props) {
+  const [ouverte, setOuverte] = useState(false);
 
   // Whether from the button or Ctrl+P: always one sheet.
   useEffect(() => {
@@ -141,36 +179,21 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
       window.removeEventListener("afterprint", finirImpression);
     };
   }, []);
-  const minuteurInfo = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const montrerInfo = useCallback((texte: string) => {
-    setInfo(texte);
-    clearTimeout(minuteurInfo.current);
-    minuteurInfo.current = setTimeout(() => setInfo(""), 2600);
-  }, []);
-
-  async function confirmerSuppression() {
-    const c = aSupprimer;
-    dialogue.current?.close();
-    if (!c) return;
-    const jeton = miennes[c.id];
-    if (!jeton) return;
-    retirer(c.id);
+  // Remembered on this phone; open by default only on a computer, where there is room.
+  useEffect(() => {
     try {
-      const res = await fetch(`/api/commandes?id=${encodeURIComponent(c.id)}`, { method: "DELETE", headers: { "x-jeton": jeton } });
-      if (res.status === 403) {
-        finSuppression(c, false);
-        onOubli(c.id);
-        return montrerInfo("Tu ne peux supprimer que ta commande");
-      }
-      if (!res.ok) throw new Error(String(res.status));
-      finSuppression(c, true);
-      onOubli(c.id);
-      montrerInfo("Commande supprimée");
-    } catch {
-      finSuppression(c, false);
-      montrerInfo("Pas de connexion. Réessaie.");
-    }
+      const v = localStorage.getItem(CLE_OUVERTE);
+      setOuverte(v === null ? matchMedia("(min-width: 1024px)").matches : v === "1");
+    } catch {}
+  }, []);
+  function basculer() {
+    setOuverte((o) => {
+      try {
+        localStorage.setItem(CLE_OUVERTE, o ? "0" : "1");
+      } catch {}
+      return !o;
+    });
   }
 
   async function partager() {
@@ -194,138 +217,167 @@ export function Liste({ date, commandes, etat, nouveaux, retirer, finSuppression
   const resume = useMemo(() => resumer(commandes), [commandes]);
   const totalPlats = resume.reduce((t, r) => t + r.quantite, 0);
   const n = commandes.length;
-  // Never loaded (no network since the page opened): say so, don't pretend nobody ordered.
   const chargement = etat === "chargement" || (etat === "hors-ligne" && !date);
+  const horsLigne = etat === "hors-ligne";
 
   return (
-    <section className="jour" aria-labelledby="jour-titre">
-      <div className="jour-tete">
-        <h2 id="jour-titre" className="jour-titre">
-          Commandes du jour
-          {!chargement && n > 0 && <span className="pastille num">{n}</span>}
-        </h2>
-        {!chargement && (
-          <span className={`direct ${etat} no-print`} role="status" title={etat === "direct" ? "Mise à jour toute seule" : "Pas de connexion"}>
-            <i aria-hidden="true" />
-            <span>{etat === "direct" ? "En direct" : "Hors ligne"}</span>
-          </span>
+    <section className="jour" aria-label="Les commandes du jour">
+      <div className={`journal no-print${ouverte && n > 0 ? " ouvert" : ""}`}>
+        {chargement ? (
+          <div className="journal-tete" aria-busy="true">
+            <span className={`point ${horsLigne ? "hors-ligne" : ""}`} aria-hidden="true" />
+            <span className="journal-mots">
+              <span className="journal-compte">{horsLigne ? "Pas de connexion" : "Chargement…"}</span>
+              {horsLigne && <span className="defile">La liste revient toute seule.</span>}
+            </span>
+          </div>
+        ) : n === 0 ? (
+          <div className="journal-tete">
+            <span className={`point ${horsLigne ? "hors-ligne" : ""}`} aria-hidden="true" />
+            <span className="journal-mots">
+              <span className="journal-compte">Personne pour l&apos;instant</span>
+              <span className="defile">{horsLigne ? "Hors ligne" : "Sois le premier\u00a0!"}</span>
+            </span>
+          </div>
+        ) : (
+          <button type="button" className="journal-tete" aria-expanded={ouverte} aria-controls="journal-detail" onClick={basculer}>
+            <span className={`point ${horsLigne ? "hors-ligne" : ""}`} aria-hidden="true" />
+            <span className="journal-mots">
+              <span className="journal-compte">
+                <b className="num">{n}</b> {n === 1 ? "commande" : "commandes"}
+                {horsLigne && <span className="journal-etat"> · hors ligne</span>}
+              </span>
+              {!ouverte && <Defile commandes={commandes} />}
+            </span>
+            <span className="journal-voir">
+              {ouverte ? "Masquer" : "Voir"}
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </button>
+        )}
+
+        {ouverte && n > 0 && (
+          <div id="journal-detail" className="journal-detail">
+            <h3 className="detail-titre">
+              À commander
+              <span className="resume-total num">{plats(totalPlats)}</span>
+            </h3>
+            <ul className="resume-liste">
+              {resume.map((r) => (
+                <li key={r.texte} className={r.quantite > 1 ? "plusieurs" : undefined}>
+                  <span className="resume-qte num">{r.quantite}</span>
+                  <span className="resume-plat">{r.texte}</span>
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="detail-titre">Par personne</h3>
+            <ol className="personnes">
+              {commandes.map((c) => (
+                <li key={c.id} className={`${nouveaux.has(c.id) ? "nouvelle" : ""} ${miennes[c.id] ? "mienne" : ""}`}>
+                  <span className="initiales" aria-hidden="true">
+                    {initiales(c.nom)}
+                  </span>
+                  <span className="personne-corps">
+                    <span className="personne-tete">
+                      <b>
+                        {c.nom}
+                        {miennes[c.id] && <span className="badge badge-toi">Toi</span>}
+                      </b>
+                      <time className="personne-heure num" dateTime={c.heure}>
+                        {heureDakar(c.heure)}
+                      </time>
+                    </span>
+                    <span className="personne-commande">{c.commande}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="resume-actions">
+              <button type="button" className="resume-action" onClick={() => window.print()}>
+                <IconeImprimer size={20} />
+                Imprimer
+              </button>
+              <button type="button" className="resume-action" onClick={partager}>
+                <IconePartager size={20} />
+                Partager
+              </button>
+            </div>
+          </div>
         )}
       </div>
-      <p className="print-only print-titre">
-        Sama Agn · {date ? dateLongue(date) : ""} · {compte(n)}
-      </p>
 
-      {etat === "hors-ligne" && !date ? (
-        <div className="etat-carte" role="status">
-          <AssietteScene etat="attente" className="etat-assiette" />
-          <div>
-            <p className="etat-titre">Pas de connexion</p>
-            <p className="discret">La liste revient toute seule.</p>
-          </div>
+      {n > 0 && <Fiche date={date} commandes={commandes} />}
+    </section>
+  );
+}
+
+/**
+ * The printed sheet, made for the two moments of the day:
+ * calling the restaurant (how many of each dish, big), then handing out (each dish, who gets it, a box to tick).
+ */
+function Fiche({ date, commandes }: { date: string; commandes: Commande[] }) {
+  const groupes = useMemo(() => parPlat(commandes), [commandes]);
+  const total = groupes.reduce((t, g) => t + g.quantite, 0);
+  const [imprimeA, setImprimeA] = useState("");
+  useEffect(() => {
+    const maj = () => setImprimeA(heureDakar(new Date()));
+    maj();
+    window.addEventListener("beforeprint", maj);
+    return () => window.removeEventListener("beforeprint", maj);
+  }, []);
+  return (
+    <div className="fiche print-only" aria-hidden="true">
+      <header className="fiche-tete">
+        <svg className="fiche-logo" viewBox="0 0 48 48" width="30" height="30">
+          <circle cx="24" cy="24" r="22" fill="none" stroke="#000" strokeWidth="2.4" />
+          <circle cx="24" cy="24" r="15" fill="none" stroke="#000" strokeWidth="1.2" />
+          <circle cx="24" cy="24" r="8" fill="#000" />
+        </svg>
+        <div>
+          <p className="fiche-titre">Sama Agn · {date ? dateLongue(date) : ""}</p>
+          <p className="fiche-sous">
+            {compte(commandes.length)} · {plats(total)} · imprimé à {imprimeA}
+          </p>
         </div>
-      ) : chargement ? (
-        <div className="liste" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="ligne squelette">
-              <span className="sq-rond" />
-              <span className="sq-lignes">
-                <span className="sq-barre" style={{ width: `${[46, 58, 38][i]}%` }} />
-                <span className="sq-barre sq-fine" style={{ width: `${[62, 44, 54][i]}%` }} />
-              </span>
+      </header>
+
+      <section className="fiche-bloc">
+        <h2 className="fiche-h">1. Au restaurant</h2>
+        <ul className="fiche-commande">
+          {groupes.map((g) => (
+            <li key={g.texte}>
+              <b className="num">{g.quantite}</b>
+              <span>{g.texte}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="fiche-bloc">
+        <h2 className="fiche-h">2. À la livraison · coche quand c&apos;est remis</h2>
+        <div className="fiche-remise">
+          {groupes.map((g) => (
+            <div key={g.texte} className="fiche-plat">
+              <p className="fiche-plat-nom">
+                {g.texte} <span className="num">× {g.quantite}</span>
+              </p>
+              <ul>
+                {g.personnes.map((p) => (
+                  <li key={p.nom}>
+                    <span className="case" />
+                    {p.nom}
+                    {p.quantite > 1 && <b className="num"> × {p.quantite}</b>}
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
-      ) : n === 0 ? (
-        <div className="vide">
-          <AssietteScene etat="vide" className="vide-assiette" />
-          <p className="vide-titre">Personne pour l&apos;instant</p>
-          <p className="discret">Sois le premier&nbsp;!</p>
-        </div>
-      ) : (
-        <ol className="liste">
-          {commandes.map((c, i) => {
-            const mienne = Boolean(miennes[c.id]);
-            return (
-              <li key={c.id} className={`ligne ${nouveaux.has(c.id) ? "nouvelle" : ""} ${mienne ? "mienne" : ""}`}>
-                <span className="initiales" aria-hidden="true">
-                  {initiales(c.nom)}
-                </span>
-                <span className="print-only num print-rang">{i + 1}.</span>
-                <div className="ligne-corps">
-                  <p className="ligne-tete">
-                    <b className="ligne-nom">
-                      {c.nom}
-                      {mienne && <span className="badge badge-toi no-print">Toi</span>}
-                      {!mienne && nouveaux.has(c.id) && <span className="badge badge-nouveau no-print">Nouveau</span>}
-                    </b>
-                    <time className="ligne-heure num" dateTime={c.heure}>
-                      {heureDakar(c.heure)}
-                    </time>
-                  </p>
-                  <p className="ligne-commande">{c.commande}</p>
-                </div>
-                {mienne && (
-                  <button
-                    type="button"
-                    className="suppr no-print"
-                    onClick={() => {
-                      setASupprimer(c);
-                      dialogue.current?.showModal();
-                    }}
-                    aria-label="Supprimer ma commande"
-                  >
-                    <IconeCroix size={20} />
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      {n > 0 && resume.length > 0 && (
-        <section className="resume" aria-labelledby="resume-titre">
-          <h3 id="resume-titre" className="resume-titre">
-            À commander
-            <span className="resume-total num">{plats(totalPlats)}</span>
-          </h3>
-          <ul>
-            {resume.map((r) => (
-              <li key={r.texte} className={r.quantite > 1 ? "plusieurs" : undefined}>
-                <span className="resume-qte num">{r.quantite}</span>
-                <span className="resume-plat">{r.texte}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="resume-actions no-print">
-            <button type="button" className="resume-action" onClick={() => window.print()}>
-              <IconeImprimer size={20} />
-              Imprimer
-            </button>
-            <button type="button" className="resume-action" onClick={partager}>
-              <IconePartager size={20} />
-              Partager
-            </button>
-          </div>
-        </section>
-      )}
-
-      <dialog ref={dialogue} className="dialogue" onClose={() => setASupprimer(null)} onClick={(e) => e.target === e.currentTarget && dialogue.current?.close()}>
-        <p className="dialogue-titre">Supprimer ta commande&nbsp;?</p>
-        {aSupprimer && <p className="dialogue-texte">{aSupprimer.commande}</p>}
-        <div className="dialogue-boutons">
-          <button type="button" className="btn btn-clair" onClick={() => dialogue.current?.close()} autoFocus>
-            Annuler
-          </button>
-          <button type="button" className="btn btn-danger" onClick={confirmerSuppression}>
-            Supprimer
-          </button>
-        </div>
-      </dialog>
-
-      <div className={`info ${info ? "visible" : ""}`} role="status" aria-live="polite">
-        {info}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

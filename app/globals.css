@@ -172,19 +172,53 @@ p, h1, h2 { margin: 0; }
 .saisie[aria-invalid] { border-color: var(--danger); background: #fff; }
 .saisie[aria-invalid]:focus { box-shadow: 0 0 0 4px rgb(200 55 46 / 14%); }
 .zone { resize: none; min-height: 112px; line-height: 1.45; overflow: hidden; background: #fff; border-color: #c4e2e5; }
-.compteur { position: absolute; right: 12px; bottom: 8px; font-size: 13px; font-weight: 600; color: var(--discret); background: rgb(255 255 255 / 85%); padding: 0 4px; border-radius: 6px; }
 
-.reprendre { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
-.puce {
-  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
-  min-height: 44px; padding: 8px 16px 8px 13px; border: 0; border-radius: 999px;
-  background: var(--brand-doux); color: var(--brand-fort); font-weight: 600; font-size: 15px;
-  transition: transform 0.12s var(--ease), background-color 0.15s;
-}
-.puce span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.puce svg { flex: none; opacity: 0.8; }
-.puce:active { transform: scale(0.96); }
-.puce:hover { background: #c9eaec; }
+/* Le bouton Menu, en haut à droite du bandeau. */
+.bouton-menu { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: #fff; color: var(--brand-fort); box-shadow: 0 2px 8px -2px rgb(0 40 45 / 30%); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; position: relative; z-index: 1; }
+.bouton-menu:hover { background: var(--brand-doux); }
+.bouton-menu:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.carte-attente { min-height: 300px; animation: respire 1.4s ease-in-out infinite; }
+@keyframes respire { 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .carte-attente { animation: none; } }
+
+/* Le menu du jour : un toucher = ajouté, un autre = retiré. */
+.menu-du-jour { display: flex; flex-direction: column; gap: 10px; }
+.menu-tete { font-weight: 700; font-size: 16px; }
+.menu-lieu { color: var(--discret); font-weight: 600; }
+.menu-plats { display: flex; flex-wrap: wrap; gap: 8px; }
+.plat { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--trait); background: #fff; color: var(--encre); font: inherit; font-weight: 600; font-size: 15.5px; cursor: pointer; transition: background-color .15s, border-color .15s, transform .1s; }
+.plat:hover { border-color: var(--brand); }
+.plat:active { transform: scale(.96); }
+.plat.pris { background: var(--brand-fort); border-color: var(--brand-fort); color: #fff; }
+.plat.pris::before { content: "✓ "; }
+
+/* Les suggestions, collées sous le champ. */
+.champ-commande { display: flex; flex-direction: column; }
+.suggestions { display: flex; flex-direction: column; margin-top: 6px; border-radius: var(--rayon-sm); background: #fff; box-shadow: 0 0 0 1.5px var(--trait), 0 12px 24px -16px rgb(31 58 67 / 35%); overflow: hidden; animation: apparait .15s var(--ease); }
+.suggestions[hidden] { display: none; }
+.suggestion { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 0; background: none; color: var(--encre); font: inherit; font-size: 16.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.suggestion + .suggestion { border-top: 1px solid var(--creux); }
+.suggestion:hover, .suggestion:focus-visible { background: var(--brand-doux); outline: none; }
+.suggestion-texte { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggestion-info { flex: none; font-size: 13.5px; font-weight: 600; color: var(--brand-fort); }
+
+/* Ma commande du jour : la voir, la changer, l'annuler. */
+.ok-assiette { flex: none; }
+.mienne-bloc { display: flex; flex-direction: column; gap: 10px; }
+.mienne-nom { font-weight: 700; font-size: 15px; color: var(--discret); margin-bottom: -4px; }
+.mienne-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-annuler { color: var(--danger); }
+.btn-annuler:hover:not(:disabled) { background: var(--danger-doux); }
+.autre, .retour { align-self: center; margin-top: -6px; }
+
+/* La fenêtre du menu. */
+.menu-dialogue form { display: flex; flex-direction: column; gap: 14px; }
+.portees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--rayon-sm); background: var(--creux); }
+.portee { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--encre); font: inherit; font-weight: 600; font-size: 14.5px; cursor: pointer; }
+.portee[aria-checked="true"] { background: #fff; color: var(--brand-fort); box-shadow: 0 1px 3px rgb(31 58 67 / 15%); }
+.menu-aide { font-size: 14px; margin-top: -6px; }
+.menu-vider { align-self: center; color: var(--danger); }
 
 /* L'erreur : sous le champ concerné, une icône et une phrase. Ferme sans crier. */
 .erreur {
@@ -231,58 +265,57 @@ p, h1, h2 { margin: 0; }
 
 /* ---------- la liste du jour ---------- */
 .jour { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
-.jour-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
-.jour-titre { display: inline-flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.pastille { min-width: 30px; height: 30px; padding: 0 9px; border-radius: 999px; background: var(--brand-doux); color: var(--brand-fort); display: inline-grid; place-items: center; font-size: 15px; font-weight: 700; }
+
+/* Le jour, replié : un point vivant, le nombre, les dernières commandes qui défilent. */
+.journal { background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); overflow: hidden; }
+.journal-tete { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px 12px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.journal-tete { cursor: pointer; transition: background-color .15s; }
+button.journal-tete:hover { background: #f6fbfb; }
+.point { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); animation: pouls 2.4s infinite; }
+.point.hors-ligne { background: var(--corail); animation: none; }
+@keyframes pouls { 0% { box-shadow: 0 0 0 0 rgb(22 141 151 / 45%); } 70% { box-shadow: 0 0 0 7px rgb(22 141 151 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(22 141 151 / 0%); } }
+.journal-mots { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.journal-compte { font-size: 17px; font-weight: 600; }
+.journal-compte b { font-weight: 700; }
+.journal-etat { color: var(--danger); font-weight: 600; }
+.defile { display: block; height: 22px; line-height: 22px; overflow: hidden; font-size: 15px; color: var(--discret); font-weight: 500; }
+.defile-ligne { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: monte .45s var(--ease); }
+.defile b { color: var(--encre); font-weight: 600; }
+@keyframes monte { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.journal-voir { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px 0 10px; color: var(--brand-fort); font-weight: 600; font-size: 16px; }
+.journal-voir svg { transition: transform .2s var(--ease); }
+.journal.ouvert .journal-voir svg { transform: rotate(180deg); }
+.journal-detail { border-top: 1px solid var(--creux); padding: 14px 18px 0; animation: apparait .25s var(--ease); }
+.detail-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 700; margin: 4px 0 10px; }
+.resume-total { font-size: 15px; font-weight: 600; color: var(--discret); }
+.resume-liste { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.resume-liste li { display: flex; align-items: center; gap: 12px; min-height: 34px; font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.resume-qte { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 15.5px; font-weight: 700; background: var(--brand-doux); color: var(--brand-fort); }
+.resume-liste li.plusieurs { font-weight: 700; font-size: 18px; }
+.resume-liste li.plusieurs .resume-qte { background: var(--brand-fort); color: #fff; }
+.personnes { list-style: none; margin: 0 0 6px; padding: 0; }
+.personnes li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--creux); }
+.personnes li:first-child { border-top: 0; padding-top: 2px; }
+.personnes li.nouvelle { animation: arrive 1.6s var(--ease); }
+@keyframes arrive { 0% { opacity: 0; transform: translateY(-6px); background: #fff4e0; } 15% { opacity: 1; transform: none; } 55% { background: #fff4e0; } }
+.personnes li.mienne .initiales { background: var(--brand-fort); color: #fff; }
+.personne-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.personne-tete { display: flex; align-items: baseline; gap: 12px; }
+.personne-tete b { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.personne-heure { flex: none; font-size: 14px; color: var(--discret); font-weight: 500; }
+.personne-commande { font-size: 16px; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Chargement : la forme des lignes à venir, qui respire doucement. */
-.squelette { align-items: center; animation: respire 1.4s ease-in-out infinite !important; }
-.sq-rond { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--creux); }
-.sq-lignes { flex: 1; display: flex; flex-direction: column; gap: 9px; }
-.sq-barre { display: block; height: 14px; border-radius: 7px; background: var(--creux); }
-.sq-fine { height: 12px; opacity: 0.7; }
-@keyframes respire { 50% { opacity: 0.5; } }
-.ligne.mienne { background: #f3fafa; }
-.ligne.mienne::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--brand); }
-.ligne.mienne .initiales { background: var(--brand-fort); color: #fff; }
 /* En direct : un point turquoise qui respire, le texte reste discret. Pas de vert en plus. */
-.direct { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 30px; font-size: 14px; font-weight: 600; color: var(--discret); white-space: nowrap; }
-.direct i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); animation: pouls 2.4s infinite; }
-.direct.hors-ligne { color: var(--danger); }
-.direct.hors-ligne i { background: var(--corail); animation: none; }
 @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgb(22 141 151 / 45%); } 70% { box-shadow: 0 0 0 7px rgb(22 141 151 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(22 141 151 / 0%); } }
 
 
 /* Une seule carte, des lignes séparées par un filet : on lit la liste d'un coup d'œil. */
-.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); overflow: hidden; }
-.ligne {
-  position: relative; display: flex; align-items: flex-start; gap: 12px;
-  padding: 14px 14px 14px 16px;
-  animation: apparait 0.3s var(--ease);
-}
-.ligne + .ligne { border-top: 1px solid var(--creux); }
-.ligne .initiales { margin-top: 1px; }
-.ligne.nouvelle { animation: arrive 1.6s var(--ease); }
 @keyframes arrive { 0% { opacity: 0; transform: translateY(-6px); background: #fff4e0; } 15% { opacity: 1; transform: none; } 55% { background: #fff4e0; } }
-.ligne-corps { flex: 1; min-width: 0; }
 /* Nom à gauche, heure calée à droite : on lit les noms d'un coup d'œil, les heures en colonne. */
-.ligne-tete { display: flex; align-items: baseline; gap: 12px; }
-.ligne-nom { flex: 1; min-width: 0; font-size: 17.5px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.ligne-heure { flex: none; margin-left: auto; font-size: 14px; font-weight: 500; color: var(--discret); }
 .badge { display: inline-block; vertical-align: 2px; margin-left: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.5; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
 .badge-toi { background: var(--brand-fort); color: #fff; }
 .badge-nouveau { background: var(--mangue); color: var(--encre); }
-.ligne-commande { margin-top: 3px; font-size: 17px; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ligne.mienne .ligne-commande { padding-right: 40px; }
-.suppr {
-  position: absolute; right: 6px; bottom: 6px; width: 44px; height: 44px; border: 0; border-radius: 12px;
-  display: grid; place-items: center; background: transparent; color: var(--discret);
-  transition: background-color 0.15s, color 0.15s;
-}
-.suppr:hover, .suppr:focus-visible { background: var(--danger-doux); color: var(--danger); }
 
-.vide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 30px 16px 32px; background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); }
-.vide-titre { font-size: 19px; font-weight: 700; }
-.vide-assiette { width: 92px; height: 92px; margin-bottom: 12px; }
 
 /* Les scènes : même assiette que le logo ; la mangue raconte l'état. */
 .scene { display: block; }
@@ -302,15 +335,10 @@ p, h1, h2 { margin: 0; }
 
 /* À commander : ce qu'on lit au restaurant. Carte blanche, une ligne par plat, la quantité dans un rond.
    Les plats pris plusieurs fois ressortent ; les « 1 » restent calmes. */
-.resume { background: var(--carte); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 16px 18px 0; }
-.resume-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 10px; }
 .resume-total { font-size: 15px; font-weight: 600; color: var(--discret); letter-spacing: 0; }
-.resume ul { list-style: none; margin: 0; padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
-.resume li { display: flex; align-items: center; gap: 12px; min-height: 34px; font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
 .resume-qte { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 15.5px; font-weight: 700; background: var(--brand-doux); color: var(--brand-fort); }
-.resume li.plusieurs { font-weight: 700; font-size: 18px; }
-.resume li.plusieurs .resume-qte { font-size: 16.5px; background: var(--brand-fort); color: #fff; }
 .resume-actions { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -18px; border-top: 1px solid var(--creux); }
+.fiche { display: none; }
 .resume-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 0; background: none; color: var(--brand-fort); font-weight: 600; font-size: 16px; transition: background-color 0.15s; }
 .resume-action + .resume-action { border-left: 1px solid var(--creux); }
 .resume-action:hover { background: var(--brand-doux); }
@@ -371,8 +399,6 @@ p, h1, h2 { margin: 0; }
   }
   .colonne { position: sticky; top: 32px; }
   .jour { margin-top: 0; gap: 14px; }
-  .jour-tete { min-height: 44px; padding-top: 4px; }
-  .jour-titre { font-size: 24px; }
   .bandeau-assiette { width: 220px; height: 220px; right: -64px; top: -70px; }
 }
 @media screen and (min-width: 1024px) and (max-height: 640px) {
@@ -417,19 +443,20 @@ html.impression, html.impression body { background: #fff; color: #000; }
 html.impression .no-print, html.impression .info, html.impression .dialogue, html.impression .colonne { display: none !important; }
 html.impression .print-only { display: block; }
 html.impression .page { display: block; max-width: none; min-height: 0; padding: 0; margin: 0; }
-html.impression .jour { width: var(--feuille-largeur, 186mm); zoom: var(--feuille-echelle, 1); margin: 0; gap: 8pt; color: #000; }
-html.impression .jour-tete { display: none; }
-html.impression .print-titre { order: -3; font-size: 14pt; font-weight: 700; border-bottom: 1.5pt solid #000; padding-bottom: 4pt; }
-html.impression .resume { order: -2; background: none; color: #000; box-shadow: none; border: 1.2pt solid #000; border-radius: 0; padding: 6pt 8pt; break-inside: avoid; }
-html.impression .resume-titre { font-size: 12pt; margin-bottom: 4pt; }
-html.impression .resume-total { color: #000; font-size: 10.5pt; }
-html.impression .resume ul { display: block; column-width: 58mm; column-gap: 12pt; padding: 0; }
-html.impression .resume li, html.impression .resume li.plusieurs { font-size: 11pt; min-height: 0; padding: 1.5pt 0; break-inside: avoid; }
-html.impression .resume-qte, html.impression .resume li.plusieurs .resume-qte { width: auto; height: auto; min-width: 20pt; padding: 0 3pt; background: none; color: #000; border: 1pt solid #000; border-radius: 3pt; font-size: 10.5pt; }
-html.impression .liste { display: block; column-count: var(--feuille-colonnes, 1); column-gap: 14pt; column-rule: 0.5pt solid #bbb; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-html.impression .ligne, html.impression .ligne.mienne { gap: 6pt; padding: 3.5pt 0; border: 0; border-bottom: 0.5pt solid #bbb; border-radius: 0; background: none; box-shadow: none !important; animation: none; break-inside: avoid; }
-html.impression .ligne.mienne::before, html.impression .initiales { display: none; }
-html.impression .print-rang { display: inline; min-width: 18pt; flex: none; font-weight: 700; font-size: 10.5pt; }
-html.impression .ligne-nom { font-size: 10.5pt; }
-html.impression .ligne-heure { color: #444; font-size: 9pt; }
-html.impression .ligne-commande { font-size: 10.5pt; margin-top: 0; padding-right: 0; }
+html.impression .jour { display: block; margin: 0; }
+html.impression .journal { display: none; }
+html.impression .fiche { display: block; width: var(--feuille-largeur, 186mm); zoom: var(--feuille-echelle, 1); color: #000; font-size: 11pt; }
+.fiche-tete { display: flex; align-items: center; gap: 10pt; padding-bottom: 6pt; border-bottom: 2pt solid #000; }
+.fiche-titre { font-size: 15pt; font-weight: 700; }
+.fiche-sous { font-size: 10pt; }
+.fiche-bloc { margin-top: 10pt; }
+.fiche-h { font-size: 11pt; font-weight: 700; margin-bottom: 5pt; }
+.fiche-commande { list-style: none; padding: 0; margin: 0; column-width: 60mm; column-gap: 12pt; }
+.fiche-commande li { display: flex; align-items: baseline; gap: 8pt; padding: 2pt 0; break-inside: avoid; font-size: 12pt; }
+.fiche-commande b { min-width: 24pt; padding: 0 4pt; border: 1.2pt solid #000; border-radius: 4pt; text-align: center; font-size: 13pt; }
+.fiche-remise { column-count: var(--feuille-colonnes, 1); column-gap: 14pt; column-rule: 0.5pt solid #999; }
+.fiche-plat { break-inside: avoid; padding: 4pt 0 6pt; border-top: 0.5pt solid #999; }
+.fiche-plat-nom { font-weight: 700; font-size: 11pt; margin-bottom: 2pt; }
+.fiche-plat ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 8pt; }
+.fiche-plat li { display: flex; align-items: center; gap: 5pt; padding: 1.5pt 0; font-size: 10.5pt; break-inside: avoid; }
+.case { flex: none; width: 9pt; height: 9pt; border: 1pt solid #000; border-radius: 2pt; }

@@ -51,3 +51,13 @@ export async function supprimer(id: string, jeton: string): Promise<boolean> {
   const r = await db()`delete from commandes where id = ${id} and jeton is not null and jeton = ${jeton}`;
   return r.count > 0;
 }
+
+/** Changes an order's text: only today's, only with the secret its phone received. Keeps its place in the list. */
+export async function modifier(jour: string, id: string, jeton: string, commande: string): Promise<Commande | null> {
+  await ready();
+  const [l] = await db()<Ligne[]>`
+    update commandes set commande = ${commande}
+    where id = ${id} and date = ${jour}::date and jeton is not null and jeton = ${jeton}
+    returning id, nom, commande, created_at`;
+  return l ? versCommande(l) : null;
+}

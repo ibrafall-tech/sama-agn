@@ -1,5 +1,6 @@
 /** Idempotent schema, applied automatically on first use (and by `npm run db:migrate`).
- *  commandes: one row per order. rappels: the phones that asked for the 11 o'clock reminder. The tables of earlier versions (week_menu, day_orders,
+ *  commandes: one row per order. rappels: the phones that asked for the 11 o'clock reminder.
+ *  menus: what can be ordered, for a day, a week or a month (the most precise one wins), and where from. The tables of earlier versions (week_menu, day_orders,
  *  closed_days) are left untouched on purpose, so no data is ever lost. */
 export const SCHEMA: string[] = [
   `create table if not exists commandes (
@@ -22,4 +23,13 @@ export const SCHEMA: string[] = [
     commande_le date,
     cree_le timestamptz not null default now()
   )`,
+  `create table if not exists menus (
+    id bigserial primary key,
+    du date not null,
+    au date not null,
+    lieu text,
+    plats text not null,
+    cree_le timestamptz not null default now()
+  )`,
+  `create index if not exists menus_du_au on menus (du, au)`,
 ];
