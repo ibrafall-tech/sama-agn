@@ -478,8 +478,9 @@ html.impression .fiche * { -webkit-print-color-adjust: exact; print-color-adjust
 /* 2. À la livraison : une carte par plat, les noms avec une case ronde à cocher. */
 .fiche-remise { column-count: var(--feuille-colonnes, 1); column-gap: 10pt; }
 .fiche-plat { break-inside: avoid; margin-bottom: 8pt; border: 0.8pt solid #cfe3e6; border-radius: 7pt; overflow: hidden; }
-.fiche-plat-tete { display: flex; align-items: center; justify-content: space-between; gap: 8pt; padding: 4pt 8pt; background: #e8f5f6; font-weight: 700; font-size: 11pt; }
-.fiche-plat-tete b { min-width: 18pt; padding: 0 5pt; border-radius: 999px; background: #0f737c; color: #fff; text-align: center; font-size: 10pt; }
+.fiche-plat-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2pt 6pt; padding: 4pt 8pt; background: #e8f5f6; font-weight: 700; font-size: 11pt; }
+/* Colonne étroite : le nom du plat se coupe entre les mots, et si le nombre n'a plus la place il passe dessous, à droite. Jamais caché. */
+.fiche-plat-tete b { flex: none; margin-left: auto; min-width: 18pt; padding: 0 5pt; border-radius: 999px; background: #0f737c; color: #fff; text-align: center; font-size: 10pt; }
 .fiche-plat ul { list-style: none; padding: 4pt 8pt 5pt; margin: 0; column-width: 36mm; column-gap: 8pt; }
 .fiche-plat li { display: flex; align-items: flex-start; gap: 5pt; padding: 2pt 0; font-size: 10.5pt; break-inside: avoid; }
 .fiche-nom { min-width: 0; overflow-wrap: break-word; }
