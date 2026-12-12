@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type Commande, NOM_MAX, cleLigneCommande, dateLongue, jourDakar, nettoyerCommande, resumer, valider } from "@/lib/commande";
+import { type Commande, NOM_MAX, cleLigneCommande, dateLongue, heureDakar, jourDakar, nettoyerCommande, resumer, valider } from "@/lib/commande";
 import { Assiette, AssietteServie, IconeAlerte, IconeEnvoyer, Logo } from "@/components/icones";
 import { Liste, ecrireMiennes, lireMiennes, useJour } from "@/components/liste";
 import { ChampCommande } from "@/components/champ-commande";
@@ -239,6 +239,8 @@ export function Accueil() {
       jour.finSuppression(c, true);
       oublier();
       setServie(null);
+      setMode({ type: "auto" });
+      setCommande("");
       montrerInfo("Commande annulée");
     } catch {
       jour.finSuppression(c, false);
@@ -270,11 +272,14 @@ export function Accueil() {
           <Assiette className="bandeau-assiette" />
           <header className="topbar">
             <Logo />
-            {MENU_VISIBLE && (
-              <button type="button" className="bouton-menu" onClick={() => menuDialogue.current?.ouvrir()}>
-                Menu
-              </button>
-            )}
+            <span className="topbar-droite">
+              {MENU_VISIBLE && (
+                <button type="button" className="bouton-menu" onClick={() => menuDialogue.current?.ouvrir()}>
+                  Menu
+                </button>
+              )}
+              {charge && <Rappel nom={nomConnu} commandeAujourdhui={mesCommandes.length > 0} pret={Boolean(jour.date)} onInfo={montrerInfo} />}
+            </span>
           </header>
           <div className="accueil-texte">
             <h1 className={`salut ${pret ? "visible" : ""}`}>{pret ? salut : " "}</h1>
@@ -287,36 +292,26 @@ export function Accueil() {
           // The first answer (orders, menu) takes a blink: keep the place, so nothing jumps when it arrives.
           <div className="carte carte-flottante carte-attente no-print" aria-busy="true" aria-label="Chargement" />
         ) : !montrerForm ? (
-          <section className="carte carte-flottante ok-carte no-print" aria-live="polite">
+          <section className={`carte carte-flottante ok-carte no-print${servie ? "" : " calme"}`} aria-live="polite">
             <div className="ok-ligne">
-              {servie ? <AssietteServie /> : <Assiette size={52} className="ok-assiette" />}
+              {servie ? <AssietteServie /> : <Assiette size={46} className="ok-assiette" />}
               <div className="ok-mots">
                 <p className="ok-titre" tabIndex={-1} ref={titreOk}>
                   {servie ? "Baax na !" : mesCommandes.length > 1 ? "Tes commandes" : "Ta commande"}
                 </p>
-                <p className="ok-texte">{servie ? (servie.change ? "C'est changé." : "C'est envoyé.") : "C'est noté pour aujourd'hui."}</p>
+                <p className="ok-texte">
+                  {servie ? (servie.change ? "C'est modifié." : "C'est envoyé.") : `Envoyée à ${heureDakar(mesCommandes[mesCommandes.length - 1].heure)}`}
+                </p>
               </div>
             </div>
+            {/* The order itself is the button: one tap to modify (or cancel) it. */}
             {mesCommandes.map((c) => (
-              <div key={c.id} className="mienne-bloc">
-                {mesCommandes.length > 1 && <p className="mienne-nom">{c.nom}</p>}
-                <p className="ok-recap">{c.commande}</p>
-                <div className="mienne-actions">
-                  <button type="button" className="btn btn-clair" onClick={() => changer(c)}>
-                    Changer
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-clair btn-annuler"
-                    onClick={() => {
-                      setASupprimer(c);
-                      dialogue.current?.showModal();
-                    }}
-                  >
-                    Annuler
-                  </button>
-                </div>
-              </div>
+              <button key={c.id} type="button" className="ma-commande" onClick={() => changer(c)} aria-label={`Modifier ta commande : ${c.commande.replace(/\n+/g, ", ")}`}>
+                <span className="ma-commande-texte">{c.commande}</span>
+                <span className="ma-commande-modifier" aria-hidden="true">
+                  Modifier
+                </span>
+              </button>
             ))}
           </section>
         ) : (
@@ -326,7 +321,7 @@ export function Accueil() {
                 <span className="initiales" aria-hidden="true">
                   {initiales(edition.nom)}
                 </span>
-                <span className="qui-nom">Changer ta commande</span>
+                <span className="qui-nom">Modifier ta commande</span>
               </p>
             ) : nomCache ? (
               <p className="qui">
@@ -438,15 +433,26 @@ export function Accueil() {
                 </>
               )}
             </button>
-            {mode.type !== "auto" && mesCommandes.length > 0 && (
-              <button type="button" className="btn btn-lien retour" onClick={retour}>
-                Retour
-              </button>
+            {edition && (
+              <div className="edition-liens">
+                <button type="button" className="lien" onClick={retour}>
+                  Retour
+                </button>
+                <button
+                  type="button"
+                  className="lien lien-danger"
+                  onClick={() => {
+                    setASupprimer(edition);
+                    dialogue.current?.showModal();
+                  }}
+                >
+                  Annuler ma commande
+                </button>
+              </div>
             )}
           </form>
         )}
 
-        {charge && <Rappel nom={nomConnu} commandeAujourdhui={mesCommandes.length > 0} pret={Boolean(jour.date)} />}
       </div>
 
       {charge && <Liste {...jour} miennes={miennes} montrerInfo={montrerInfo} />}
