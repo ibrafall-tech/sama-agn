@@ -442,18 +442,49 @@ html.impression .print-only { display: block; }
 html.impression .page { display: block; max-width: none; min-height: 0; padding: 0; margin: 0; }
 html.impression .jour { display: block; margin: 0; }
 html.impression .journal { display: none; }
-html.impression .fiche { display: block; width: var(--feuille-largeur, 186mm); zoom: var(--feuille-echelle, 1); color: #000; font-size: 11pt; }
-.fiche-tete { display: flex; align-items: center; gap: 10pt; padding-bottom: 6pt; border-bottom: 2pt solid #000; }
-.fiche-titre { font-size: 15pt; font-weight: 700; }
-.fiche-sous { font-size: 10pt; }
-.fiche-bloc { margin-top: 10pt; }
-.fiche-h { font-size: 11pt; font-weight: 700; margin-bottom: 5pt; }
-.fiche-commande { list-style: none; padding: 0; margin: 0; column-width: 60mm; column-gap: 12pt; }
-.fiche-commande li { display: flex; align-items: baseline; gap: 8pt; padding: 2pt 0; break-inside: avoid; font-size: 12pt; }
-.fiche-commande b { min-width: 24pt; padding: 0 4pt; border: 1.2pt solid #000; border-radius: 4pt; text-align: center; font-size: 13pt; }
-.fiche-remise { column-count: var(--feuille-colonnes, 1); column-gap: 14pt; column-rule: 0.5pt solid #999; }
-.fiche-plat { break-inside: avoid; padding: 4pt 0 6pt; border-top: 0.5pt solid #999; }
-.fiche-plat-nom { font-weight: 700; font-size: 11pt; margin-bottom: 2pt; }
-.fiche-plat ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 8pt; }
-.fiche-plat li { display: flex; align-items: center; gap: 5pt; padding: 1.5pt 0; font-size: 10.5pt; break-inside: avoid; }
-.case { flex: none; width: 9pt; height: 9pt; border: 1pt solid #000; border-radius: 2pt; }
+html.impression .fiche {
+  display: flex; flex-direction: column; gap: 9pt;
+  width: var(--feuille-largeur, 186mm); zoom: var(--feuille-echelle, 1);
+  color: #17333b; font-size: 11pt; line-height: 1.3;
+  /* The colours are part of the sheet: print them (Chrome, Safari, Firefox). */
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+html.impression .fiche * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* En-tête : le bandeau de l'app, en petit. */
+.fiche-tete { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 3pt; padding: 11pt 16pt 12pt; border-radius: 10pt; background: #13808a; color: #fff; }
+.fiche-decor { position: absolute; width: 46mm; height: 46mm; right: -12mm; top: -14mm; }
+.fiche-marque { position: relative; display: flex; align-items: center; gap: 6pt; font-size: 10pt; font-weight: 600; color: #e3f4f5; }
+.fiche-date { position: relative; font-size: 21pt; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.fiche-chiffres { position: relative; display: flex; flex-wrap: wrap; gap: 5pt; margin-top: 3pt; }
+.fiche-chiffres span { padding: 2pt 8pt; border-radius: 999px; background: #fff; color: #0f737c; font-size: 10pt; font-weight: 600; }
+.fiche-chiffres b { font-weight: 700; }
+.fiche-chiffres .fiche-heures { background: rgb(255 255 255 / 18%); color: #fff; box-shadow: inset 0 0 0 0.8pt rgb(255 255 255 / 55%); }
+
+/* Titres d'étape : un rond mangue numéroté. */
+.fiche-h { display: flex; align-items: center; gap: 7pt; font-size: 13pt; font-weight: 700; margin-bottom: 6pt; }
+.fiche-etape { width: 17pt; height: 17pt; border-radius: 50%; display: grid; place-items: center; background: #ffb84d; color: #17333b; font-size: 10.5pt; font-weight: 700; }
+.fiche-h-aide { margin-left: auto; font-size: 9.5pt; font-weight: 500; color: #55717a; }
+
+/* 1. Au restaurant : la quantité dans une pastille, le plat en gros. */
+.fiche-commande { list-style: none; padding: 0; margin: 0; column-width: 56mm; column-gap: 14pt; }
+.fiche-commande li { display: flex; align-items: center; gap: 8pt; padding: 3pt 0; border-bottom: 0.6pt solid #dbecee; break-inside: avoid; font-size: 12.5pt; font-weight: 500; }
+.fiche-commande b { flex: none; min-width: 22pt; height: 19pt; padding: 0 5pt; border-radius: 6pt; display: grid; place-items: center; background: #dbf1f2; color: #0f737c; font-size: 12pt; font-weight: 700; }
+.fiche-commande li.fort { font-weight: 700; }
+.fiche-commande li.fort b { background: #0f737c; color: #fff; }
+.fiche-total { margin-top: 6pt; text-align: right; font-size: 11pt; color: #55717a; }
+.fiche-total b { color: #17333b; font-size: 13pt; }
+
+/* 2. À la livraison : une carte par plat, les noms avec une case ronde à cocher. */
+.fiche-remise { column-count: var(--feuille-colonnes, 1); column-gap: 10pt; }
+.fiche-plat { break-inside: avoid; margin-bottom: 8pt; border: 0.8pt solid #cfe3e6; border-radius: 7pt; overflow: hidden; }
+.fiche-plat-tete { display: flex; align-items: center; justify-content: space-between; gap: 8pt; padding: 4pt 8pt; background: #e8f5f6; font-weight: 700; font-size: 11pt; }
+.fiche-plat-tete b { min-width: 18pt; padding: 0 5pt; border-radius: 999px; background: #0f737c; color: #fff; text-align: center; font-size: 10pt; }
+.fiche-plat ul { list-style: none; padding: 4pt 8pt 5pt; margin: 0; column-width: 36mm; column-gap: 8pt; }
+.fiche-plat li { display: flex; align-items: flex-start; gap: 5pt; padding: 2pt 0; font-size: 10.5pt; break-inside: avoid; }
+.fiche-nom { min-width: 0; overflow-wrap: break-word; }
+.fiche-plat li b { flex: none; white-space: nowrap; color: #0f737c; font-size: 10pt; }
+.case { flex: none; width: 9pt; height: 9pt; margin-top: 2.5pt; border: 1.1pt solid #13808a; border-radius: 50%; }
+
+/* Pied : quand, et d'où. */
+.fiche-pied { display: flex; justify-content: space-between; padding-top: 5pt; border-top: 0.6pt solid #cfe3e6; font-size: 8.5pt; color: #55717a; }

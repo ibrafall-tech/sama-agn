@@ -284,8 +284,8 @@ export function Liste({ date, commandes, etat, nouveaux, miennes, montrerInfo }:
 }
 
 /**
- * The printed sheet, made for the two moments of the day:
- * calling the restaurant (how many of each dish, big), then handing out (each dish, who gets it, a box to tick).
+ * The printed sheet, for whoever goes to order: always one A4 page, in colour (still clear in black and white).
+ * Top: the day at a glance. 1: what to ask the restaurant, big. 2: at delivery, each dish with who gets it and a box to tick.
  */
 function Fiche({ date, commandes }: { date: string; commandes: Commande[] }) {
   const groupes = useMemo(() => parPlat(commandes), [commandes]);
@@ -297,48 +297,81 @@ function Fiche({ date, commandes }: { date: string; commandes: Commande[] }) {
     window.addEventListener("beforeprint", maj);
     return () => window.removeEventListener("beforeprint", maj);
   }, []);
+  const premiere = commandes[0] ? heureDakar(commandes[0].heure) : "";
+  const derniere = commandes.length ? heureDakar(commandes[commandes.length - 1].heure) : "";
+  const max = groupes[0]?.quantite ?? 0;
+
   return (
     <div className="fiche print-only" aria-hidden="true">
       <header className="fiche-tete">
-        <svg className="fiche-logo" viewBox="0 0 48 48" width="30" height="30">
-          <circle cx="24" cy="24" r="22" fill="none" stroke="#000" strokeWidth="2.4" />
-          <circle cx="24" cy="24" r="15" fill="none" stroke="#000" strokeWidth="1.2" />
-          <circle cx="24" cy="24" r="8" fill="#000" />
+        {/* The app's plate, big and cut by the corner, like on the phone. */}
+        <svg className="fiche-decor" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="23" fill="#2a96a0" />
+          <circle cx="24" cy="24" r="16.25" fill="none" stroke="#45adb5" strokeWidth="1.3" />
+          <circle cx="24" cy="24" r="9" fill="#ffb84d" />
         </svg>
-        <div>
-          <p className="fiche-titre">Sama Agn · {date ? dateLongue(date) : ""}</p>
-          <p className="fiche-sous">
-            {compte(commandes.length)} · {plats(total)} · imprimé à {imprimeA}
-          </p>
+        <div className="fiche-marque">
+          <svg viewBox="0 0 48 48" width="22" height="22">
+            <circle cx="24" cy="24" r="23" fill="#fff" />
+            <circle cx="24" cy="24" r="16.25" fill="none" stroke="#cdeaec" strokeWidth="2.5" />
+            <circle cx="24" cy="24" r="9" fill="#ffb84d" />
+          </svg>
+          Sama Agn · le déjeuner du bureau
+        </div>
+        <p className="fiche-date">{date ? dateLongue(date) : ""}</p>
+        <div className="fiche-chiffres">
+          <span>
+            <b className="num">{commandes.length}</b> {commandes.length === 1 ? "commande" : "commandes"}
+          </span>
+          <span>
+            <b className="num">{total}</b> {total === 1 ? "plat" : "plats"}
+          </span>
+          {premiere && (
+            <span className="fiche-heures num">
+              {premiere === derniere ? `à ${premiere}` : `de ${premiere} à ${derniere}`}
+            </span>
+          )}
         </div>
       </header>
 
       <section className="fiche-bloc">
-        <h2 className="fiche-h">1. Au restaurant</h2>
+        <h2 className="fiche-h">
+          <span className="fiche-etape">1</span>
+          Au restaurant
+          <span className="fiche-h-aide">ce qu&apos;il faut demander</span>
+        </h2>
         <ul className="fiche-commande">
           {groupes.map((g) => (
-            <li key={g.texte}>
+            <li key={g.texte} className={g.quantite === max && max > 1 ? "fort" : undefined}>
               <b className="num">{g.quantite}</b>
               <span>{g.texte}</span>
             </li>
           ))}
         </ul>
+        <p className="fiche-total">
+          Total <b className="num">{total}</b> {total === 1 ? "plat" : "plats"}
+        </p>
       </section>
 
       <section className="fiche-bloc">
-        <h2 className="fiche-h">2. À la livraison · coche quand c&apos;est remis</h2>
+        <h2 className="fiche-h">
+          <span className="fiche-etape">2</span>
+          À la livraison
+          <span className="fiche-h-aide">coche chaque nom quand le plat est remis</span>
+        </h2>
         <div className="fiche-remise">
           {groupes.map((g) => (
             <div key={g.texte} className="fiche-plat">
-              <p className="fiche-plat-nom">
-                {g.texte} <span className="num">× {g.quantite}</span>
+              <p className="fiche-plat-tete">
+                <span>{g.texte}</span>
+                <b className="num">{g.quantite}</b>
               </p>
               <ul>
                 {g.personnes.map((p) => (
                   <li key={p.nom}>
                     <span className="case" />
-                    {p.nom}
-                    {p.quantite > 1 && <b className="num"> × {p.quantite}</b>}
+                    <span className="fiche-nom">{p.nom}</span>
+                    {p.quantite > 1 && <b className="num">× {p.quantite}</b>}
                   </li>
                 ))}
               </ul>
@@ -346,6 +379,11 @@ function Fiche({ date, commandes }: { date: string; commandes: Commande[] }) {
           ))}
         </div>
       </section>
+
+      <footer className="fiche-pied">
+        <span>Imprimé à {imprimeA}</span>
+        <span>sama-agn.vercel.app</span>
+      </footer>
     </div>
   );
 }
