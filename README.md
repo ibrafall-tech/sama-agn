@@ -19,6 +19,8 @@ Pas de compte, pas de mot de passe, pas de code, pas de prix.
 > 5. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) : comment le code est fait ;
 > 6. [`docs/EXPLOITATION.md`](docs/EXPLOITATION.md) : lancer, tester, mettre en ligne, dépanner ;
 > 7. [`docs/A-FAIRE.md`](docs/A-FAIRE.md) : ce qui reste, les idées, les points ouverts.
+>
+> **Tu présentes l'app ?** Tout est dans [`presentation/`](presentation/) : le script à dire ([`SCRIPT.md`](presentation/SCRIPT.md)) et une trentaine de captures.
 
 ---
 
@@ -115,6 +117,7 @@ lib/repo.ts, lib/db.ts          base de données
 db/schema.ts                    le schéma (appliqué tout seul)
 tests/                          tests Vitest
 design/                         captures avant/après de chaque étape (non envoyées sur Vercel)
+presentation/                   script de présentation et captures (non envoyés sur Vercel)
 docs/                           toute la documentation du projet
 ```
 
