@@ -1,5 +1,5 @@
 /** Idempotent schema, applied automatically on first use (and by `npm run db:migrate`).
- *  One table: one row per order. The tables of earlier versions (week_menu, day_orders,
+ *  commandes: one row per order. rappels: the phones that asked for the 11 o'clock reminder. The tables of earlier versions (week_menu, day_orders,
  *  closed_days) are left untouched on purpose, so no data is ever lost. */
 export const SCHEMA: string[] = [
   `create table if not exists commandes (
@@ -12,4 +12,14 @@ export const SCHEMA: string[] = [
   `create index if not exists commandes_date_created_at on commandes (date, created_at)`,
   // Secret given back to the phone that sent the order: only that phone can remove it.
   `alter table commandes add column if not exists jeton text`,
+  // One row per phone that asked to be reminded (Web Push subscription).
+  // commande_le: the last day this phone ordered; nom: the name it orders under (also matched).
+  `create table if not exists rappels (
+    endpoint text primary key,
+    p256dh text not null,
+    auth text not null,
+    nom text,
+    commande_le date,
+    cree_le timestamptz not null default now()
+  )`,
 ];
