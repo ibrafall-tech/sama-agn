@@ -2,7 +2,7 @@
   "name": "sama-agn",
   "version": "1.0.0",
   "private": true,
-  "description": "Commande du déjeuner au bureau : chacun écrit son nom et sa commande, le chef les reçoit en direct.",
+  "description": "Le déjeuner du bureau sur une seule page : chacun écrit son nom et sa commande, tout le monde voit la liste du jour.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
